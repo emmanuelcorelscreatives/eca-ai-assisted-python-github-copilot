@@ -19,3 +19,4 @@ The earlier edition's lesson folders under lessons/ stay in place for now and wi
 - [Lesson 6. Inline Code Suggestions: Accept, Cycle, Word by Word & Dismiss](stage-02/lesson-06-inline-code-suggestions-accept-cycle-word-by-word-and-dismiss/README.md)
 - [Lesson 7. Writing Comments and Docstrings That Steer Code Generation](stage-02/lesson-07-writing-comments-and-docstrings-that-steer-code-generation/README.md)
 - [Lesson 8. Next Edit Suggestions: Following Copilot Through a Multi-Step Change](stage-02/lesson-08-next-edit-suggestions-following-copilot-through-a-multi-step-change/README.md)
+- [Lesson 9. Generating Functions, Classes and Data Models from a Specification](stage-02/lesson-09-generating-functions-classes-and-data-models-from-a-specification/README.md)
