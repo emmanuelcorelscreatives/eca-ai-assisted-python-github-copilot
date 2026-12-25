@@ -12,3 +12,4 @@ The earlier edition's lesson folders under lessons/ stay in place for now and wi
 - [Lesson 2. Copilot Plans, AI Credits and Choosing the Right Plan for This Course in 2027](stage-01/lesson-02-copilot-plans-ai-credits-and-choosing-the-right-plan-in-2027/README.md)
 - [Lesson 3. Install VS Code, Python and GitHub Copilot from Scratch in 2027](stage-01/lesson-03-install-vs-code-python-and-github-copilot-from-scratch-in-2027/README.md)
 - [Lesson 4. Tour the Copilot Surfaces: IDE, GitHub.com, Mobile, CLI and the Copilot App](stage-01/lesson-04-tour-the-copilot-surfaces-ide-github-com-mobile-cli-and-the-copilot-app/README.md)
+- [Lesson 5. Stage 1 Finale: Run TeamLunch and Make One Small Reviewed Change](stage-01/lesson-05-stage-1-finale-run-teamlunch-and-make-one-small-reviewed-change/README.md)
