@@ -13,3 +13,7 @@ The earlier edition's lesson folders under lessons/ stay in place for now and wi
 - [Lesson 3. Install VS Code, Python and GitHub Copilot from Scratch in 2027](stage-01/lesson-03-install-vs-code-python-and-github-copilot-from-scratch-in-2027/README.md)
 - [Lesson 4. Tour the Copilot Surfaces: IDE, GitHub.com, Mobile, CLI and the Copilot App](stage-01/lesson-04-tour-the-copilot-surfaces-ide-github-com-mobile-cli-and-the-copilot-app/README.md)
 - [Lesson 5. Stage 1 Finale: Run TeamLunch and Make One Small Reviewed Change](stage-01/lesson-05-stage-1-finale-run-teamlunch-and-make-one-small-reviewed-change/README.md)
+
+## Stage 2: Code Generation with Inline Suggestions and Next Edit Suggestions
+
+- [Lesson 6. Inline Code Suggestions: Accept, Cycle, Word by Word & Dismiss](stage-02/lesson-06-inline-code-suggestions-accept-cycle-word-by-word-and-dismiss/README.md)
