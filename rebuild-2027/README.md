@@ -1,0 +1,14 @@
+# 2027 Rebuilt Curriculum: GitHub Copilot & AI-Assisted Development
+
+Emmanuel Corels Academy
+
+Lesson materials for the 2027 rebuild of this course. Each lesson folder holds that lesson's 1-page PDF resource.
+
+The earlier edition's lesson folders under lessons/ stay in place for now and will be replaced once the rebuilt lessons are complete.
+
+## Stage 1: Welcome, Setup and Your First Reviewed Change
+
+- [Lesson 1. How AI-Assisted Development Works in 2027: Assistive vs Agentic](stage-01/lesson-01-how-ai-assisted-development-works-in-2027-assistive-vs-agentic/README.md)
+- [Lesson 2. Copilot Plans, AI Credits and Choosing the Right Plan for This Course in 2027](stage-01/lesson-02-copilot-plans-ai-credits-and-choosing-the-right-plan-in-2027/README.md)
+- [Lesson 3. Install VS Code, Python and GitHub Copilot from Scratch in 2027](stage-01/lesson-03-install-vs-code-python-and-github-copilot-from-scratch-in-2027/README.md)
+- [Lesson 4. Tour the Copilot Surfaces: IDE, GitHub.com, Mobile, CLI and the Copilot App](stage-01/lesson-04-tour-the-copilot-surfaces-ide-github-com-mobile-cli-and-the-copilot-app/README.md)

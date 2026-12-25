@@ -11,6 +11,10 @@ includes the authored three-expense walkthrough, filtering, exact summaries,
 deletion and restart persistence. Its separate Capstone tests workflow verifies
 that example; it does not replace the smaller root practice application.
 
+## 2027 rebuilt curriculum
+
+Materials for the 2027 rebuilt lessons are indexed in [rebuild-2027/README.md](rebuild-2027/README.md).
+
 ## Course materials
 
 ### Choose the right workspace
