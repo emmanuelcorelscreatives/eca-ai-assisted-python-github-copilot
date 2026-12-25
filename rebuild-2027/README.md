@@ -17,3 +17,4 @@ The earlier edition's lesson folders under lessons/ stay in place for now and wi
 ## Stage 2: Code Generation with Inline Suggestions and Next Edit Suggestions
 
 - [Lesson 6. Inline Code Suggestions: Accept, Cycle, Word by Word & Dismiss](stage-02/lesson-06-inline-code-suggestions-accept-cycle-word-by-word-and-dismiss/README.md)
+- [Lesson 7. Writing Comments and Docstrings That Steer Code Generation](stage-02/lesson-07-writing-comments-and-docstrings-that-steer-code-generation/README.md)
