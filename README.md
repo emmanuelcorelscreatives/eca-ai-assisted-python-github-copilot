@@ -1,5 +1,8 @@
 # AI-Assisted Python: Build and Test Apps with GitHub Copilot
 
+> **Copy-Pasteable Commands, Python Patterns & Line-by-Line Walkthrough Guide:** Read [COMMANDS_AND_CODE_GUIDE.md](./COMMANDS_AND_CODE_GUIDE.md) for every exact setup command, TeamLunch & Expense Tracker code pattern, `pytest` workflow, and CI quality gate.
+
+
 Emmanuel Corels Academy
 
 Learn a practical workflow for building Python software with AI assistance and independent judgment. You’ll develop a single-user expense tracker in small, reviewable steps: define its behavior, validate input, store records safely, test important cases and investigate a real defect. By the end, you’ll have a repository containing the application, tests, a CI workflow, setup guidance and a record of the AI suggestions you accepted, changed or rejected. Basic Python familiarity is recommended. The course includes 12 hours of planned video and suggests an additional 12 hours 45 minutes of independent practice. You’ll need Python, VS Code, Git and internet access; direct Copilot experience requires access supported by your editor and account.
