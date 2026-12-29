@@ -1,3 +1,5 @@
+**Copy-pasteable course guide (2027):** [Commands, Code and Explanations](COMMANDS_AND_EXPLANATIONS.md) · [Download the PDF](rebuild-2027/resources/COMMANDS_AND_EXPLANATIONS.pdf)
+
 # AI-Assisted Python: Build and Test Apps with GitHub Copilot
 
 > **Copy-Pasteable Commands, Python Patterns & Line-by-Line Walkthrough Guide:** Read [COMMANDS_AND_CODE_GUIDE.md](./COMMANDS_AND_CODE_GUIDE.md) for every exact setup command, TeamLunch & Expense Tracker code pattern, `pytest` workflow, and CI quality gate.

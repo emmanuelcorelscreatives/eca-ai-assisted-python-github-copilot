@@ -1,0 +1,1710 @@
+# GitHub Copilot & AI-Assisted Development (2027): Commands, Code and Explanations
+
+Emmanuel Corels Academy
+
+This companion guide collects the commands, Copilot prompt comments, docstrings and key code from the course. The running project is **TeamLunch**, a Python lunch-ordering application developed in **VS Code** with **GitHub Copilot Pro**. Copy commands from this guide instead of retyping them from the videos, and read the "How it actually works" sections to see why each line behaves as it does.
+
+## Contents
+
+- [Lesson 1. How AI-Assisted Development Works in 2027](#lesson-1-how-ai-assisted-development-works-in-2027)
+- [Lesson 2. Copilot Plans, AI Credits and Choosing the Right Plan](#lesson-2-copilot-plans-ai-credits-and-choosing-the-right-plan)
+- [Lesson 3. Install VS Code, Python and GitHub Copilot from Scratch](#lesson-3-install-vs-code-python-and-github-copilot-from-scratch)
+- [Lesson 4. Tour the Copilot Surfaces](#lesson-4-tour-the-copilot-surfaces)
+- [Lesson 5. Run TeamLunch and Make One Small Reviewed Change](#lesson-5-run-teamlunch-and-make-one-small-reviewed-change)
+- [Lesson 6. Inline Code Suggestions](#lesson-6-inline-code-suggestions)
+- [Lesson 7. Writing Comments and Docstrings That Steer Code Generation](#lesson-7-writing-comments-and-docstrings-that-steer-code-generation)
+- [Lesson 8. Next Edit Suggestions](#lesson-8-next-edit-suggestions)
+- [Lesson 9. Generating Functions, Classes and Data Models from a Specification](#lesson-9-generating-functions-classes-and-data-models-from-a-specification)
+- [Lesson 10. Placeholder](#lesson-10-placeholder)
+
+## How to use this guide
+
+- Copy the contents of a code block as shown. Command blocks contain no terminal prompt characters, so you can paste them directly.
+- Unless a block says otherwise, terminal commands are for bash on Linux or macOS. Lesson 3 gives the separate Windows command for activating a virtual environment. On Windows, use Git Bash to run the other bash commands in this guide.
+- Python snippets go into the named file in VS Code, unless the text says to enter them at the interactive Python prompt.
+- Copilot's suggestions can differ between runs. Save each file, compare your result with the reviewed solution, and run the tests.
+
+### Getting the course repository
+
+In Lesson 5, the demo cloned a prepared TeamLunch starter repository. For your own practice, clone the course repository, which contains the starter and the solution for every hands-on lesson under [rebuild-2027](rebuild-2027/README.md):
+
+```bash
+git clone https://github.com/emmanuelcorelscreatives/eca-ai-assisted-python-github-copilot.git
+cd eca-ai-assisted-python-github-copilot
+git status
+```
+
+**How these commands work:**
+
+- **Line 1:** `git clone` downloads the course repository and its history into a new folder named after the repository.
+- **Line 2:** `cd` moves the terminal into that folder. This guide calls it the **course repository root**.
+- **Line 3:** `git status` shows the current branch and whether you have uncommitted changes.
+
+### Working on a lesson in its own folder
+
+Each hands-on lesson, from Lesson 5 onward, has a `challenge/teamlunch` starter and a `solution/teamlunch` reference. Lessons 5 to 9 begin with two sets of commands: one copies the starter for you to edit, and the other copies the finished solution so you can compare.
+
+The course repository is itself a Git repository. Copying a lab into a separate folder beside it gives that lab its own small Git history, like the standalone project in the videos, and keeps your practice commits out of the course repository.
+
+**How the lab setup commands work:**
+
+1. `cp -R ... ../teamlunch-lesson-05` copies the whole folder, including the hidden `.gitignore` file. `-R` copies directories recursively. `../` refers to the folder that contains the course repository.
+2. The `*` in a path such as `rebuild-2027/stage-01/lesson-05-*` is a shell wildcard. Bash expands it to that lesson's full folder name. Each lesson number matches only one folder.
+3. `cd ../teamlunch-lesson-05` moves into the copied project. Run the lesson's test and preview commands here, in the folder that contains `pytest.ini`.
+4. `git init -b main` creates a new repository whose first branch is `main`.
+5. `git add -A` stages all files in the starter, except those excluded by `.gitignore`.
+6. `git commit -m "Start Lesson 5"` saves the starting point. Later, `git diff` shows exactly what you changed relative to this commit.
+7. `code .` opens the current folder in VS Code.
+
+If a practice folder with the same name already exists, use another destination name or remove your old practice copy before copying again; otherwise `cp -R` puts the new project inside the existing folder. To start another lesson, return to the course repository root:
+
+```bash
+cd ../eca-ai-assisted-python-github-copilot
+```
+
+If Git asks who you are when you make your first commit, configure your own name and email inside the practice repository, replacing the quoted example values:
+
+```bash
+git config user.name "Your Name"
+git config user.email "you@example.com"
+```
+
+These commands store the identity used for commits in the current repository only.
+
+### Two ways to run the tests
+
+Lessons 5 to 7 show `pytest -v` inside an activated virtual environment. Lessons 7 to 9 also use uv in their labs. Both run the same tests.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest -v
+```
+
+The uv alternative needs only uv and the project folder:
+
+```bash
+uv run --with pytest python -m pytest -q
+```
+
+**How the uv command works:** `uv run` runs the remaining command in a Python environment managed by uv. `--with pytest` makes pytest available for that run. `python -m pytest` starts pytest through that Python interpreter. `-q` produces quiet output, whereas `pytest -v` produces verbose output that lists each test by name.
+
+Run tests inside the copied TeamLunch folder, not at the course repository root. The root has its own `pytest.ini`, which points at the earlier edition's tests. Each TeamLunch copy has this configuration:
+
+```ini
+[pytest]
+pythonpath = .
+testpaths = tests
+```
+
+- `[pytest]` starts the pytest configuration section.
+- `pythonpath = .` adds the current project folder to Python's import search path, so tests can use `from teamlunch.menu import MenuItem`.
+- `testpaths = tests` tells pytest to collect tests from the `tests` folder.
+
+The included `.gitignore` keeps generated files out of commits:
+
+```text
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+```
+
+The virtual environment, Python's bytecode cache, pytest's cache and compiled `.pyc` files can all be recreated, so Git does not track them.
+
+## Lesson 1. How AI-Assisted Development Works in 2027
+
+Lesson 1 is a conceptual lesson. It compares assistive Copilot, where you keep control and Copilot suggests code, with agentic Copilot, where you delegate a scoped task. The human-in-the-loop workflow is: Issue, Plan and Agent, Pull Request, Review, Merge.
+
+| Mode | What you give Copilot | What you still own |
+| --- | --- | --- |
+| Assistive: inline suggestions, Next Edit Suggestions, Ask and inline chat | The current code and a small instruction | Every accepted edit; chat explanations should be checked against the source |
+| Plan mode | A goal to research | Approval of the proposed plan before files change |
+| Agent mode or Copilot in the cloud | A scoped task with constraints and acceptance criteria | Review of the diff, tests, business rules and the merge decision |
+
+### The group discount example
+
+The lesson shows a TeamLunch pull request in which an agent added a group discount. The code is syntactically clean and a basic test for a five-person order passes, but the business logic is incomplete:
+
+```python
+def apply_group_discount(order):
+    if len(order.items) >= 5:
+        order.total *= 0.80  # 20% off
+```
+
+**How it actually works:**
+
+- **Line 1:** defines `apply_group_discount`, which receives an existing order.
+- **Line 2:** `len(order.items)` counts the items. The condition is true when there are five or more. It counts entries only; it does not inspect each item's quantity.
+- **Line 3:** `*=` multiplies the current total by `0.80` and stores the result back on the same order, taking 20 percent off. Because it changes the stored total, calling the function again on the edited order applies another 20 percent discount.
+
+For example, a starting total of 100 becomes 80 after one call and 64 after a second call. This example is a fragment from the lesson: the lesson does not provide an `order` class or a corrected implementation. Treat it as code to review, not as a file from the TeamLunch solution folders.
+
+### Reviewing the discount before merging
+
+The review found two problems:
+
+1. **No check that quantities are positive.** An order can contain a zero or negative quantity and still receive the discount if it has at least five entries.
+2. **The discount can stack.** Nothing records whether the discount was already applied, and nothing recalculates the discount from the original amount.
+
+The lesson leaves these as review findings to fix before merging. Bring the following requirements to that review: every quantity must be positive; the discount must apply at most once to an order; tests should cover an invalid quantity, an order with fewer than five items, and an order that is edited and processed again.
+
+Later lessons put the same ideas into runnable TeamLunch code. Lesson 6 rejects negative totals before splitting a bill. Lesson 9 rejects invalid quantities inside `__post_init__`, so an invalid order line cannot be created through either the constructor or `from_dict()`.
+
+Copilot Code Review posts a Comment by default, not an Approval. A person still checks the logic, edge cases and security before merging. Connect only the MCP servers and grant only the repository permissions that a task needs.
+
+## Lesson 2. Copilot Plans, AI Credits and Choosing the Right Plan
+
+Lesson 2 uses the browser and the VS Code interface rather than terminal commands. The figures below are the ones shown in the lesson; plans and allowances change, so check the official Copilot plans page before choosing.
+
+| Plan | Price shown in the lesson | Monthly AI credits shown in the lesson |
+| --- | --- | --- |
+| Copilot Free | $0 | An allowance of AI credits; 2,000 completions per month |
+| Copilot Student | Free for verified students | An allowance of AI credits; unlimited completions |
+| Copilot Pro (this course) | $10 per month | 1,000 base + 500 flex = 1,500 |
+| Copilot Pro+ | $39 per month | 3,900 base + 3,100 flex = 7,000 |
+| Copilot Max | $100 per month | 10,000 base + 10,000 flex = 20,000 |
+| Copilot Business | $19 per granted seat per month | 1,900 per user, pooled across the organization |
+| Copilot Enterprise | $39 per granted seat per month | 3,900 per user, pooled across the enterprise |
+
+### How AI credits are calculated
+
+The plans page expresses some allowances in dollars. The lesson converts them at one cent per AI credit. This optional check reproduces that conversion:
+
+```bash
+python3 -c 'print([round(dollars / 0.01) for dollars in (15, 70, 200)], 1000 + 500)'
+```
+
+Output:
+
+```text
+[1500, 7000, 20000] 1500
+```
+
+**How it actually works:**
+
+- `python3 -c` runs the single-quoted text as Python code and then exits.
+- The list comprehension divides each dollar allowance by 0.01 and rounds to a whole number. At $0.01 per credit, $15, $70 and $200 are 1,500, 7,000 and 20,000 credits.
+- `1000 + 500` adds Pro's base credits and its flex allotment. Flex allotments are variable and can change.
+
+Chat, agent mode, code review, Copilot in the cloud, Copilot CLI and Copilot Spaces consume credits. The cost depends on the model and on input, output and cached tokens. Code completions and Next Edit Suggestions are not billed in AI credits and are unlimited on paid plans.
+
+### Check your usage
+
+1. On an individual plan, open the GitHub billing overview and select **AI usage** in the sidebar.
+2. Alternatively, open your profile picture, then **Copilot settings**, then **Usage**.
+3. In VS Code, click the Copilot icon in the status bar to see usage and the reset date.
+
+If you run out, you can upgrade and pay only the price difference, set a budget for additional usage at $0.01 per credit, or wait for the reset. The allowance resets at 00:00 UTC on the first day of each calendar month, and unused credits do not carry over.
+
+### Choosing a plan and spending credits carefully
+
+Use Copilot Pro to follow the course as recorded. Verified students can use Copilot Student, and Free is enough for the basics. Business and Enterprise users can follow along within their organization's policies.
+
+For a small, one-file edit such as the formatter change in Lesson 5, use an inline suggestion. For a large delegated task, write a narrow issue first. A vague agent task can lead to repeated model requests, wider diffs and more review work. Prefer lighter models for simple tasks and keep agent tasks well scoped.
+
+## Lesson 3. Install VS Code, Python and GitHub Copilot from Scratch
+
+Download tools only from their official sources: the Visual Studio Code download page, python.org for Python, and git-scm.com for Git.
+
+### Install and check VS Code
+
+In the Linux demo, the VS Code Debian package was in the Downloads folder:
+
+```bash
+cd Downloads && ls -lh
+```
+
+The downloaded package name in the recording was version-specific. Use the name of the package you downloaded:
+
+```bash
+sudo apt-get install -y ./code_1.151.1-1797643246_amd64.deb
+code --version
+```
+
+The lesson's setup checklist also gives the shorter Debian and Ubuntu form:
+
+```bash
+sudo apt install ./code_*.deb
+```
+
+**How these commands work:**
+
+- `cd Downloads && ls -lh` enters Downloads and, only if that succeeds, lists files in human-readable sizes. The first command is shown as the starting point of the demo.
+- `sudo` runs the installer with administrator privileges, which are needed to install software for the system.
+- `apt-get install` or `apt install` installs the package and its missing dependencies. `-y` answers yes to the installer's confirmation prompts.
+- `./` tells the package manager that the package is a local file in the current directory. The wildcard command assumes the Downloads folder contains only the VS Code package you intend to install.
+- `code --version` prints the VS Code version, its commit identifier and the system architecture. The recording showed VS Code 1.151.1.
+
+On Windows, run the User Installer. On macOS, open the universal download and drag Visual Studio Code into Applications.
+
+### Create the TeamLunch folder and virtual environment
+
+Open a terminal in the folder where you keep personal projects, outside any existing course repository:
+
+```bash
+python3 --version
+mkdir TeamLunch
+cd TeamLunch
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip --version
+```
+
+On Windows, check Python and activate the environment separately:
+
+```text
+python --version
+.venv\Scripts\activate
+```
+
+**How these commands work:**
+
+- **Line 1:** prints the installed Python 3 version. The lesson used Python 3.13.5. If Windows cannot find `python`, reinstall or repair Python and make sure it is added to PATH.
+- **Line 2:** `mkdir` creates the `TeamLunch` directory.
+- **Line 3:** `cd` enters that directory, so the following commands create files inside it.
+- **Line 4:** `python3 -m venv .venv` runs Python's built-in virtual-environment module. It creates a private Python environment in `.venv`. The leading dot makes the folder hidden in normal Linux and macOS listings.
+- **Line 5:** `source` runs the activation script in your current shell. It must run in the current shell because it changes that shell's PATH. Putting `.venv/bin` first means `python` and `pip` now refer to this environment. Running the script as a separate process would not change your terminal.
+- **Line 6:** `python -m pip --version` shows which pip belongs to the active Python. Check that the printed path is inside `TeamLunch/.venv`.
+
+If you install packages into the system Python instead, different projects can end up sharing incompatible package versions. A separate environment keeps TeamLunch's packages isolated.
+
+### Initialize Git
+
+Stay inside `TeamLunch`:
+
+```bash
+git --version
+git init -b main
+git status
+ls -a
+```
+
+If Git is missing on Debian or Ubuntu, install it first:
+
+```bash
+sudo apt install git
+```
+
+**How these commands work:**
+
+- `git --version` confirms that Git is installed.
+- `git init -b main` creates the hidden `.git` directory, where Git stores the repository history, and names the initial branch `main`.
+- If you ran plain `git init`, Git would use its configured default branch name instead. The lesson explicitly requests `main`.
+- `git status` reports `On branch main`, `No commits yet` and nothing to commit. Creating a repository does not create a commit.
+- `ls -a` lists all entries, including hidden ones. You should see both `.git` and `.venv`.
+
+To open the current folder in VS Code:
+
+```bash
+code .
+```
+
+### Sign in to GitHub Copilot
+
+1. In VS Code, open **Extensions** (Ctrl+Shift+X on Linux and Windows) and search for `copilot`.
+2. Confirm that GitHub Copilot Chat is installed. In the VS Code version used by the lesson, it was built in.
+3. Choose **Sign In**, then sign in with GitHub to use GitHub Copilot.
+4. Authorize VS Code with the GitHub account that has your Copilot plan, then return to VS Code and open Copilot Chat.
+
+Linux needs a desktop keyring for this sign-in. Authorize VS Code only on computers you trust.
+
+## Lesson 4. Tour the Copilot Surfaces
+
+The same assistant is available in five places. Choose the surface closest to the work you are doing now.
+
+| Surface | Best for | Access requirement |
+| --- | --- | --- |
+| VS Code | Writing code with inline suggestions, Next Edit Suggestions, chat and agent mode | Sign in from VS Code |
+| GitHub.com | Questions about repositories, issues and pull requests; code review; delegating work | Sign in on the website |
+| GitHub Mobile | Quick questions and following a cloud session away from your computer | Sign in on the mobile app |
+| Copilot CLI | Conversing with an agent in the terminal | Start `copilot` and use `/login` inside it |
+| GitHub Copilot app | Coordinating parallel agent sessions and pull requests | Sign in on the app's welcome screen |
+
+### Start Copilot CLI in TeamLunch
+
+Use the `TeamLunch` folder created in Lesson 3. From its parent folder:
+
+```bash
+cd TeamLunch
+ls -la
+git status
+copilot
+```
+
+**How these commands work:**
+
+- **Line 1:** enters the project folder. The folder you start from determines which project Copilot CLI works with.
+- **Line 2:** lists files in long format, including hidden files, so you can confirm you are in the intended project.
+- **Line 3:** shows the Git branch and working-tree state. Any later edits by an agent can be inspected against this state.
+- **Line 4:** starts the interactive Copilot CLI.
+
+Copilot CLI first asks whether you trust the folder, because it can read files there and, with permission, edit files or run commands. The demo chose **Yes** for the new TeamLunch folder. Only trust folders whose contents you know.
+
+The lesson then typed this question inside Copilot CLI:
+
+```text
+what files are in this folder?
+```
+
+This is a natural-language question for Copilot, not a shell command. The recording was signed out, so Copilot CLI asked to sign in. Type the following **inside Copilot CLI**, not in the shell:
+
+```text
+/login
+```
+
+Leave Copilot CLI before running ordinary shell commands again.
+
+### Reading the sign-in boundary
+
+In the recording, opening the Copilot agents page on GitHub.com while signed out redirected to the sign-in page. That redirect is expected: discussions about private repositories, issues and delegated work require an authenticated account. In an organization, an administrator can also disable Copilot CLI or the Copilot app even when the organization's plan includes them.
+
+## Lesson 5. Run TeamLunch and Make One Small Reviewed Change
+
+This lesson establishes the review habit used throughout the course: run the existing tests, describe one small change, review Copilot's suggestion, add tests, inspect the diff, and commit.
+
+### Set up the lesson
+
+**Lesson files:** [lesson-05-stage-1-finale-run-teamlunch-and-make-one-small-reviewed-change](rebuild-2027/stage-01/lesson-05-stage-1-finale-run-teamlunch-and-make-one-small-reviewed-change/README.md)
+
+**Starter.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-01/lesson-05-*/challenge/teamlunch ../teamlunch-lesson-05
+cd ../teamlunch-lesson-05
+git init -b main
+git add -A
+git commit -m "Start Lesson 5"
+code .
+```
+
+**Finished solution.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-01/lesson-05-*/solution/teamlunch ../teamlunch-lesson-05-solution
+cd ../teamlunch-lesson-05-solution
+uv run --with pytest python -m pytest -q
+```
+
+The video cloned a prepared starter into a folder named `teamlunch`. The commands above copy the course repository's starter into a separate practice folder.
+
+### Install the test dependency in a virtual environment
+
+Run these in your Lesson 5 starter folder:
+
+```bash
+ls -la
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+git status
+pytest -v
+```
+
+**How these commands work:**
+
+- `pip install -r requirements.txt` reads the dependency list from `requirements.txt`. The file contains `pytest>=8.0`, so pip installs pytest version 8.0 or newer into the active environment.
+- `git status` should show a clean working tree, because the starter was committed during setup.
+- `pytest -v` runs the six baseline tests: three for formatting and three for orders. All six should pass before you change anything. This baseline tells you that a later failure comes from your change or from your environment, rather than from an existing problem.
+
+You can run the same tests without activating an environment:
+
+```bash
+uv run --with pytest python -m pytest -v
+```
+
+### Preview the menu
+
+```bash
+python3 - <<'PY'
+from teamlunch.menu import SAMPLE_MENU
+from teamlunch.formatter import format_menu
+print(format_menu(SAMPLE_MENU))
+PY
+```
+
+Before the change, the starter prints:
+
+```text
+Jollof Rice & Grilled Chicken - $13.50
+Veggie Shawarma Wrap - $11.00
+Suya Beef Bowl - $14.50
+Lentil & Avocado Salad - $12.00
+Margherita Flatbread - $10.50
+```
+
+In the video, this preview was a single `python3 -c` command. Here the same Python statements are sent to Python by `<<'PY'`, which passes every following line to the interpreter until the closing `PY`. Paste the whole block. The first import loads the sample menu, the second loads the formatter, and `print` displays the formatted result.
+
+### The menu and order data
+
+`teamlunch/menu.py`:
+
+```python
+"""Menu data models and sample lunch menu for TeamLunch."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class MenuItem:
+    id: str
+    name: str
+    price_cents: int
+    dietary_tags: tuple[str, ...] = ()
+    available: bool = True
+
+
+SAMPLE_MENU: list[MenuItem] = [
+    MenuItem("jollof", "Jollof Rice & Grilled Chicken", 1350, ("gf",), True),
+    MenuItem("shawarma", "Veggie Shawarma Wrap", 1100, ("vegan",), True),
+    MenuItem("suya", "Suya Beef Bowl", 1450, ("spicy", "gf"), True),
+    MenuItem("salad", "Lentil & Avocado Salad", 1200, ("vegan", "gf"), False),
+    MenuItem("flatbread", "Margherita Flatbread", 1050, ("vegetarian",), True),
+]
+
+
+def get_item_by_id(item_id: str, menu: list[MenuItem] | None = None) -> MenuItem | None:
+    items = menu if menu is not None else SAMPLE_MENU
+    for item in items:
+        if item.id == item_id:
+            return item
+    return None
+```
+
+**How it actually works:**
+
+- **Lines 1–2:** the module docstring describes the file. `dataclass` is imported from the standard library.
+- **Line 5:** `@dataclass(frozen=True)` asks Python to generate methods such as the constructor, equality comparison and readable representation. `frozen=True` prevents normal reassignment of an instance's fields after creation.
+- **Lines 6–11:** define `MenuItem`. The first three fields are required. `dietary_tags` defaults to an empty tuple, and `available` defaults to `True`. A tuple is immutable, so one default tuple can safely serve every item without items changing each other's tags.
+- **Line 9:** `price_cents: int` stores money as whole cents. Jollof rice at $13.50 is `1350`.
+- **Lines 14–20:** create five sample items. The salad has `False` as its last argument, meaning it is sold out.
+- **Lines 23–27:** `get_item_by_id` searches the supplied menu and returns the first item whose `id` matches. If no menu was supplied (`None`), it uses `SAMPLE_MENU`. The check is `menu is not None`, not a truthiness check, so an explicitly empty menu stays empty.
+- **Line 28:** returns `None` when no item matches, letting the caller decide how to handle an unknown item.
+
+Next, `teamlunch/orders.py`:
+
+```python
+"""Order calculation helpers for TeamLunch."""
+from dataclasses import dataclass
+from teamlunch.menu import MenuItem, get_item_by_id
+
+
+@dataclass(frozen=True)
+class Order:
+    person: str
+    item_ids: tuple[str, ...]
+
+
+def calculate_order_total(order: Order, menu: list[MenuItem]) -> int:
+    """Return total order price in cents for all valid items in the order."""
+    total = 0
+    for item_id in order.item_ids:
+        item = get_item_by_id(item_id, menu)
+        if item is None:
+            raise ValueError(f"Unknown menu item: {item_id}")
+        if not item.available:
+            raise ValueError(f"Menu item is sold out: {item.name}")
+        total += item.price_cents
+    return total
+
+
+def summarize_orders(orders: list[Order], menu: list[MenuItem]) -> dict[str, int]:
+    """Return a mapping of person name to their order total in cents."""
+    return {order.person: calculate_order_total(order, menu) for order in orders}
+```
+
+**How it actually works:**
+
+- **Lines 1–3:** import the dataclass decorator and the menu types and lookup function.
+- **Lines 6–9:** define a frozen `Order` containing a person's name and a tuple of menu item identifiers.
+- **Lines 12–13:** declare a function that returns an integer total in cents, and document it.
+- **Line 14:** starts the running total at zero.
+- **Lines 15–16:** look up each requested item.
+- **Lines 17–20:** stop with `ValueError` if the item is unknown or sold out. Silently skipping such an item would produce a total that does not match the order.
+- **Line 21:** adds the item's price in cents.
+- **Line 22:** returns the completed total after the loop.
+- **Lines 25–27:** build a dictionary mapping each person to that person's total. If the same person appeared twice, the later dictionary value would replace the earlier one.
+
+### The original formatter
+
+`teamlunch/formatter.py` in the starter:
+
+```python
+"""Menu formatting helpers for TeamLunch."""
+from teamlunch.menu import MenuItem
+
+
+def format_price(price_cents: int) -> str:
+    """Format an integer cent amount as a dollar string like '$12.50'."""
+    dollars = price_cents / 100
+    return f"${dollars:.2f}"
+
+
+def format_menu_line(item: MenuItem) -> str:
+    """Format a single menu item as a human-readable line."""
+    return f"{item.name} - {format_price(item.price_cents)}"
+
+
+def format_menu(items: list[MenuItem]) -> str:
+    """Format a list of menu items, one per line."""
+    return "\n".join(format_menu_line(item) for item in items)
+```
+
+The original `format_menu_line` returns only the name and price. It ignores `dietary_tags` and `available`, even though both are stored on the item. Someone who needs dietary information cannot see it, and the sold-out salad looks available.
+
+### Prompt Copilot with a comment
+
+Open the formatter in the Lesson 5 starter:
+
+```bash
+code -g teamlunch/formatter.py:13
+```
+
+`-g` opens the file and places the cursor at line 13. In the demo, the original return statement was replaced with this comment, written inside the function body:
+
+```python
+    # Include dietary_tags in brackets and (sold out) if not available
+```
+
+The demo then accepted Copilot's suggestions with Tab after reading them, continued with `if item.dietary_tags:`, saved with Ctrl+S, and finished with the function below. The published solution stores the same intent in its docstring and does not retain the temporary comment.
+
+### Reviewed formatter
+
+```python
+"""Menu formatting helpers for TeamLunch."""
+from teamlunch.menu import MenuItem
+
+
+def format_price(price_cents: int) -> str:
+    """Format an integer cent amount as a dollar string like '$12.50'."""
+    dollars = price_cents / 100
+    return f"${dollars:.2f}"
+
+
+def format_menu_line(item: MenuItem) -> str:
+    """Format a single menu item with price, optional dietary tags, and sold-out status."""
+    line = f"{item.name} - {format_price(item.price_cents)}"
+    if item.dietary_tags:
+        tags = ", ".join(item.dietary_tags)
+        line = f"{line} [{tags}]"
+    if not item.available:
+        line = f"{line} (sold out)"
+    return line
+
+
+def format_menu(items: list[MenuItem]) -> str:
+    """Format a list of menu items, one per line."""
+    return "\n".join(format_menu_line(item) for item in items)
+```
+
+**How it actually works:**
+
+- **Lines 1–2:** describe the module and import `MenuItem` for the type annotations.
+- **Lines 5–8:** `format_price` converts integer cents to dollars only for display. The f-string format `.2f` always writes two digits after the decimal point, so `900` becomes `$9.00`. The stored price remains an integer.
+- **Line 11:** defines `format_menu_line`, taking one menu item and returning text.
+- **Line 12:** the docstring states the expanded behavior.
+- **Line 13:** builds the same basic name-and-price text as before and stores it in `line`.
+- **Line 14:** an empty tuple is false in a condition, and a non-empty tuple is true. An item without tags therefore skips the next two lines.
+- **Line 15:** `", ".join(...)` joins the tags with a comma and a space, turning `("spicy", "gf")` into `spicy, gf`.
+- **Line 16:** appends the tags in square brackets, with one leading space.
+- **Line 17:** checks availability independently. Two separate `if` statements allow both suffixes to appear; an `elif` would skip the sold-out check whenever tags existed.
+- **Line 18:** appends ` (sold out)` after any dietary tags.
+- **Line 19:** returns the finished line.
+- **Lines 22–24:** `format_menu` applies `format_menu_line` to every item and joins the results with newlines. Because it reuses the changed function, the whole menu picks up the new formatting.
+
+After saving, run the preview command again. The solution prints:
+
+```text
+Jollof Rice & Grilled Chicken - $13.50 [gf]
+Veggie Shawarma Wrap - $11.00 [vegan]
+Suya Beef Bowl - $14.50 [spicy, gf]
+Lentil & Avocado Salad - $12.00 [vegan, gf] (sold out)
+Margherita Flatbread - $10.50 [vegetarian]
+```
+
+### Add tests for the new behavior
+
+In the demo, Copilot offered assertions after `assert ` was typed. Those suggestions were dismissed with Esc, and the exact expected strings were written instead. A suggested test is only useful if its expected value comes from the requirement.
+
+Add these tests to `tests/test_formatter.py`, after `test_format_menu_line_basic`:
+
+```python
+def test_format_menu_line_with_dietary_tags():
+    item = MenuItem("suya", "Suya Beef Bowl", 1450, ("spicy", "gf"), True)
+    assert format_menu_line(item) == "Suya Beef Bowl - $14.50 [spicy, gf]"
+
+
+def test_format_menu_line_sold_out():
+    item = MenuItem("salad", "Lentil & Avocado Salad", 1200, ("vegan", "gf"), False)
+    assert format_menu_line(item) == "Lentil & Avocado Salad - $12.00 [vegan, gf] (sold out)"
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–3:** define a test whose name starts with `test_`, so pytest collects it. The item has two dietary tags and is available. The assertion requires both tags in brackets and no sold-out suffix.
+- **Lines 6–8:** create an unavailable item that also has tags. This checks that both optional parts appear together and in the correct order.
+
+The existing `test_format_menu_line_basic` still checks an available item with no tags, confirming that the original simple output has not changed.
+
+### Review, test and commit
+
+Inside your starter practice folder:
+
+```bash
+git status
+git diff
+uv run --with pytest python -m pytest -v
+git add teamlunch/formatter.py tests/test_formatter.py
+git commit -m 'Show dietary tags and sold-out status in menu formatter'
+git log -n 2 --oneline
+```
+
+**How these commands work:**
+
+- **Line 1:** shows which files changed.
+- **Line 2:** shows unstaged changes to tracked files. Lines beginning with `-` were removed; lines beginning with `+` were added. Check that only the intended behavior changed.
+- **Line 3:** reruns all tests. Expect **8 passed**.
+- **Line 4:** stages only the two files that belong to this change. Review `git diff` before staging, because plain `git diff` does not show changes that are already staged.
+- **Line 5:** records the staged changes as a commit with a message describing the result.
+- **Line 6:** `-n 2` limits the history to the two most recent commits, and `--oneline` prints one abbreviated line per commit.
+
+## Lesson 6. Inline Code Suggestions
+
+### Set up the lesson
+
+**Lesson files:** [lesson-06-inline-code-suggestions-accept-cycle-word-by-word-and-dismiss](rebuild-2027/stage-02/lesson-06-inline-code-suggestions-accept-cycle-word-by-word-and-dismiss/README.md)
+
+**Starter.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-06-*/challenge/teamlunch ../teamlunch-lesson-06
+cd ../teamlunch-lesson-06
+git init -b main
+git add -A
+git commit -m "Start Lesson 6"
+code .
+```
+
+**Finished solution.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-06-*/solution/teamlunch ../teamlunch-lesson-06-solution
+cd ../teamlunch-lesson-06-solution
+uv run --with pytest python -m pytest -q
+```
+
+### Keyboard controls
+
+| Action | Linux and Windows | macOS |
+| --- | --- | --- |
+| Accept the full suggestion | Tab | Tab |
+| Dismiss the suggestion | Esc | Esc |
+| Next alternative | Alt + ] | Option + ] |
+| Previous alternative | Alt + [ | Option + [ |
+| Accept the next word | Ctrl + Right Arrow | Cmd + Right Arrow |
+| Accept the next line | Ctrl+Shift+P, then Accept Next Line of Inline Suggestion | Cmd+Shift+P, then Accept Next Line of Inline Suggestion |
+| Trigger an inline suggestion | Alt + \ or the Command Palette | Option + \ or the Command Palette |
+
+### Even bill splitting
+
+Money cannot always be divided evenly. Splitting 1,000 cents among three people and dropping the remainder loses money: three shares of 333 cents add up to only 999. The function must preserve every cent.
+
+Open the project and the billing module together:
+
+```bash
+code . teamlunch/billing.py
+```
+
+The starter already contains lab notes in `teamlunch/billing.py`. In the demo, these comment prompts were typed before the function:
+
+```python
+# Split total_cents evenly across num_people in integer cents.
+# Raise ValueError if total_cents < 0 or num_people <= 0.
+# Distribute remainder cents (+1 each) to the first people.
+def split_bill_even(total_cents: int, num_people: int) -> list[int]:
+```
+
+The demo then cycled through alternatives and accepted the validation. On the next line, typing `base, remainder =` led to the `divmod` suggestion.
+
+For the second function, the demo used:
+
+```python
+# Add tip_percent to total_cents (rounded to nearest cent) and split evenly.
+# Raise ValueError if tip_percent < 0.
+def split_with_tip(total_cents: int, num_people: int, tip_percent: int = 0) -> list[int]:
+```
+
+Copilot can suggest floating-point arithmetic or a call to `round` for the tip. The demo accepted only the beginning of the suggestion word by word, then wrote the integer formula itself. When an extra helper starting from `def format_split` appeared afterward, the demo dismissed it with Esc because the task did not require it.
+
+### Reviewed billing module
+
+Replace the contents of `teamlunch/billing.py` with the reviewed version, or compare it with your own:
+
+```python
+"""Bill-splitting helpers for TeamLunch."""
+
+
+# Split total_cents evenly across num_people in integer cents.
+# Raise ValueError if total_cents < 0 or num_people <= 0.
+# Distribute remainder cents (+1 each) to the first people so the sum equals total_cents.
+def split_bill_even(total_cents: int, num_people: int) -> list[int]:
+    """Split an integer cent total evenly across num_people."""
+    if total_cents < 0:
+        raise ValueError("total_cents must be non-negative")
+    if num_people <= 0:
+        raise ValueError("num_people must be at least 1")
+    base, remainder = divmod(total_cents, num_people)
+    return [base + (1 if i < remainder else 0) for i in range(num_people)]
+
+
+# Add tip_percent to total_cents (rounded to nearest cent) and split evenly across num_people.
+# Raise ValueError if tip_percent < 0.
+def split_with_tip(total_cents: int, num_people: int, tip_percent: int = 0) -> list[int]:
+    """Add an integer-cent tip percentage and split evenly across num_people."""
+    if tip_percent < 0:
+        raise ValueError("tip_percent must be non-negative")
+    tip_cents = (total_cents * tip_percent + 50) // 100
+    return split_bill_even(total_cents + tip_cents, num_people)
+```
+
+**How it actually works:**
+
+- **Line 1:** documents the module.
+- **Lines 4–6:** the saved prompt comments state the inputs, the failure conditions, the remainder rule and the required total. They are slightly more explicit than the third comment typed during the recording.
+- **Lines 7–8:** define `split_bill_even` with integer inputs and a list of integers as output, followed by its docstring.
+- **Lines 9–10:** reject a negative total. Raising an exception stops the function before any result is produced.
+- **Lines 11–12:** reject zero or a negative number of people. Checking this before division prevents a division-by-zero error and prevents meaningless negative divisions.
+- **Line 13:** `divmod(total_cents, num_people)` returns the integer quotient and the remainder together. For 1,000 cents and 3 people, `base` is 333 and `remainder` is 1.
+- **Line 14:** builds one share for each index from 0 to `num_people - 1`. The first `remainder` people receive one extra cent. The result for this example is `[334, 333, 333]`.
+- **Lines 17–20:** introduce `split_with_tip`. The default `tip_percent=0` means that omitting the tip splits the original bill.
+- **Lines 21–22:** reject a negative tip before calculating anything.
+- **Line 23:** calculates the tip with integer arithmetic only. Multiplying by the percentage gives a value in hundredths of a cent. Adding 50 and then using floor division by 100 rounds to the nearest cent, with an exact half rounding upward, for non-negative totals.
+- **Line 24:** adds the tip and reuses `split_bill_even`. Reuse means the total and people count are validated again, and the remainder is distributed by the same rule.
+
+For example, with `total_cents=5` and `tip_percent=10`, the exact tip is half a cent. `(5 * 10 + 50) // 100` is `1`. The formula is intended for non-negative inputs; `split_with_tip` reaches the negative-total check only after calculating the tip, when it calls `split_bill_even`, and that call still raises `ValueError`.
+
+### Tests
+
+Create `tests/test_billing.py`:
+
+```python
+"""Tests for TeamLunch bill-splitting helpers."""
+import pytest
+from teamlunch.billing import split_bill_even, split_with_tip
+
+
+def test_split_bill_even_exact():
+    assert split_bill_even(3000, 3) == [1000, 1000, 1000]
+
+
+def test_split_bill_even_with_remainder():
+    shares = split_bill_even(1000, 3)
+    assert shares == [334, 333, 333]
+    assert sum(shares) == 1000
+
+
+def test_split_bill_even_rejects_invalid_inputs():
+    with pytest.raises(ValueError, match="num_people"):
+        split_bill_even(1000, 0)
+    with pytest.raises(ValueError, match="total_cents"):
+        split_bill_even(-50, 2)
+
+
+def test_split_with_tip():
+    assert split_with_tip(2000, 2, tip_percent=15) == [1150, 1150]
+    shares = split_with_tip(2500, 3, tip_percent=10)
+    assert shares == [917, 917, 916]
+    assert sum(shares) == 2750
+
+
+def test_split_with_tip_rejects_negative_tip():
+    with pytest.raises(ValueError, match="tip_percent"):
+        split_with_tip(2000, 2, tip_percent=-5)
+```
+
+**How it actually works:**
+
+- **Lines 1–3:** document the test file and import pytest and the two functions.
+- **Lines 6–7:** check an exact split of 3,000 cents among three people.
+- **Lines 10–13:** check both the individual shares and their sum for an uneven split. Checking only the sum would also accept an unfair split such as `[1000, 0, 0]`.
+- **Lines 16–20:** `pytest.raises(ValueError, match=...)` passes only if the enclosed call raises `ValueError` and the message matches the given text. The two blocks check zero people and a negative total separately.
+- **Lines 23–26:** check a 15 percent tip on 2,000 cents, then a 10 percent tip on 2,500 cents split three ways. The second total is 2,750 cents, giving `[917, 917, 916]`.
+- **Lines 29–31:** check that a negative tip is rejected.
+
+### Preview, review and commit
+
+```bash
+git status -s
+git diff teamlunch/billing.py
+uv run --with pytest python -m pytest -v
+python3 - <<'PY'
+from teamlunch.billing import split_bill_even, split_with_tip
+print(split_bill_even(1000, 3))
+print(split_with_tip(2500, 3, 10))
+PY
+git add teamlunch/billing.py tests/test_billing.py
+git commit -m 'Add integer-cent bill-splitting helpers and tests'
+git log -n 2 --oneline
+```
+
+Expect **13 passed**: the eight earlier tests plus five billing tests. The Python preview prints:
+
+```text
+[334, 333, 333]
+[917, 917, 916]
+```
+
+**How these commands work:**
+
+- `git status -s` prints a short status. The modified billing file and the new untracked test file appear on separate lines.
+- `git diff teamlunch/billing.py` limits the diff to that file. A new, untracked file does not appear in a normal diff until it is marked for Git; open the new test file in the editor to review it as well.
+- The remaining commands run the tests, print two example splits, stage the two relevant files, commit them and show the latest commits, as in Lesson 5.
+
+## Lesson 7. Writing Comments and Docstrings That Steer Code Generation
+
+### Set up the lesson
+
+**Lesson files:** [lesson-07-writing-comments-and-docstrings-that-steer-code-generation](rebuild-2027/stage-02/lesson-07-writing-comments-and-docstrings-that-steer-code-generation/README.md)
+
+**Starter.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-07-*/challenge/teamlunch ../teamlunch-lesson-07
+cd ../teamlunch-lesson-07
+git init -b main
+git add -A
+git commit -m "Start Lesson 7"
+code .
+```
+
+**Finished solution.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-07-*/solution/teamlunch ../teamlunch-lesson-07-solution
+cd ../teamlunch-lesson-07-solution
+uv run --with pytest python -m pytest -q
+```
+
+### Step 1: try the vague comment
+
+Open the settlement module:
+
+```bash
+code . teamlunch/settlement.py
+```
+
+The starter's `teamlunch/settlement.py` contains the lab instructions and the vague comment below. Copying the precise version later replaces those instructions.
+
+```python
+# split the bill
+def split_by_weights(total_cents: int, weights: list[int]) -> list[int]:
+```
+
+With this comment, Copilot suggested the following in the recorded demo:
+
+```python
+# split the bill
+def split_by_weights(total_cents: int, weights: list[int]) -> list[int]:
+    total_weight = sum(weights)
+    result = [total_cents * weight // total_weight for weight in weights]
+    remainder = total_cents - sum(result)
+    for i in range(remainder):
+        result[i] += 1
+    return result
+```
+
+The recording accepted the first body line and showed the remaining lines as the suggestion.
+
+**How the vague version actually works:**
+
+- **Line 1:** gives only a general goal. It does not say what the weights mean, which inputs are invalid, or who should receive leftover cents.
+- **Line 2:** declares the function and its types.
+- **Line 3:** adds the weights. An empty list gives zero.
+- **Line 4:** calculates each proportional share and discards its fractional part. Dividing by zero fails if the list is empty.
+- **Line 5:** counts the cents lost by discarding fractions.
+- **Lines 6–7:** give leftover cents to people starting at index 0, regardless of whose fractional remainder was largest.
+- **Line 8:** returns the result.
+
+This suggestion uses integer arithmetic, but it has no checks for a negative total, empty weights or non-positive weights, and it distributes leftovers by position. In the demo, the file was closed without saving so the next attempt started clean.
+
+### Step 2: write a precise prompt comment
+
+The lesson's template has three main parts: **Inputs**, **Output** and **Rules**. The demo wrote a purpose line, those three parts, and one more rule about integer arithmetic and ties:
+
+```python
+# Split total_cents across people in proportion to their positive integer weights.
+# Inputs: total_cents (int, >= 0) and weights (non-empty list of positive ints).
+# Output: list[int] of integer-cent shares, same length as weights, summing exactly to total_cents.
+# Rules: raise ValueError if total_cents < 0, if weights is empty, or if any weight <= 0.
+# Use integer arithmetic only (no floats). Give leftover cents to the largest remainders; ties go to the earlier index.
+def split_by_weights(total_cents: int, weights: list[int]) -> list[int]:
+```
+
+The signature is identical to the one used with the vague comment. Only the surrounding instructions changed. Copilot then suggested the validation checks and largest-remainder distribution.
+
+### Step 3: add and review the docstring
+
+Place the cursor directly below the function signature and type three double quotes. The demo accepted a summary line and then the `Args`, `Returns` and `Raises` sections. The reviewed solution is:
+
+```python
+"""Settlement helpers for TeamLunch group orders."""
+
+
+# Split total_cents across people in proportion to their positive integer weights.
+# Inputs: total_cents (int, >= 0) and weights (non-empty list of positive ints).
+# Output: list[int] of integer-cent shares, same length as weights, summing exactly to total_cents.
+# Rules: raise ValueError if total_cents < 0, if weights is empty, or if any weight <= 0.
+# Give each leftover cent to the largest fractional remainder; break ties by the earlier index.
+def split_by_weights(total_cents: int, weights: list[int]) -> list[int]:
+    """Split an integer-cent total across people in proportion to their weights.
+
+    Args:
+        total_cents: The amount to split, in integer cents (must be >= 0).
+        weights: One positive integer weight per person (must be non-empty).
+
+    Returns:
+        A list of integer-cent shares, one per weight, that sums exactly to total_cents.
+        Leftover cents go to the largest fractional remainders; ties go to the earlier index.
+
+    Raises:
+        ValueError: If total_cents is negative, weights is empty, or any weight is not positive.
+    """
+    if total_cents < 0:
+        raise ValueError("total_cents must be non-negative")
+    if not weights:
+        raise ValueError("weights must not be empty")
+    if any(w <= 0 for w in weights):
+        raise ValueError("weights must be positive integers")
+    weight_sum = sum(weights)
+    raw = [total_cents * w for w in weights]
+    shares = [x // weight_sum for x in raw]
+    remainders = [x % weight_sum for x in raw]
+    leftover = total_cents - sum(shares)
+    order = sorted(range(len(weights)), key=lambda i: (-remainders[i], i))
+    for i in order[:leftover]:
+        shares[i] += 1
+    return shares
+```
+
+**How it actually works:**
+
+- **Line 1:** describes the module.
+- **Lines 4–8:** the saved prompt states the purpose, inputs, output and rules. The solution's last comment is a rewording of the fifth line typed in the demo.
+- **Line 9:** defines the weighted split with typed inputs and output.
+- **Lines 10–22:** the docstring repeats the contract inside the function. Unlike a comment, a docstring is stored on the function as `split_by_weights.__doc__`, so editor hover information and help tools can show it to callers. `Args` describes inputs, `Returns` describes the result, and `Raises` lists failure cases.
+- **Lines 23–24:** reject a negative total. Zero is allowed.
+- **Lines 25–26:** reject an empty list before the code divides by the sum of weights.
+- **Lines 27–28:** reject any weight that is zero or negative.
+- **Line 29:** computes the total weight once.
+- **Line 30:** multiplies the total cents by each weight. Each product is the numerator of that person's exact share; the denominator is `weight_sum`.
+- **Line 31:** floor division gives each person a whole number of cents.
+- **Line 32:** the modulo operator keeps the remainder of each division. Every share has the same denominator, so comparing these integer remainders is the same as comparing the fractional parts.
+- **Line 33:** calculates how many cents still need to be distributed.
+- **Line 34:** sorts the people's indexes by descending remainder, because remainders are negated, and then by ascending index. For two equal remainders, the earlier index comes first.
+- **Lines 35–36:** take the first `leftover` indexes and give each one an extra cent.
+- **Line 37:** returns the shares in their original order. Only the separate list of indexes was sorted.
+
+Consider `split_by_weights(10, [1, 2])`. The raw products are 10 and 20, and the weight sum is 3. Floor division gives 3 and 6, leaving 1 cent. The remainders are 1 and 2, so the second person receives the leftover cent and the result is `[3, 7]`. The vague version instead starts at the first person and returns `[4, 6]`.
+
+The lab notes describe weights as positive integers. The runtime checks enforce that weights are positive by comparing each weight with zero; they do not separately test that every weight is an `int`. Type annotations alone do not enforce types at runtime.
+
+### Tests
+
+Create `tests/test_settlement.py`:
+
+```python
+"""Tests for TeamLunch weighted bill splitting."""
+import pytest
+from teamlunch.settlement import split_by_weights
+
+
+def test_split_by_weights_proportional():
+    assert split_by_weights(1000, [1, 1, 2]) == [250, 250, 500]
+
+
+def test_split_by_weights_largest_remainder():
+    shares = split_by_weights(10, [1, 2])
+    assert shares == [3, 7]
+    assert sum(shares) == 10
+
+
+def test_split_by_weights_tie_goes_to_earlier_person():
+    shares = split_by_weights(100, [1, 1, 1])
+    assert shares == [34, 33, 33]
+    assert sum(shares) == 100
+
+
+def test_split_by_weights_zero_total():
+    assert split_by_weights(0, [2, 3]) == [0, 0]
+
+
+def test_split_by_weights_rejects_invalid_inputs():
+    with pytest.raises(ValueError, match="total_cents"):
+        split_by_weights(-1, [1, 2])
+    with pytest.raises(ValueError, match="empty"):
+        split_by_weights(100, [])
+    with pytest.raises(ValueError, match="positive"):
+        split_by_weights(100, [1, 0])
+```
+
+**How it actually works:**
+
+- **Lines 6–7:** check an exact proportional split.
+- **Lines 10–13:** check that the largest remainder receives the leftover cent and that no cent is lost.
+- **Lines 16–19:** check a three-way tie. The single leftover cent goes to the first person.
+- **Lines 22–23:** check the boundary case of a zero total.
+- **Lines 26–32:** check each invalid-input rule and the corresponding error message.
+
+### Verify, review and commit
+
+In the course starter, `teamlunch/settlement.py` already exists and is tracked after the initial commit. The new test file is untracked. Use this to show its contents in the diff before staging:
+
+```bash
+git add -N tests/test_settlement.py
+git status -s
+git --no-pager diff -- teamlunch/settlement.py tests/test_settlement.py
+uv run --with pytest python -m pytest -q
+python3 - <<'PY'
+from teamlunch.settlement import split_by_weights
+print(split_by_weights(1000, [1, 1, 2]))
+print(split_by_weights(10, [1, 2]))
+print(split_by_weights(100, [1, 1, 1]))
+PY
+git add teamlunch/settlement.py tests/test_settlement.py
+git commit -m 'Add weighted bill split steered by prompt comment'
+git log -n 2 --oneline
+```
+
+Expect **18 passed**. The preview prints:
+
+```text
+[250, 250, 500]
+[3, 7]
+[34, 33, 33]
+```
+
+**How these commands work:**
+
+- **Line 1:** `git add -N` records the intent to add a new file, so `git diff` displays it without staging its contents. In the video demo, both settlement files were new, so the demo applied the same preparation to both.
+- **Line 2:** lists changed and new files in short form.
+- **Line 3:** `--no-pager` prints the diff directly in the terminal. `--` separates Git options from file paths.
+- **Line 4:** runs the full test suite with uv.
+- **Lines 5–10:** print an exact split, a largest-remainder split and a tie, using the same statements as the video's one-line preview.
+- **Lines 11–13:** stage both files, commit and display the latest history.
+
+A precise comment improves the chance of a suitable suggestion, but it does not replace reading the diff. Avoid comments that merely restate code or contradict it. Update comments and code in the same commit, and never put secrets, tokens or customer data in comments or docstrings.
+
+## Lesson 8. Next Edit Suggestions
+
+### Set up the lesson
+
+**Lesson files:** [lesson-08-next-edit-suggestions-following-copilot-through-a-multi-step-change](rebuild-2027/stage-02/lesson-08-next-edit-suggestions-following-copilot-through-a-multi-step-change/README.md)
+
+**Starter.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-08-*/challenge/teamlunch ../teamlunch-lesson-08
+cd ../teamlunch-lesson-08
+git init -b main
+git add -A
+git commit -m "Start Lesson 8"
+code .
+```
+
+**Finished solution.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-08-*/solution/teamlunch ../teamlunch-lesson-08-solution
+cd ../teamlunch-lesson-08-solution
+uv run --with pytest python -m pytest -q
+```
+
+Use this lesson's own starter. Unlike the Lesson 7 solution, this starter deliberately stores menu prices as floating-point dollars so that you can practice migrating them.
+
+### Enable Next Edit Suggestions
+
+In VS Code, open **Settings** and search for:
+
+```text
+github.copilot.nextEditSuggestions.enabled
+```
+
+Confirm that **Next Edit Suggestions Enabled** is checked. It is on by default.
+
+The workflow is: make the first edit yourself, look for the gutter arrow, read the preview, press Tab to jump to and accept a correct edit, or press Esc to dismiss a wrong one. Then run the tests and review the Git diff.
+
+### See the starting test results
+
+```bash
+uv run --with pytest python -m pytest -q
+code . teamlunch/menu.py
+```
+
+In the Lesson 8 starter, expect **13 failed, 11 passed**. The tests already describe the target representation in integer cents, while the starter code still uses floating-point dollars. The failures locate behavior that the migration must change.
+
+### The starting code
+
+In the starter, the relevant parts are:
+
+`teamlunch/menu.py`:
+
+```python
+    price: float
+```
+
+`SAMPLE_MENU` contains values such as:
+
+```python
+    MenuItem("jollof", "Jollof Rice & Grilled Chicken", 13.50, ("gf",), True),
+```
+
+`teamlunch/formatter.py`:
+
+```python
+def format_price(price: float) -> str:
+    """Format a price in dollars as a dollar string like '$12.50'."""
+    return f"${price:.2f}"
+
+
+def format_menu_line(item: MenuItem) -> str:
+    """Format a single menu item with price, optional dietary tags, and sold-out status."""
+    line = f"{item.name} - {format_price(item.price)}"
+```
+
+`teamlunch/orders.py`:
+
+```python
+def calculate_order_total(order: Order, menu: list[MenuItem]) -> float:
+    """Return total order price in dollars for all valid items in the order."""
+    total = 0.0
+    for item_id in order.item_ids:
+        item = get_item_by_id(item_id, menu)
+        if item is None:
+            raise ValueError(f"Unknown menu item: {item_id}")
+        if not item.available:
+            raise ValueError(f"Menu item is sold out: {item.name}")
+        total += item.price
+    return round(total, 2)
+
+
+def summarize_orders(orders: list[Order], menu: list[MenuItem]) -> dict[str, float]:
+    """Return a mapping of person name to their order total in dollars."""
+    return {order.person: calculate_order_total(order, menu) for order in orders}
+```
+
+Many decimal fractions cannot be represented exactly as binary floating-point numbers. Adding floating-point prices can therefore introduce tiny errors, which is why the starting order calculation rounds its result to two decimal places. Storing whole cents lets the application add exact integers.
+
+### Follow the edits
+
+1. In `teamlunch/menu.py`, replace `price: float` with `price_cents: int`.
+2. Change the Jollof Rice price from `13.50` to `1350` yourself. In the demo, Copilot then suggested each of the remaining conversions: `1100`, `1450`, `1200` and `1050`. Read each preview before pressing Tab, and save.
+3. In `teamlunch/formatter.py`, change the signature and body of `format_price`, then change `item.price` to `item.price_cents`.
+4. In `teamlunch/orders.py`, update the addition, the return statement, the return types, the initial total and the docstrings.
+
+In the recording, the rewritten formatter body was indented too far. Copilot previewed a correction, and the indentation was then fixed by hand. Next, typing the suffix in the wrong place produced an invalid line:
+
+```python
+    line = f"{item.name} - {format_price(item.price)_cents}"
+```
+
+The demo dismissed the suggestion with Esc and rewrote the line:
+
+```python
+    line = f"{item.name} - {format_price(item.price_cents)}"
+```
+
+In the mistaken line, the call to `format_price` ends before `_cents`, and the call still passes the old attribute `item.price`. In the corrected line, the whole new attribute name is inside the parentheses.
+
+When the demo reached `orders.py`, no Next Edit Suggestion appeared for the return line. The remaining edits were typed by hand. Next Edit Suggestions are a guide; the tests and the diff determine whether the whole migration is complete.
+
+### Reviewed menu and orders
+
+`teamlunch/menu.py`:
+
+```python
+@dataclass(frozen=True)
+class MenuItem:
+    id: str
+    name: str
+    price_cents: int
+    dietary_tags: tuple[str, ...] = ()
+    available: bool = True
+```
+
+```python
+SAMPLE_MENU: list[MenuItem] = [
+    MenuItem("jollof", "Jollof Rice & Grilled Chicken", 1350, ("gf",), True),
+    MenuItem("shawarma", "Veggie Shawarma Wrap", 1100, ("vegan",), True),
+    MenuItem("suya", "Suya Beef Bowl", 1450, ("spicy", "gf"), True),
+    MenuItem("salad", "Lentil & Avocado Salad", 1200, ("vegan", "gf"), False),
+    MenuItem("flatbread", "Margherita Flatbread", 1050, ("vegetarian",), True),
+]
+```
+
+**How it actually works:** the renamed field tells readers that the stored value is an integer count of cents. Every sample price is multiplied by 100: $13.50 becomes 1350. Renaming the field without converting the values would store incorrect amounts under a new name.
+
+`teamlunch/formatter.py`:
+
+```python
+def format_price(price_cents: int) -> str:
+    """Format an integer cent amount as a dollar string like '$12.50'."""
+    dollars = price_cents / 100
+    return f"${dollars:.2f}"
+
+
+def format_menu_line(item: MenuItem) -> str:
+    """Format a single menu item with price, optional dietary tags, and sold-out status."""
+    line = f"{item.name} - {format_price(item.price_cents)}"
+```
+
+**How it actually works:** `format_price` receives `price_cents` as an integer, divides by 100 only when producing display text, and formats that display value with two decimal places. `format_menu_line` now reads `item.price_cents`.
+
+`teamlunch/orders.py`:
+
+```python
+def calculate_order_total(order: Order, menu: list[MenuItem]) -> int:
+    """Return total order price in cents for all valid items in the order."""
+    total = 0
+    for item_id in order.item_ids:
+        item = get_item_by_id(item_id, menu)
+        if item is None:
+            raise ValueError(f"Unknown menu item: {item_id}")
+        if not item.available:
+            raise ValueError(f"Menu item is sold out: {item.name}")
+        total += item.price_cents
+    return total
+
+
+def summarize_orders(orders: list[Order], menu: list[MenuItem]) -> dict[str, int]:
+    """Return a mapping of person name to their order total in cents."""
+    return {order.person: calculate_order_total(order, menu) for order in orders}
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–2:** declare that the order total is an integer and document that it is in cents.
+- **Line 3:** initialize the accumulator to the integer `0`, replacing `0.0`.
+- **Lines 4–10:** look up each item and retain the existing checks for unknown and sold-out items.
+- **Line 11:** add the item's integer cents.
+- **Line 12:** return the exact integer total. Rounding is no longer needed, replacing `return round(total, 2)`.
+- **Lines 15–17:** return a dictionary of integer totals per person. The dictionary comprehension itself is unchanged, but its type and docstring now describe cents.
+
+### Migration tests
+
+The starter already includes `tests/test_menu_prices.py`. These tests use the new keyword argument `price_cents=1100` and check the type as well as the value:
+
+```python
+def test_menu_item_stores_integer_cents():
+    item = MenuItem("wrap", "Veggie Wrap", price_cents=1100)
+    assert item.price_cents == 1100
+    assert isinstance(item.price_cents, int)
+```
+
+```python
+def test_order_total_is_integer_cents():
+    order = Order(person="Kemi", item_ids=("shawarma", "flatbread"))
+    total = calculate_order_total(order, SAMPLE_MENU)
+    assert total == 2150
+    assert isinstance(total, int)
+```
+
+**How they actually work:** the first test constructs a menu item using the new field name. Passing `price_cents` by keyword fails while the dataclass still declares `price`. The second test orders two meals worth 1,100 and 1,050 cents. It requires the total to equal 2,150 and to be an integer, because a floating-point `2150.0` would compare equal to 2,150 while still violating the new unit rule.
+
+Run only the migration tests, then the whole suite:
+
+```bash
+uv run --with pytest python -m pytest -q tests/test_menu_prices.py
+uv run --with pytest python -m pytest -q
+```
+
+An extra path after the test command restricts pytest to that file. The full solution suite should report **24 passed**.
+
+### Review and commit
+
+```bash
+git status -s
+git --no-pager diff
+git add -A && git commit -m 'Migrate MenuItem.price to price_cents'
+git log -n 2 --oneline
+```
+
+**How these commands work:**
+
+- **Lines 1–2:** inspect all changed files before staging. The migration touches the menu, formatter and orders, so check that none of those files still reads the old field.
+- **Line 3:** stages all changes in this practice repository and commits only if staging succeeds, because `&&` runs the second command after a successful first command.
+- **Line 4:** shows the two latest commits.
+
+## Lesson 9. Generating Functions, Classes and Data Models from a Specification
+
+### Set up the lesson
+
+**Lesson files:** [lesson-09-generating-functions-classes-and-data-models-from-a-specification](rebuild-2027/stage-02/lesson-09-generating-functions-classes-and-data-models-from-a-specification/README.md)
+
+**Starter.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-09-*/challenge/teamlunch ../teamlunch-lesson-09
+cd ../teamlunch-lesson-09
+git init -b main
+git add -A
+git commit -m "Start Lesson 9"
+code .
+```
+
+**Finished solution.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-09-*/solution/teamlunch ../teamlunch-lesson-09-solution
+cd ../teamlunch-lesson-09-solution
+uv run --with pytest python -m pytest -q
+```
+
+### The specification
+
+Open the contract module:
+
+```bash
+code . teamlunch/contracts.py
+```
+
+The module begins with a specification written as its module docstring:
+
+```python
+"""TeamLunch order data contract.
+
+SPEC: TeamLunch order data contract
+OrderLine:
+  item_id: str, the menu item id, must be a non-empty string
+  quantity: int, number of portions, must be an integer >= 1
+  unit_price_cents: int, price of one portion in integer cents, must be >= 0
+Order:
+  order_id: str, must be a non-empty string
+  person: str, the person who placed the order, must be a non-empty string
+  lines: list of OrderLine, must contain at least one line
+Rules:
+  money is always stored as integer cents, never as float dollars
+  Order.total_cents() returns the sum of quantity * unit_price_cents over all lines
+  OrderLine.from_dict(data) and Order.from_dict(data) build the models from a dict
+  invalid data raises ValueError
+"""
+```
+
+The specification names each field, its type and its constraints. Stating **integer cents, never as float dollars** tells Copilot which unit and type to use. The starter follows this docstring with a TODO comment and two placeholder classes, which the implementation replaces.
+
+In the starter, expect **31 failed, 24 passed**:
+
+```bash
+uv run --with pytest python -m pytest -q
+```
+
+The six review steps from the lesson are: read the specification; start with a small hint; accept a suggestion only after reading it; compare the generated code with the specification; fix what is wrong; then test, inspect the diff and commit.
+
+Start the implementation with:
+
+```python
+from dataclasses import dataclass
+```
+
+In the demo, typing `@` on the next line brought up the `dataclass` decorator. Copilot then drafted `OrderLine` and `Order`.
+
+### Copilot's initial draft
+
+The draft saved during the lesson was:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class OrderLine:
+    item_id: str
+    quantity: int
+    unit_price_cents: int
+
+    @staticmethod
+    def from_dict(data):
+        if not isinstance(data, dict):
+            raise ValueError("Invalid data")
+        item_id = data.get("item_id")
+        quantity = data.get("quantity")
+        unit_price_cents = data.get("unit_price_cents")
+        if not item_id or not isinstance(item_id, str):
+            raise ValueError("Invalid item_id")
+        if not isinstance(quantity, int) or quantity < 1:
+            raise ValueError("Invalid quantity")
+        if not isinstance(unit_price_cents, int) or unit_price_cents < 0:
+            raise ValueError("Invalid unit_price_cents")
+        return OrderLine(item_id=item_id, quantity=quantity, unit_price_cents=unit_price_cents)
+
+@dataclass
+class Order:
+    order_id: str
+    person: str
+    lines: list[OrderLine]
+
+    def total_cents(self):
+        return sum(line.quantity * line.unit_price_cents for line in self.lines)
+
+    @staticmethod
+    def from_dict(data):
+        if not isinstance(data, dict):
+            raise ValueError("Invalid data")
+        order_id = data.get("order_id")
+        person = data.get("person")
+        lines_data = data.get("lines")
+        if not order_id or not isinstance(order_id, str):
+            raise ValueError("Invalid order_id")
+        if not person or not isinstance(person, str):
+            raise ValueError("Invalid person")
+        if not isinstance(lines_data, list) or not lines_data:
+            raise ValueError("Invalid lines")
+        lines = [OrderLine.from_dict(line) for line in lines_data]
+        return Order(order_id=order_id, person=person, lines=lines)
+```
+
+**How the draft actually works:**
+
+- **Line 1:** imports the dataclass decorator.
+- **Lines 3–7:** define a mutable `OrderLine` dataclass. The fields have the correct names, and `unit_price_cents` is annotated as an integer.
+- **Lines 9–12:** define `from_dict` as a static method and reject input that is not a dictionary.
+- **Lines 13–15:** read fields with `data.get()`. A missing field becomes `None`.
+- **Lines 16–21:** reject invalid dictionary values and raise `ValueError`.
+- **Line 22:** explicitly constructs `OrderLine`.
+- **Lines 24–31:** define `Order` with a list of lines and calculate its total.
+- **Lines 33–47:** validate an order dictionary, convert each line and explicitly construct `Order`.
+
+The draft looks largely correct, but validation exists only inside `from_dict()`. Calling `OrderLine(...)` directly bypasses it. Python does not enforce ordinary type annotations when an object is constructed. The draft also accepts whitespace-only names, because a string containing spaces is truthy, and it accepts booleans as integers, because `bool` is a subclass of `int`. Finally, a static method always names the original class, so calling it on a subclass would still create the original class.
+
+### Check whether the draft compiles, then test its behavior
+
+```bash
+python3 -m py_compile teamlunch/contracts.py && echo contracts.py compiles
+python3
+```
+
+`py_compile` checks Python syntax and writes compiled bytecode. `&&` prints the confirmation only if compilation succeeds. It does not check business rules. If you see a syntax error while moving code between methods, fix the indentation and compile again.
+
+At the interactive Python prompt, enter:
+
+```python
+from teamlunch.contracts import OrderLine
+OrderLine("jollof", 0, 1350)
+OrderLine("jollof", 2, 13.5)
+OrderLine.from_dict({"item_id": "jollof", "quantity": 0, "unit_price_cents": 1350})
+exit()
+```
+
+With the initial draft, the two direct constructor calls create objects even though the values are invalid. Only the call through `from_dict()` raises `ValueError`. Exit Python before editing and retesting, because a running interpreter keeps the module it already imported.
+
+### Reviewed solution
+
+Replace the contents of `teamlunch/contracts.py` with the reviewed implementation below, or compare it with your corrected draft.
+
+Validation helpers:
+
+```python
+from dataclasses import dataclass
+
+
+def _check_name(value: object, field: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty string")
+
+
+def _check_int(value: object, field: str) -> None:
+    # bool is a subclass of int in Python, so reject it explicitly.
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{field} must be an integer")
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Line 1:** imports `dataclass`.
+- **Lines 4–6:** `_check_name` rejects a value unless it is a string and still contains characters after surrounding whitespace is removed. The `or` short-circuits: if the value is not a string, Python does not try to call `value.strip()` on it. The leading underscore marks this helper as internal to the module.
+- **Lines 9–12:** `_check_int` rejects booleans explicitly and rejects anything that is not an integer, such as `13.5` or `"1350"`. It raises `ValueError` for all of these cases because the specification requires invalid data to raise `ValueError`.
+
+Order line:
+
+```python
+@dataclass(frozen=True)
+class OrderLine:
+    """One line of a TeamLunch order, priced in integer cents."""
+
+    item_id: str
+    quantity: int
+    unit_price_cents: int
+
+    def __post_init__(self) -> None:
+        _check_name(self.item_id, "item_id")
+        _check_int(self.quantity, "quantity")
+        if self.quantity < 1:
+            raise ValueError("quantity must be an integer >= 1")
+        _check_int(self.unit_price_cents, "unit_price_cents")
+        if self.unit_price_cents < 0:
+            raise ValueError("unit_price_cents must be >= 0")
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "OrderLine":
+        """Build an OrderLine from a dict, raising ValueError for invalid data."""
+        if not isinstance(data, dict):
+            raise ValueError("OrderLine data must be a dict")
+        try:
+            return cls(
+                item_id=data["item_id"],
+                quantity=data["quantity"],
+                unit_price_cents=data["unit_price_cents"],
+            )
+        except KeyError as exc:
+            raise ValueError(f"missing field: {exc.args[0]}") from exc
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–7:** define `OrderLine` as a frozen dataclass with three fields. Freezing prevents callers from replacing valid field values with invalid ones after construction.
+- **Line 9:** the constructor generated by `@dataclass` calls `__post_init__` after assigning the fields. Direct construction and construction through `from_dict()` both use this path.
+- **Line 10:** validates the item identifier.
+- **Lines 11–13:** first check that quantity is an integer, then check that it is at least 1. Checking the type first means the comparison receives a suitable value.
+- **Lines 14–16:** check that the unit price is an integer greater than or equal to zero. A free item with a price of zero is valid.
+- **Lines 18–19:** make `from_dict` a class method. Python passes the class on which it was called as `cls`. The quoted return type refers to the class while it is being defined.
+- **Lines 21–22:** reject data that is not a dictionary before trying to read keys.
+- **Lines 23–28:** construct `cls(...)` from the three required keys. This invokes the constructor and therefore `__post_init__`.
+- **Lines 29–30:** convert a missing key's `KeyError` into the `ValueError` required by the specification. The error names the missing field, and `from exc` preserves the original exception as its cause.
+
+Order:
+
+```python
+@dataclass(frozen=True)
+class Order:
+    """A TeamLunch order made of one or more OrderLine values."""
+
+    order_id: str
+    person: str
+    lines: tuple[OrderLine, ...]
+
+    def __post_init__(self) -> None:
+        _check_name(self.order_id, "order_id")
+        _check_name(self.person, "person")
+        object.__setattr__(self, "lines", tuple(self.lines))
+        if not self.lines:
+            raise ValueError("lines must contain at least one line")
+        if not all(isinstance(line, OrderLine) for line in self.lines):
+            raise ValueError("lines must contain OrderLine values")
+
+    def total_cents(self) -> int:
+        """Return the order total in integer cents."""
+        return sum(line.quantity * line.unit_price_cents for line in self.lines)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Order":
+        """Build an Order from a dict whose lines are dicts or OrderLine values."""
+        if not isinstance(data, dict):
+            raise ValueError("Order data must be a dict")
+        try:
+            raw_lines = data["lines"]
+            order_id = data["order_id"]
+            person = data["person"]
+        except KeyError as exc:
+            raise ValueError(f"missing field: {exc.args[0]}") from exc
+        if not isinstance(raw_lines, (list, tuple)) or not raw_lines:
+            raise ValueError("lines must contain at least one line")
+        lines = tuple(
+            line if isinstance(line, OrderLine) else OrderLine.from_dict(line)
+            for line in raw_lines
+        )
+        return cls(order_id=order_id, person=person, lines=lines)
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–7:** define a frozen `Order`. Callers can supply a list, as described in the specification; the object stores the lines as a tuple.
+- **Lines 9–11:** validate the order identifier and the person's name for every constructed order.
+- **Line 12:** copy the supplied lines into a tuple. A frozen dataclass blocks normal assignment, so initialization uses `object.__setattr__` for this conversion. Copying means later changes to the caller's original list do not change the order.
+- **Lines 13–16:** reject an empty order and reject any element that is not an `OrderLine`. Each `OrderLine` has already validated itself.
+- **Lines 18–20:** calculate the total by multiplying each line's quantity by its unit price and adding the results. All of these values are integers.
+- **Lines 22–32:** define the class method for building an order from a dictionary, check the input type, and read the required keys inside one `try` block so that any missing key becomes a `ValueError`.
+- **Lines 33–34:** require the lines to be a non-empty list or tuple. This prevents a string or another unexpected value from being iterated as if it were a collection of order lines.
+- **Lines 35–38:** keep existing `OrderLine` objects and convert other entries, normally dictionaries, with `OrderLine.from_dict()`.
+- **Line 39:** construct and return `cls`, which runs `Order.__post_init__` once more.
+
+### Draft compared with the reviewed solution
+
+| Situation | Copilot's initial draft | Reviewed solution |
+| --- | --- | --- |
+| Direct `OrderLine("jollof", 0, 1350)` | Creates an invalid object | Raises `ValueError: quantity must be an integer >= 1` |
+| Direct `OrderLine("jollof", 2, 13.5)` | Creates an object with a float price | Raises `ValueError: unit_price_cents must be an integer` |
+| Invalid data passed to `from_dict()` | Raises `ValueError` | Raises `ValueError` |
+| Building from a subclass | Static method hard-codes the original class | Class method constructs `cls` |
+| Changing stored fields after creation | Mutable dataclass | Frozen dataclass; order lines stored as a tuple |
+
+Run the compile command again on the reviewed file:
+
+```bash
+python3 -m py_compile teamlunch/contracts.py && echo contracts.py compiles
+python3
+```
+
+Then repeat the two direct calls in a fresh Python prompt:
+
+```python
+from teamlunch.contracts import OrderLine
+OrderLine("jollof", 0, 1350)
+OrderLine("jollof", 2, 13.5)
+exit()
+```
+
+Both constructor calls now raise `ValueError`. Those errors are the expected result.
+
+### Tests
+
+The starter already includes `tests/test_order_contract.py`. A representative part is:
+
+```python
+def line(item_id="jollof", quantity=2, unit_price_cents=1350):
+    return OrderLine(item_id=item_id, quantity=quantity, unit_price_cents=unit_price_cents)
+
+
+def test_order_line_stores_fields():
+    ol = line()
+    assert (ol.item_id, ol.quantity, ol.unit_price_cents) == ("jollof", 2, 1350)
+
+
+def test_models_are_dataclasses():
+    assert dataclasses.is_dataclass(OrderLine)
+    assert dataclasses.is_dataclass(Order)
+
+
+@pytest.mark.parametrize("bad", ["", "   ", None, 7])
+def test_order_line_rejects_bad_item_id(bad):
+    with pytest.raises(ValueError):
+        line(item_id=bad)
+
+
+@pytest.mark.parametrize("bad", [0, -1, 1.5, True, "2"])
+def test_order_line_rejects_bad_quantity(bad):
+    with pytest.raises(ValueError):
+        line(quantity=bad)
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–2:** a helper creates a valid order line and lets each test override only the field it wants to examine.
+- **Lines 5–7:** check that a valid line stores all three fields.
+- **Lines 10–12:** check that both models are dataclasses.
+- **Lines 15–30:** `@pytest.mark.parametrize` runs the same test once for each invalid value. The item identifier is tested with an empty string, whitespace, `None` and a number. The quantity is tested with zero, a negative number, a float, a boolean and a string. Each case must raise `ValueError`.
+
+### Run tests, review and commit
+
+```bash
+uv run --with pytest python -m pytest -q tests/test_order_contract.py
+uv run --with pytest python -m pytest -q
+git --no-pager diff
+git add -A && git commit -m 'Add OrderLine and Order from the data contract'
+git log -n 2 --oneline
+```
+
+The first command runs the 31 specification tests. The second runs the complete suite, which should report **55 passed**: 31 specification tests and 24 earlier tests. The remaining commands show the changes, stage and commit them, and display the latest commits.
+
+Lesson 9's new file, `teamlunch/contracts.py`, is separate from the earlier `teamlunch/orders.py`. Both remain in the project: `orders.py` calculates totals from menu identifiers, while `contracts.py` defines the validated order data contract.
+
+## Lesson 10. Placeholder
+
+> **Placeholder: Lesson 10 is still in progress.** The commands, code and line-by-line explanations for the Stage 2 finale, building the menu and order entry module, will be added here when the lesson is complete.
