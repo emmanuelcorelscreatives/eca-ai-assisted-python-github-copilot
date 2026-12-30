@@ -2518,7 +2518,7 @@ quantities or check sold-out items?
 
 **What to observe:**
 
-- Copilot immediately flags the wrong active file (`formatter.py does not calculate order totals. It only formats menu items.`), spends extra lines explaining `format_price()` and `format_menu_line()`, and runs extra search steps hunting through the workspace to recover.
+- Copilot starts from the stale active file. It traces the total from the formatter, reads seven files, and finishes 5 steps in 15 seconds. The recovered answer is mostly correct, but one bullet says `formatter.py merely displays sold out; it does not calculate totals or prevent ordering.` That detour is the cost of stale context.
 
 3. Now open `teamlunch/orders.py` (`Ctrl+P`), highlight lines **12–22** (`calculate_order_total`), and confirm the active chip switches live to `orders.py:12-22`.
 4. Start a fresh Chat session (`+` New Chat), type `#contracts` and press `Tab` to lock in the `contracts.py` chip, type `#order_entry` and press `Tab` to lock in the `order_entry.py` chip, and ask the exact same question:
@@ -2530,15 +2530,15 @@ total, and does it support item quantities or check sold-out items?
 
 **What to observe line by line:**
 
-- Zero wasted lines about formatting. Copilot immediately separates both TeamLunch order models:
+- Copilot finishes 5 steps in 16 seconds, so the step count does not drop, but the answer stays on the attached order code and does not detour into formatting. It opens with `TeamLunch has two order models`:
   - **Legacy path (`orders.py:12–22`, `calculate_order_total`):** loops through `order.item_ids`, raises `ValueError` for unknown or sold-out items (lines 18 and 20), adds `item.price_cents` (line 21), and has no explicit quantity field.
   - **Modern contract (`contracts.py:82–85`, `Order.total_cents` + `order_entry.py`, `build_order`):** sums `line.quantity * line.unit_price_cents` across `OrderLine` values with integer quantities `>= 1` and explicit boolean rejection.
-  - **Crucial nuance caught by attaching both files:** `Order.total_cents()` does **not** recheck menu availability because the contract stores prices and quantities without a menu reference; availability is checked when `build_order()` constructs the order.
+  - **Honest comparison:** the stale-context answer also recovered both order models, and it also noted that constructing `Order` directly does not check availability. What the attached files change is focus: each sentence is about the order code, so you can check it against the lines in front of you.
 
 ### 3. Tighten selection chips, inspect the `+` Add Context menu, and audit both `Order` models
 
 1. Open `teamlunch/contracts.py` and highlight lines **82–85** (`Order.total_cents`) so the live chip reads `contracts.py:82-85`.
-2. Click the `+` (**Add Context**) button at the bottom-left of the Chat input box to inspect the real 2027 VS Code attachment picker: `Files...`, `Files & Folders...`, `Sessions...`, `Issue...`, and `Pull Request...`. (You can also drag any file from the Explorer sidebar straight into the Chat box.)
+2. Click the `+` (**Add Context**) button at the bottom-left of the Chat input box to inspect the real 2027 VS Code attachment picker: `Files...`, `Files & Folders...`, `Sessions...`, `Issue...`, and `Pull Request...`. The live probe did not attach a file by dragging it from the Explorer into Chat, so use `#` + `Tab` or this menu.
 3. Press `Escape`, start a fresh Chat, attach `#orders` (`Tab`) and `#order_entry` (`Tab`), and ask:
 
 ```text
@@ -2565,11 +2565,11 @@ List every file, function, and line number.
 **What to observe:**
 
 - Typing `#codebase` highlights it in blue and adds a `codebase` chip next to `menu.py`.
-- Copilot searches across the repository and returns all four production calculation sites:
-  1. `teamlunch/orders.py:12` — `calculate_order_total`
-  2. `teamlunch/orders.py:25` — `summarize_orders`
-  3. `teamlunch/contracts.py:82` — `Order.total_cents`
-  4. `teamlunch/billing.py:19` — `split_with_tip` (line 23 computes `tip_cents = (total_cents * tip_percent + 50) // 100`, line 24 passes `total_cents + tip_cents` to `split_bill_even`).
+- Copilot says it found three calculation paths: order totals, tip-inclusive bill splitting, and weighted remainder distribution. Under Order totals it lists:
+  1. `contracts.py` — `Order.total_cents`, at line 84, summing quantity times unit price
+  2. `orders.py` — `calculate_order_total`, which initializes the total at line 14, adds one price at line 21, and returns it at line 22
+  3. `orders.py` — `summarize_orders`, which at line 27 calls `calculate_order_total` for every order
+- Under Tips it lists `billing.py` — `split_with_tip`, and says the only tip calculation is at line 23 (`tip_cents = (total_cents * tip_percent + 50) // 100`; line 24 passes `total_cents + tip_cents` to `split_bill_even`). Further down it also lists `split_bill_even` and `settlement.py` `split_by_weights`.
 - **2027 Mentions reality check:** older guides tell you to type `@workspace`, which has been replaced by `#codebase` in current VS Code. The `@vscode` participant remains available in VS Code's Local chat harness for editor settings, commands, and shortcuts.
 
 ### 5. Verify every claim in the terminal
