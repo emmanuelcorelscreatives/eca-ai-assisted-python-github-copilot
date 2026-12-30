@@ -2894,3 +2894,117 @@ When you finish working in this terminal, leave the virtual environment:
 ```bash
 deactivate
 ```
+
+---
+
+## Lesson 15 — Stage 3 Finale: Understand and Extend a Legacy Module Using Chat
+
+**Folder:** `rebuild-2027/stage-03/lesson-15-stage-3-finale-understand-and-extend-a-legacy-module-using-chat/`  
+**Resource:** `resources/stage-3-cheat-sheet.pdf` (1-page Stage 3 Cheat Sheet)
+
+### 1. Copy the challenge workspace and verify the baseline (87 tests)
+
+```bash
+cp -r rebuild-2027/stage-03/\
+  lesson-15-stage-3-finale-understand-and-extend-a-legacy-module-using-chat/\
+  challenge/teamlunch ../teamlunch-lesson-15
+cd ../teamlunch-lesson-15
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+**How this works:**
+
+- **Lines 1–2:** create a working copy of the Stage 3 Finale challenge folder (TeamLunch from Lesson 14 plus the undocumented `teamlunch/legacy_reports.py`) without altering the repository's clean challenge snapshot.
+- **Lines 3–5:** create and activate a virtual environment and install `pytest`.
+- **Line 6:** confirms all **87 existing TeamLunch tests** pass before you begin auditing `legacy_reports.py`.
+
+### 2. Prompt 1 — Read-only audit with `/explain` and `#codebase` (Ask mode)
+
+Open `teamlunch/legacy_reports.py` in VS Code, confirm Copilot Chat is in **Ask** mode, and send:
+
+```text
+/explain Explain what calc_rpt, top_sp, and fmt_r do, decode the dict keys
+(d, p, it, n) and magic numbers (5, 10, 50, 2500, 100), and use #codebase
+to check which logic duplicates existing TeamLunch helpers.
+```
+
+**What to verify in the real source files:**
+
+- **Dict schema:** `d` is a sequence of legacy order dicts; `p` is person name (whitespace-stripped); `it` is a list of `(qty, unit_price_cents)` tuples (rows with missing/empty `it` are skipped); `n` is party size (defaults to `1`).
+- **Magic numbers:** `5` (minimum party size for team discount), `10` (10% discount), `50` (half-up integer rounding offset in `(s * 10 + 50) // 100`), `2500` ($25.00 post-discount high-value threshold), `100` (percentage denominator and cents-to-dollars divisor).
+- **Duplicated helpers:** open `teamlunch/billing.py` (line 26, `apply_team_discount`) and `teamlunch/formatter.py` (line 5, `format_price`) to confirm both already exist in TeamLunch.
+
+### 3. Prompt 2 — Own-words documentation + characterization tests (4-part formula)
+
+Start a fresh **Ask**-mode Chat and send:
+
+```text
+Goal: Document legacy_reports.py and write characterization tests to pin
+current behavior.
+Context: #file:legacy_reports.py.
+Constraints: Do not change any runtime behavior, function names, or return
+types; cover empty input, skipped empty items, the 5-person 10% half-up
+discount, the 2500-cent high-value threshold, whitespace-stripped names,
+top_sp tie-breaking, and fmt_r output.
+Expected output: Concise docstrings plus pytest characterization tests.
+```
+
+**Key takeaway:**
+
+- Ask mode is **read-only**—Copilot drafts tests without mutating files on disk.
+- Add your own-words module docstring and function docstrings to `teamlunch/legacy_reports.py` without changing any executable line, then create `tests/test_legacy_reports.py` with 9 characterization tests pinning every legacy rule and edge case.
+
+### 4. Prompt 3 — Safely extend with `weekly_summary` and `format_weekly_summary`
+
+Start a fresh **Ask**-mode Chat with `#file:legacy_reports.py`, `#file:billing.py`, and `#file:formatter.py`:
+
+```text
+Goal: Add weekly_summary(rows) and format_weekly_summary(rows) to group
+legacy orders by day.
+Context: #file:legacy_reports.py #file:billing.py #file:formatter.py.
+Constraints: Do not modify calc_rpt, top_sp, or fmt_r; reuse
+apply_team_discount and format_price; skip empty items; default missing
+day to Unknown; keep first-seen day on busiest_day ties.
+Expected output: Return dict with keys order_count, total_cents,
+formatted_total, by_day, busiest_day, plus formatted weekly text and
+pytest tests.
+```
+
+**Key takeaway:**
+
+- Always settle the exact return schema (`order_count`, `total_cents`, `formatted_total`, `by_day`, `busiest_day`) and text format before coding.
+- Add `_legacy_row_total_cents()`, `weekly_summary()`, and `format_weekly_summary()` below the legacy functions (leaving `calc_rpt`, `top_sp`, and `fmt_r` untouched), and add 7 unit tests to `tests/test_legacy_reports.py`.
+
+### 5. Verify all 103 tests and live legacy vs weekly cross-check
+
+```bash
+python -m pytest tests/test_legacy_reports.py -v
+python -m pytest -q
+python -c "from teamlunch.legacy_reports import fmt_r, \
+format_weekly_summary; \
+rows = [{'d':'Mon','p':'Ada','it':[(3,1250),(2,1250)],'n':5}, \
+{'d':'Mon','p':'Ben','it':[(1,1000)],'n':1}, \
+{'d':'Tue','p':'Chi','it':[(2,1500)],'n':2}]; \
+print('--- LEGACY fmt_r ---'); print(fmt_r(rows)); \
+print('--- NEW format_weekly_summary ---'); \
+print(format_weekly_summary(rows))"
+python -c "from teamlunch.legacy_reports import calc_rpt, \
+weekly_summary; \
+rows = [{'d':'Mon','p':'Ada','it':[(1,2505)],'n':5}, \
+{'d':'Wed','p':'Ben','it':[(2,1300)],'n':3}]; \
+lt, lc, _, _ = calc_rpt(rows); wk = weekly_summary(rows); \
+print('Legacy total/count:', lt, lc, '| Weekly:', \
+wk['total_cents'], wk['order_count'], \
+'MATCH:', lt == wk['total_cents'])"
+deactivate
+```
+
+**Expected output:**
+
+- **Line 1:** **16 passed** in `tests/test_legacy_reports.py` (9 characterization + 7 weekly summary tests).
+- **Line 2:** **103 passed** across the full TeamLunch suite (87 original + 16 new, zero regressions).
+- **Lines 3–10:** `fmt_r` prints `Orders: 3 / Total: $96.25 / High-value (>= $25.00): 2 / Top spender: Ada ($56.25)`; `format_weekly_summary` prints `Weekly Orders: 3 / Weekly Total: $96.25 / Busiest Day: Mon ($66.25) / - Mon: $66.25 / - Tue: $30.00`.
+- **Lines 11–18:** `Legacy total/count: 4854 2 | Weekly: 4854 2 MATCH: True`.
