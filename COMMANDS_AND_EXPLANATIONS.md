@@ -2780,3 +2780,117 @@ When you finish working in this terminal, leave the virtual environment:
 ```bash
 deactivate
 ```
+
+---
+
+## Lesson 14. Exploring an Unfamiliar Codebase and Onboarding with Chat
+
+**Goal:** Use Copilot Chat in **Ask** mode with `#codebase` to map an unfamiliar Python repository, find its real entry points, trace an order end to end, uncover competing models and gotchas, and verify every single claim live in the editor and terminal.
+
+### 1. Prepare your working copy of TeamLunch (Lesson 14)
+
+```bash
+cd /path/to/eca-ai-assisted-python-github-copilot
+cp -r rebuild-2027/stage-03/\
+  lesson-14-exploring-an-unfamiliar-codebase-and-onboarding-with-chat/\
+  teamlunch ../teamlunch-lesson-14
+cd ../teamlunch-lesson-14
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+code .
+```
+
+**How this works line by line:**
+
+- **Lines 1–3:** copies Lesson 14's TeamLunch workspace (8 package modules, 7 test files, 87 passing tests) into a clean sibling folder so you can explore freely without modifying your course repo clone.
+- **Lines 4–7:** creates and activates an isolated virtual environment, installs `pytest`, and opens the folder in VS Code.
+
+### 2. Prompt 1 — Map modules, tests, and what is NOT built yet (`#codebase`)
+
+Open `README.md` in the editor, switch Copilot Chat to **Ask** mode (read-only), and run:
+
+```text
+#codebase Give me an onboarding map of this repository: list every Python
+module in teamlunch/ with its responsibility, list the test files, and
+tell me truthfully whether this project has an HTTP API, CLI entry point,
+or database/storage layer yet.
+```
+
+**What to observe and verify:**
+
+- Copilot catalogs all 8 files in `teamlunch/` (`__init__.py`, `menu.py`, `contracts.py`, `order_entry.py`, `orders.py`, `billing.py`, `settlement.py`, `formatter.py`) and all 7 test files in `tests/`.
+- Under **Interface and storage status**, Copilot states truthfully: **no HTTP API**, **no CLI entry point**, and **no database/file storage layer**—everything lives in memory as Python dataclasses and the `SAMPLE_MENU` list in `teamlunch/menu.py` (open `menu.py` line 14 to confirm).
+
+### 3. Prompt 2 — Find entry points and trace an order end to end
+
+Open `teamlunch/order_entry.py`, start a fresh **Ask**-mode Chat, and run:
+
+```text
+#codebase Trace a TeamLunch order end to end from the main entry function
+in order_entry.py through menu lookup, contract validation,
+billing/discount/splitting, and formatting. Name the exact functions,
+modules, and where data is stored.
+```
+
+**What to observe and verify:**
+
+- Copilot flags that there is **no single orchestrator**—the caller composes separate helpers: `order_entry.build_order()` -> `menu.find_item()` (delegating to `get_item_by_id()`) -> `contracts.OrderLine` & `contracts.Order.total_cents()` -> `billing.apply_team_discount()` / `billing.split_with_tip()` (or `settlement.split_by_weights()`) -> `formatter.format_price()`.
+- Open `teamlunch/contracts.py` and `teamlunch/billing.py` to confirm every function name and signature.
+
+### 4. Prompt 3 — Uncover onboarding gotchas (two `Order` classes)
+
+Open `teamlunch/orders.py`, start a fresh **Ask**-mode Chat, and run:
+
+```text
+#codebase Why does this codebase have two Order classes (in orders.py and
+contracts.py)? Compare their fields, which functions use each one, and
+point out any gotchas a new developer should verify before adding a new
+feature.
+```
+
+**Four critical gotchas to note before editing code:**
+
+- **Same class name, different constructors:** `orders.Order(person, item_ids)` is the simpler legacy model; `contracts.Order(order_id, person, lines)` is the Lesson 9 validated data contract.
+- **Different pricing semantics:** `orders.calculate_order_total()` looks up live menu prices and availability at calculation time, whereas `contracts.Order.total_cents()` sums snapshotted line prices.
+- **Deserialization boundary:** `contracts.Order.from_dict()` validates types and nonblank fields but does **not** check whether an `item_id` exists or is available in the menu (`build_order()` performs those menu checks).
+- **Silent overwrite risk:** `orders.summarize_orders()` returns `{order.person: total}`, so two orders for the same person overwrite rather than accumulate.
+
+### 5. Verify every claim live in the terminal
+
+Run these commands inside `../teamlunch-lesson-14` with `.venv` active:
+
+```bash
+ls -1 teamlunch/ tests/
+grep -rn '^def \|^class ' teamlunch/
+python -m pytest -q
+python -c "from teamlunch.order_entry import build_order; \
+from teamlunch.billing import apply_team_discount, split_with_tip; \
+from teamlunch.formatter import format_price; \
+o = build_order('ORD-101', 'Ada', [('jollof', 3), ('shawarma', 2)]); \
+sub = o.total_cents(); disc = apply_team_discount(sub, 5); \
+shares = split_with_tip(disc, 5, 10); \
+print('Order:', o.order_id, 'lines:', len(o.lines)); \
+print('Subtotal:', format_price(sub), '-> Discounted:', \
+format_price(disc), '-> Shares:', [format_price(s) for s in shares])"
+python -c "from teamlunch.orders import Order as SimpleOrder, \
+summarize_orders; from teamlunch.menu import SAMPLE_MENU; \
+res = summarize_orders([SimpleOrder('Ada', ('jollof',)), \
+SimpleOrder('Ada', ('shawarma',))], SAMPLE_MENU); \
+print('summarize_orders duplicate person:', res)"
+python -m pytest -v --tb=short | tail -n 12
+```
+
+**How these commands verify the lesson:**
+
+- **Lines 1–2:** confirm the exact 8 package files, 7 test files, and every top-level class/function (`OrderLine` line 34, `Order` line 66 in `contracts.py`, `build_order` line 6 in `order_entry.py`).
+- **Line 3:** runs the full suite and prints **87 passed** (proving `README.md`'s "55 tests" claim was stale by 32 tests).
+- **Lines 4–12:** trace order `ORD-101` end to end in memory: `Subtotal: $62.50 -> Discounted: $56.25 -> Shares: ['$12.38', '$12.38', '$12.38', '$12.37', '$12.37']`.
+- **Lines 13–17:** prove the `summarize_orders` overwrite gotcha live—printing `{'Ada': 1100}` instead of accumulating Ada's two orders.
+- **Line 18:** confirms all **87 tests** remain green.
+
+When you finish working in this terminal, leave the virtual environment:
+
+```bash
+deactivate
+```

@@ -69,6 +69,7 @@ Repeat these steps for another lesson or for its solution folder, always inside 
 - [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](rebuild-2027/stage-03/lesson-11-copilot-chat-basics-ask-explain-and-inline-chat/README.md)
 - [Lesson 12. Giving Copilot the Right Context: Files, Selections, #codebase and Mentions](rebuild-2027/stage-03/lesson-12-giving-copilot-the-right-context-files-selections-codebase-and-mentions/README.md)
 - [Lesson 13. Prompting with Goal, Context, Constraints and Expected Output](rebuild-2027/stage-03/lesson-13-prompting-with-goal-context-constraints-and-expected-output/README.md)
+- [Lesson 14. Exploring an Unfamiliar Codebase and Onboarding with Chat](rebuild-2027/stage-03/lesson-14-exploring-an-unfamiliar-codebase-and-onboarding-with-chat/README.md)
 
 The remaining Stage 3 lessons will be added as they are published.
 
