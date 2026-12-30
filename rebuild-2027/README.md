@@ -23,5 +23,6 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 ## Stage 3: Copilot Chat: Context, Prompting and Understanding Code
 
 - [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](stage-03/lesson-11-copilot-chat-basics-ask-explain-and-inline-chat/README.md)
+- [Lesson 12. Giving Copilot the Right Context: Files, Selections, #codebase and Mentions](stage-03/lesson-12-giving-copilot-the-right-context-files-selections-codebase-and-mentions/README.md)
 
 The remaining Stage 3 lessons will be added as they are published.

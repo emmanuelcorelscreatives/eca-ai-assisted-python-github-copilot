@@ -17,6 +17,7 @@ This companion guide collects the commands, Copilot prompt comments, docstrings 
 - [Lesson 9. Generating Functions, Classes and Data Models from a Specification](#lesson-9-generating-functions-classes-and-data-models-from-a-specification)
 - [Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions](#lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions)
 - [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](#lesson-11-copilot-chat-basics-ask-explain-and-inline-chat)
+- [Lesson 12. Giving Copilot the Right Context: Files, Selections, #codebase and Mentions](#lesson-12-giving-copilot-the-right-context-files-selections-codebase-and-mentions)
 
 ## How to use this guide
 
@@ -2471,6 +2472,141 @@ git status
 - **Line 5:** prints `[]`, proving an empty `dietary_tags` tuple never crashes `list_menu`.
 - **Line 6:** runs the complete test suite. Expect **80 passed**.
 - **Line 7:** checks for uncommitted changes. After the setup above, expect a clean working tree because Ask mode and Inline Chat `/explain` made no file edits.
+
+When you finish working in this terminal, leave the virtual environment:
+
+```bash
+deactivate
+```
+
+## Lesson 12. Giving Copilot the Right Context: Files, Selections, #codebase and Mentions
+
+In Lesson 12 we control **what Copilot Chat sees** before pressing Enter. We continue directly on the **TeamLunch** codebase from Lesson 11 (80 passing tests, zero file edits required because every experiment runs in read-only **Ask mode**).
+
+### 1. Copy TeamLunch into a clean practice folder and activate the environment
+
+Run these commands from the root of your `eca-ai-assisted-python-github-copilot` checkout:
+
+```bash
+cp -r \
+  rebuild-2027/stage-03/lesson-12-giving-copilot-the-right-context-files-selections-codebase-and-mentions/teamlunch \
+  ../teamlunch-lesson-12
+cd ../teamlunch-lesson-12
+git init -b main
+git add -A
+git commit -m "Start Lesson 12"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**How these commands work:**
+
+- **Lines 1–2:** copy the Lesson 12 TeamLunch folder beside your course repo and move into it so practice stays isolated.
+- **Lines 3–5:** initialize a local Git repository and commit the clean baseline so `git status` proves Ask-mode exploration changed zero files.
+- **Lines 6–8:** create and activate a Python virtual environment and install `pytest>=8.0`. (On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.)
+
+### 2. Compare the exact same question with wrong context vs targeted context
+
+1. Open `teamlunch/formatter.py` in VS Code and confirm the Chat sidebar is in **Ask mode**. Notice the active editor context chip above the Chat input box reads `formatter.py`.
+2. Without changing files or attaching the order modules, ask:
+
+```text
+How does this code calculate order totals, and does it support
+quantities or check sold-out items?
+```
+
+**What to observe:**
+
+- Copilot immediately flags the wrong active file (`formatter.py does not calculate order totals. It only formats menu items.`), spends extra lines explaining `format_price()` and `format_menu_line()`, and runs extra search steps hunting through the workspace to recover.
+
+3. Now open `teamlunch/orders.py` (`Ctrl+P`), highlight lines **12–22** (`calculate_order_total`), and confirm the active chip switches live to `orders.py:12-22`.
+4. Start a fresh Chat session (`+` New Chat), type `#contracts` and press `Tab` to lock in the `contracts.py` chip, type `#order_entry` and press `Tab` to lock in the `order_entry.py` chip, and ask the exact same question:
+
+```text
+#contracts.py #order_entry.py How does TeamLunch calculate an order
+total, and does it support item quantities or check sold-out items?
+```
+
+**What to observe line by line:**
+
+- Zero wasted lines about formatting. Copilot immediately separates both TeamLunch order models:
+  - **Legacy path (`orders.py:12–22`, `calculate_order_total`):** loops through `order.item_ids`, raises `ValueError` for unknown or sold-out items (lines 18 and 20), adds `item.price_cents` (line 21), and has no explicit quantity field.
+  - **Modern contract (`contracts.py:82–85`, `Order.total_cents` + `order_entry.py`, `build_order`):** sums `line.quantity * line.unit_price_cents` across `OrderLine` values with integer quantities `>= 1` and explicit boolean rejection.
+  - **Crucial nuance caught by attaching both files:** `Order.total_cents()` does **not** recheck menu availability because the contract stores prices and quantities without a menu reference; availability is checked when `build_order()` constructs the order.
+
+### 3. Tighten selection chips, inspect the `+` Add Context menu, and audit both `Order` models
+
+1. Open `teamlunch/contracts.py` and highlight lines **82–85** (`Order.total_cents`) so the live chip reads `contracts.py:82-85`.
+2. Click the `+` (**Add Context**) button at the bottom-left of the Chat input box to inspect the real 2027 VS Code attachment picker: `Files...`, `Files & Folders...`, `Sessions...`, `Issue...`, and `Pull Request...`. (You can also drag any file from the Explorer sidebar straight into the Chat box.)
+3. Press `Escape`, start a fresh Chat, attach `#orders` (`Tab`) and `#order_entry` (`Tab`), and ask:
+
+```text
+#orders.py #order_entry.py Compare contracts.Order and orders.Order
+on quantity validation, boolean rejection, and sold-out checks.
+```
+
+**Verify every claim against the source lines:**
+
+- **Quantity validation:** `contracts.py` lines 73–80 verify non-empty `lines` of `OrderLine` instances; `OrderLine.__post_init__` enforces `quantity >= 1`. `orders.Order` has no quantity field.
+- **Boolean rejection:** `contracts.py` line 26 (`_check_int`) explicitly rejects `isinstance(value, bool)` before checking `int`, called on lines 42 and 45. `orders.Order` performs no construction-time type checks.
+- **Sold-out checks:** `contracts.Order` has no menu dependency; `calculate_order_total` checks `item.available` for `orders.Order`, while `build_order` checks `item.available` before constructing `contracts.Order`.
+
+### 4. Use `#codebase` for whole-repository discovery (and the 2027 mentions reality check)
+
+1. Open `teamlunch/menu.py` (a file with **no** order-total or tip calculations).
+2. Start a fresh Chat in **Ask mode** and type:
+
+```text
+#codebase Where are totals and tips calculated across this project?
+List every file, function, and line number.
+```
+
+**What to observe:**
+
+- Typing `#codebase` highlights it in blue and adds a `codebase` chip next to `menu.py`.
+- Copilot searches across the repository and returns all four production calculation sites:
+  1. `teamlunch/orders.py:12` — `calculate_order_total`
+  2. `teamlunch/orders.py:25` — `summarize_orders`
+  3. `teamlunch/contracts.py:82` — `Order.total_cents`
+  4. `teamlunch/billing.py:19` — `split_with_tip` (line 23 computes `tip_cents = (total_cents * tip_percent + 50) // 100`, line 24 passes `total_cents + tip_cents` to `split_bill_even`).
+- **2027 Mentions reality check:** older guides tell you to type `@workspace`, which has been replaced by `#codebase` in current VS Code. The `@vscode` participant remains available in VS Code's Local chat harness for editor settings, commands, and shortcuts.
+
+### 5. Verify every claim in the terminal
+
+Run these commands one at a time inside `../teamlunch-lesson-12` with `.venv` active. The second and fourth commands are expected to raise `ValueError`.
+
+```bash
+python -c "from teamlunch.menu import SAMPLE_MENU; \
+from teamlunch.orders import Order, calculate_order_total; \
+print(calculate_order_total(Order('Ada', ('jollof', 'jollof')), SAMPLE_MENU))"
+python -c "from teamlunch.menu import SAMPLE_MENU; \
+from teamlunch.orders import Order, calculate_order_total; \
+calculate_order_total(Order('Ada', ('salad',)), SAMPLE_MENU)"
+python -c "from teamlunch.menu import SAMPLE_MENU; \
+from teamlunch.order_entry import build_order; \
+o = build_order('ord-101', 'Ada', [('jollof', 2), ('suya', 1)], SAMPLE_MENU); \
+print(o.total_cents())"
+python -c "from teamlunch.menu import SAMPLE_MENU; \
+from teamlunch.order_entry import build_order; \
+build_order('ord-102', 'Ada', [('salad', 1)], SAMPLE_MENU)"
+python -c "from teamlunch.contracts import Order, OrderLine; \
+print(Order('ord-103', 'Ada', (OrderLine('salad', 2, 1200),)).total_cents())"
+python -c "from teamlunch.billing import split_with_tip; \
+shares = split_with_tip(4150, 3, 15); print(shares, sum(shares))"
+python -m pytest -q
+git status
+```
+
+**How these commands verify the lesson:**
+
+- **Line 1:** prints `2700`, proving legacy `orders.Order` only expresses 2 portions by repeating `'jollof'`.
+- **Line 2:** raises `ValueError: Menu item is sold out: Lentil & Avocado Salad`, proving `calculate_order_total` enforces availability.
+- **Line 3:** prints `4150` (`2 * 1350 + 1 * 1450`), confirming `build_order` and `Order.total_cents()`.
+- **Line 4:** raises `ValueError: Menu item is sold out: Lentil & Avocado Salad`, proving `build_order` rejects sold-out items before building the contract.
+- **Line 5:** prints `2400` with no error, proving Copilot's nuance that constructing `contracts.Order` directly bypasses menu availability checks.
+- **Line 6:** prints `[1591, 1591, 1591] 4773`, confirming `billing.split_with_tip` rounds 15% of 4150 to 623 cents and splits 4773 evenly across 3 people.
+- **Lines 7–8:** confirm all **80 tests pass** and the working tree is completely clean.
 
 When you finish working in this terminal, leave the virtual environment:
 
