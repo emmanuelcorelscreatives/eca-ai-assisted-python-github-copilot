@@ -18,6 +18,7 @@ This companion guide collects the commands, Copilot prompt comments, docstrings 
 - [Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions](#lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions)
 - [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](#lesson-11-copilot-chat-basics-ask-explain-and-inline-chat)
 - [Lesson 12. Giving Copilot the Right Context: Files, Selections, #codebase and Mentions](#lesson-12-giving-copilot-the-right-context-files-selections-codebase-and-mentions)
+- [Lesson 13. Prompting with Goal, Context, Constraints and Expected Output](#lesson-13-prompting-with-goal-context-constraints-and-expected-output)
 
 ## How to use this guide
 
@@ -2607,6 +2608,172 @@ git status
 - **Line 5:** prints `2400` with no error, proving Copilot's nuance that constructing `contracts.Order` directly bypasses menu availability checks.
 - **Line 6:** prints `[1591, 1591, 1591] 4773`, confirming `billing.split_with_tip` rounds 15% of 4150 to 623 cents and splits 4773 evenly across 3 people.
 - **Lines 7–8:** confirm all **80 tests pass** and the working tree is completely clean.
+
+When you finish working in this terminal, leave the virtual environment:
+
+```bash
+deactivate
+```
+## Lesson 13. Prompting with Goal, Context, Constraints and Expected Output
+
+In Lesson 13, you pair Lesson 12's context discipline with the four-part prompt formula (**Goal**, **Context**, **Constraints**, **Expected Output**) to implement and test a real TeamLunch discount rule in `teamlunch/billing.py`.
+
+### 1. Copy the Lesson 13 lab and activate your virtual environment
+
+Start from the Lesson 12 TeamLunch state (or copy Lesson 13's finished reference folder to compare):
+
+```bash
+cp -R rebuild-2027/stage-03/lesson-12-*/teamlunch ../teamlunch-lesson-13
+cd ../teamlunch-lesson-13
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+git init -b main
+git add -A
+git commit -m "Start Lesson 13"
+python -m pytest -q
+code .
+```
+
+**How these commands work:**
+
+- **Lines 1–2:** copy the Lesson 12 TeamLunch project into a standalone `../teamlunch-lesson-13` practice folder and move into it.
+- **Lines 3–5:** create and activate a local virtual environment and install `pytest` from `requirements.txt`. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+- **Lines 6–8:** initialize a clean Git baseline so `git diff --stat` at the end shows only your Lesson 13 edits.
+- **Lines 9–10:** confirm the 80 baseline tests pass and open the project in VS Code.
+
+### 2. Weak prompt vs structured 4-part prompt in Copilot Chat (Ask mode)
+
+Open `teamlunch/billing.py` and switch Copilot Chat to **Ask** mode (strictly read-only).
+
+First, send a **weak one-line prompt**:
+
+```text
+Write a Python function for a team discount in billing.py
+```
+
+**What to observe:**
+
+- Even with `billing.py` attached as the active editor chip, Copilot inspects the repository, sees no existing team-discount specification or stub, and pauses with a 3-step clarification card asking for the function name and discount rules so it does not guess hidden behavior.
+
+Now start a fresh Chat (`+`) and rewrite that exact request using **Goal, Context, Constraints, and Expected Output**:
+
+```text
+Goal: Write apply_team_discount(subtotal_cents: int, num_people: int,
+  discount_percent: int = 10, min_people: int = 5) -> int for
+  teamlunch/billing.py returning the discounted subtotal in integer cents.
+Context: Match the style, docstrings, and half-up cent rounding in
+  split_with_tip inside billing.py.
+Constraints: Integer cents only, no floats, no imports; raise ValueError
+  if subtotal_cents < 0, num_people <= 0, min_people <= 0, or
+  discount_percent < 0 or discount_percent > 100; if num_people <
+  min_people return subtotal_cents unchanged; otherwise compute
+  discount_cents = (subtotal_cents * discount_percent + 50) // 100 and
+  return subtotal_cents - discount_cents.
+Expected Output: Return only the Python function ready to paste into
+  billing.py and a 4-row edge-case table of inputs and exact outputs.
+```
+
+**How this structured prompt works:**
+
+- **Goal** locks down the exact function name, parameter types, defaults, and return meaning.
+- **Context** anchors Copilot to the existing `split_with_tip` pattern in `teamlunch/billing.py`.
+- **Constraints** eliminate every financial rounding and validation ambiguity upfront (pure integer cents, half-up rounding via `+ 50 // 100`, and `ValueError` guards on invalid inputs).
+- **Expected Output** produces paste-ready Python code plus a compact 4-row edge-case table with zero fluff.
+
+Append the verified function to `teamlunch/billing.py`:
+
+```python
+# Apply a team discount when num_people >= min_people (half-up cents).
+# Raise ValueError for negative subtotal, non-positive people/min,
+# or discount_percent outside 0..100.
+def apply_team_discount(
+    subtotal_cents: int,
+    num_people: int,
+    discount_percent: int = 10,
+    min_people: int = 5,
+) -> int:
+    """Apply a team discount to an integer-cent subtotal."""
+    if subtotal_cents < 0:
+        raise ValueError("subtotal_cents must be non-negative")
+    if num_people <= 0:
+        raise ValueError("num_people must be at least 1")
+    if min_people <= 0:
+        raise ValueError("min_people must be at least 1")
+    if discount_percent < 0 or discount_percent > 100:
+        raise ValueError("discount_percent must be between 0 and 100")
+    if num_people < min_people:
+        return subtotal_cents
+    discount_cents = (subtotal_cents * discount_percent + 50) // 100
+    return subtotal_cents - discount_cents
+```
+
+### 3. Generate targeted pytest unit tests with the same 4-part formula
+
+Open `tests/test_billing.py`, start a fresh Chat, type `#billing` and press `Tab` to attach `teamlunch/billing.py`, and send:
+
+```text
+#billing Goal: Write pytest unit tests for apply_team_discount to append
+  to tests/test_billing.py.
+Context: Match the style and pytest.raises(ValueError, match=...)
+  conventions in test_billing.py.
+Constraints: Cover qualifying 5-person order, below-threshold 4-person
+  order, half-up rounding on 4155 cents at 10% (-> 3739) and 5 cents at
+  10% (-> 4), 0% and 100% discounts, all four ValueError validation
+  branches, and composing apply_team_discount with split_with_tip. No
+  fixtures or external imports.
+Expected Output: Return only the updated import line and paste-ready
+  test functions.
+```
+
+### 4. Run a constrained 3-gap edge-case audit
+
+After pasting the 6 generated test functions into `tests/test_billing.py`, start a fresh Chat, attach `#billing`, and run an audit prompt that forbids speculative rewrites:
+
+```text
+#billing Goal: Audit apply_team_discount in billing.py and its tests in
+  test_billing.py for untested edge cases.
+Context: Only inspect billing.py and test_billing.py.
+Constraints: Report at most 3 real gaps in the current code or tests;
+  do not rewrite the function.
+Expected Output: A numbered list of up to 3 gaps with one short pytest
+  assertion for each.
+```
+
+**What to observe:**
+
+- Copilot reports two concrete test gaps—custom `min_people` threshold (`assert apply_team_discount(1000, 3, min_people=3) == 900`) and rounding below half a cent (`assert apply_team_discount(104, 5, discount_percent=10) == 94`)—and confirms no clear correctness defect in `apply_team_discount`.
+- Add those edge cases plus a zero-cent subtotal check (`assert apply_team_discount(0, 5) == 0`) to `tests/test_billing.py`.
+
+### 5. Verify every discount boundary live in Python and pytest
+
+Run these commands inside `../teamlunch-lesson-13` with `.venv` active:
+
+```bash
+python -m pytest -v tests/test_billing.py
+python -c "from teamlunch.billing import apply_team_discount; \
+print('5 people (10%):', apply_team_discount(4155, 5))"
+python -c "from teamlunch.billing import apply_team_discount; \
+print('4 people (unchanged):', apply_team_discount(4155, 4))"
+python -c "from teamlunch.billing import apply_team_discount; \
+print('5c->', apply_team_discount(5, 5), \
+'4c->', apply_team_discount(4, 5), '0c->', apply_team_discount(0, 5))"
+python -c "from teamlunch.billing import apply_team_discount, \
+split_with_tip; d = apply_team_discount(4155, 5); \
+s = split_with_tip(d, 5, 10); \
+print('discounted:', d, 'shares:', s, 'sum:', sum(s))"
+python -m pytest -q
+git diff --stat
+```
+
+**How these commands verify the lesson:**
+
+- **Line 1:** runs all 12 tests in `tests/test_billing.py` verbosely (5 original + 7 new).
+- **Line 2:** prints `5 people (10%): 3739` because `(4155 * 10 + 50) // 100 = 416` and `4155 - 416 = 3739`.
+- **Line 3:** prints `4 people (unchanged): 4155`, proving below-threshold orders are untouched.
+- **Line 4:** prints `5c-> 4 4c-> 4 0c-> 0`, proving exact half-up vs below-half-cent rounding and zero-cent boundary handling.
+- **Line 5:** prints `discounted: 3739 shares: [823, 823, 823, 822, 822] sum: 4113`, verifying composition with `split_with_tip`.
+- **Lines 6–7:** confirm all **87 tests pass** and only `teamlunch/billing.py` and `tests/test_billing.py` were modified.
 
 When you finish working in this terminal, leave the virtual environment:
 
