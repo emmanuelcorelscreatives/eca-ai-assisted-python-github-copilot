@@ -15,7 +15,7 @@ This companion guide collects the commands, Copilot prompt comments, docstrings 
 - [Lesson 7. Writing Comments and Docstrings That Steer Code Generation](#lesson-7-writing-comments-and-docstrings-that-steer-code-generation)
 - [Lesson 8. Next Edit Suggestions](#lesson-8-next-edit-suggestions)
 - [Lesson 9. Generating Functions, Classes and Data Models from a Specification](#lesson-9-generating-functions-classes-and-data-models-from-a-specification)
-- [Lesson 10. Placeholder](#lesson-10-placeholder)
+- [Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions](#lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions)
 
 ## How to use this guide
 
@@ -42,7 +42,7 @@ git status
 
 ### Working on a lesson in its own folder
 
-Each hands-on lesson, from Lesson 5 onward, has a `challenge/teamlunch` starter and a `solution/teamlunch` reference. Lessons 5 to 9 begin with two sets of commands: one copies the starter for you to edit, and the other copies the finished solution so you can compare.
+Each hands-on lesson, from Lesson 5 onward, has a `challenge/teamlunch` starter and a `solution/teamlunch` reference. Lessons 5 to 10 begin with two sets of commands: one copies the starter for you to edit, and the other copies the finished solution so you can compare.
 
 The course repository is itself a Git repository. Copying a lab into a separate folder beside it gives that lab its own small Git history, like the standalone project in the videos, and keeps your practice commits out of the course repository.
 
@@ -1705,6 +1705,645 @@ The first command runs the 31 specification tests. The second runs the complete 
 
 Lesson 9's new file, `teamlunch/contracts.py`, is separate from the earlier `teamlunch/orders.py`. Both remain in the project: `orders.py` calculates totals from menu identifiers, while `contracts.py` defines the validated order data contract.
 
-## Lesson 10. Placeholder
+## Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions
 
-> **Placeholder: Lesson 10 is still in progress.** The commands, code and line-by-line explanations for the Stage 2 finale, building the menu and order entry module, will be added here when the lesson is complete.
+This lesson finishes Stage 2. You will add two menu functions, `list_menu(category=None)` and `find_item()`, and an order entry function, `build_order()`, that turns requested items into the `Order` model from Lesson 9. Think of the menu as the board at a lunch counter: a customer can read the whole board or ask for vegan dishes. The order is the slip the cashier writes, copying each price from the menu board.
+
+### Set up the lesson
+
+**Lesson files:** [lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions](rebuild-2027/stage-02/lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions/README.md)
+
+**Starter.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-10-*/challenge/teamlunch ../teamlunch-lesson-10
+cd ../teamlunch-lesson-10
+git init -b main
+git add -A
+git commit -m "Start Lesson 10"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+code . teamlunch/menu.py teamlunch/order_entry.py
+```
+
+**How these commands work:**
+
+- **Lines 1–2:** copy the Lesson 10 challenge into a separate folder beside the course repository and move into it. Work here so that your practice history stays separate from the course repository.
+- **Lines 3–5:** create a Git repository and commit the unchanged starter. This gives you a starting point against which `git diff` can show your work.
+- **Line 6:** creates a virtual environment in `.venv`. Packages installed there belong to this practice project. The included `.gitignore` excludes this folder.
+- **Line 7:** activates that environment in the current terminal, so `python` and `pip` now refer to it. If you open a new terminal, go back to this folder and run this line again. Lesson 3 gives the Windows activation command, `.venv\Scripts\activate`.
+- **Line 8:** installs the contents of `requirements.txt`, which is `pytest>=8.0`.
+- **Line 9:** runs all tests through the active Python interpreter. The starter should report **25 failed, 55 passed**. These failures are expected: all 25 tests in `tests/test_menu_order_entry.py` need functions that have not been written yet. The other 55 tests cover behavior that already exists, so check that the result really is 55 passed before you continue.
+- **Line 10:** opens the project in VS Code together with the two files you will edit.
+
+**Finished solution.** From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-02/lesson-10-*/solution/teamlunch ../teamlunch-lesson-10-solution
+cd ../teamlunch-lesson-10-solution
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+These commands prepare a separate copy of the finished solution in the same way. Here pytest should report **80 passed**. Use this copy to compare your work, then return to your starter folder and activate its environment:
+
+```bash
+deactivate
+cd ../teamlunch-lesson-10
+source .venv/bin/activate
+```
+
+`deactivate` leaves the solution's virtual environment, and the next two lines return to the starter and activate its own environment.
+
+The video uses uv to run the tests. Run this in the challenge or solution folder to get the same result as that folder's virtual environment:
+
+```bash
+uv run --with pytest python -m pytest -q
+```
+
+### The specification
+
+In the starter, the menu specification is a block of comments at the bottom of `teamlunch/menu.py`:
+
+```python
+def get_item_by_id(item_id: str, menu: list[MenuItem] | None = None) -> MenuItem | None:
+    items = menu if menu is not None else SAMPLE_MENU
+    for item in items:
+        if item.id == item_id:
+            return item
+    return None
+
+
+# SPEC: TeamLunch menu listing
+# list_menu(category=None, menu=None) -> list[MenuItem]
+#   category is a dietary tag such as "vegan" or "gf", matched without regard to case
+#   category None returns every item in menu order, including sold-out items
+#   an unknown tag returns an empty list; always return a new list, never SAMPLE_MENU itself
+#   menu None means use SAMPLE_MENU
+# find_item(item_id, menu=None) -> MenuItem | None
+#   returns the item with this id, or None if no item has it; menu None means SAMPLE_MENU
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–6:** `get_item_by_id` already exists. It chooses the supplied menu or `SAMPLE_MENU`, loops through the items, and returns the first item whose `id` equals `item_id`. If the loop ends without a match, it returns `None`. Read this function before writing anything new, because `find_item` will reuse it.
+- **Lines 9–14:** describe `list_menu`. Here, `category` means a dietary tag, such as `vegan` or `gf`, not a group such as drinks or desserts. The function must ignore case, keep menu order, include sold-out items, return an empty list for an unknown tag, and always return a new list.
+- **Lines 15–16:** describe `find_item`, which looks up one item by its identifier.
+
+The five records in `SAMPLE_MENU` are frozen `MenuItem` values. Each has an `id`, a `name`, `price_cents`, a tuple of `dietary_tags` and an `available` flag. The Lentil & Avocado Salad is marked `available=False`, which means it is sold out.
+
+Open the order entry specification in `teamlunch/order_entry.py`. The whole starter file is this docstring:
+
+```python
+"""Order entry for TeamLunch: turn item ids and quantities into a Lesson 9 Order.
+
+SPEC: build_order(order_id, person, requests, menu=None) -> Order
+  requests is a list of (item_id, quantity) pairs, kept in the given order
+  each OrderLine copies item_id, quantity and the menu price as unit_price_cents (integer cents)
+  the result is a teamlunch.contracts.Order built from OrderLine values
+  menu None means use SAMPLE_MENU
+  raise ValueError for an unknown item id, a sold-out item, an empty requests list,
+  a quantity that is not an integer >= 1 (reject bool, float and str), or a blank order_id or person
+"""
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Line 1:** opens the module docstring and introduces the purpose of the module: turn item identifiers and quantities into a Lesson 9 `Order`.
+- **Line 2:** separates that introduction from the specification.
+- **Line 3:** names the function, its four parameters and its return type. `order_id`, `person` and `requests` are required; `menu` is optional.
+- **Line 4:** defines each request as an `(item_id, quantity)` pair. The finished order must keep the order in which the caller supplied these pairs.
+- **Lines 5–6:** say where the price comes from. The caller supplies no price: `build_order` copies the menu's integer-cent price into an `OrderLine`.
+- **Line 7:** lets the caller omit `menu` to use `SAMPLE_MENU`.
+- **Lines 8–9:** list the invalid inputs that must raise `ValueError`, including boolean, float and string quantities.
+- **Line 10:** closes the docstring.
+
+The six review steps are the same as in the rest of Stage 2: write a precise specification; start with a small hint and read the grey ghost text; accept with Tab only if it matches, otherwise cycle to another suggestion or dismiss it with Escape; follow Next Edit Suggestions when an edit causes further changes; review every generated line; then test, inspect the diff and commit.
+
+### Listing the menu
+
+Place the cursor below the specification comments in `teamlunch/menu.py` and type:
+
+```python
+def list_menu
+```
+
+In the video, Copilot first completed the signature. After accepting it with Tab, Copilot offered the whole body. Read a multi-line suggestion and accept it with Tab before pressing Enter, because Enter moves to the next line and the suggestion can disappear. Later, `find_item` starts the same way, by typing `def find_item`.
+
+These are the two functions in the downloadable solution. It replaces the specification comments with these functions and puts the requirements in their docstrings:
+
+```python
+def list_menu(category: str | None = None, menu: list[MenuItem] | None = None) -> list[MenuItem]:
+    """Return the menu items in menu order, optionally filtered by a dietary tag.
+
+    category is a dietary tag such as "vegan" or "gf" (matched without regard to case).
+    When category is None, every item is returned, including sold-out items.
+    An unknown tag returns an empty list. The returned list is a new list.
+    """
+    items = menu if menu is not None else SAMPLE_MENU
+    if category is None:
+        return list(items)
+    wanted = category.lower()
+    return [item for item in items if any(tag.lower() == wanted for tag in item.dietary_tags)]
+
+
+def find_item(item_id: str, menu: list[MenuItem] | None = None) -> MenuItem | None:
+    """Return the menu item with this id, or None if no item has it."""
+    return get_item_by_id(item_id, menu)
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Line 1:** defines `list_menu`. The annotation `category: str | None` means that a category should be a string or `None`. `menu: list[MenuItem] | None` means that the menu should be a list of menu items or `None`. The result is annotated as `list[MenuItem]`. The video and the short description call this `list_menu(category=None)` because `category` is the first argument, but the full signature also has the optional second parameter `menu`.
+- **Lines 2–7:** the docstring records what the function promises: return items in menu order, match dietary tags without regard to case, include sold-out items, and return a new list.
+- **Line 8:** chooses which menu to read. If `menu` is anything other than `None`, including an empty list, `items` refers to the supplied menu. Only when `menu` is `None` does it use `SAMPLE_MENU`.
+- **Lines 9–10:** handle the unfiltered case. `None` is the absence of a filter, so the function returns a new list containing every item. It does not check `available`, so sold-out dishes still appear on the menu board. This branch returns immediately, before line 11, which means line 11 never calls `.lower()` on `None`.
+- **Line 11:** converts the requested category to lowercase once and stores it in `wanted`. `lower()` returns a new string; it does not change the caller's string.
+- **Line 12:** builds a new list from the items that match. For each `item` in `items`, the inner generator converts that item's dietary tags to lowercase and compares each whole tag with `wanted`. `any(...)` is true as soon as one tag matches. If none matches, or the item has no tags, it is false and the item is left out. The comprehension visits the items from first to last, so it preserves menu order.
+
+**Why both defaults are `None`.** Callers usually want the whole sample menu, so `list_menu()` should work without arguments. Python evaluates default argument values once, when it defines the function, and reuses those same objects on every call that omits the argument. For that reason, a mutable object such as a list should not normally be used as a default. `None` is an immutable value that simply means "the caller did not choose". The function then decides which menu to use at the time of the call. For `category`, `None` also means "no filter". An empty string is different: `list_menu("")` looks for a tag equal to an empty string and returns `[]` for the sample menu. Callers can also pass their own menu, which lets tests use a menu of their choosing without changing the sample data.
+
+**Why an empty menu is preserved.** A shorter version of line 8 would be `items = menu or SAMPLE_MENU`. The `or` operator returns the right-hand value whenever the left-hand value is falsy, and an empty list is falsy. A shop could supply `menu=[]` to say that nothing is on today's menu. With `or`, the function would silently show the five dishes in `SAMPLE_MENU` instead. `menu is not None` distinguishes "no menu was supplied" from "an empty menu was supplied", so `list_menu(menu=[])` correctly returns `[]`.
+
+**Why the function returns a new list.** `SAMPLE_MENU` is shared by every part of the application that imports `teamlunch.menu`. If `return items` returned that same list, a caller that appended to or cleared the result would change the shared menu for everyone else. `list(items)` creates a shallow copy: the list itself is new, and it contains the same `MenuItem` records. Those records are frozen dataclasses, so callers cannot replace their field values through normal assignment. The filtered branch also creates a new list because a list comprehension always builds a fresh list. The new list equals `SAMPLE_MENU` when it contains the same items, but `list_menu() is SAMPLE_MENU` is `False`.
+
+**How the dietary filtering behaves.** Suppose the caller writes `list_menu("VEGAN")`. Line 11 sets `wanted` to `"vegan"`. Jollof Rice has only `"gf"`, so it is skipped. Veggie Shawarma Wrap has `"vegan"`, so it is kept. Suya Beef Bowl does not match. Lentil & Avocado Salad has `"vegan"` and `"gf"`; one matching tag is enough, and the salad is kept even though it is sold out. Margherita Flatbread has `"vegetarian"`, not `"vegan"`, so it is skipped. Because both the requested category and each stored tag are lowercased, the comparison ignores the capitalization of either one. The comparison uses `==`, so it matches a complete tag: `"veg"` does not match `"vegan"`. If no item matches, the comprehension produces `[]` without needing a separate error case.
+
+The video shows the same logic with slightly different wording in `list_menu`:
+
+```python
+def list_menu(category: str | None = None, menu: list[MenuItem] | None = None) -> list[MenuItem]:
+    items = menu if menu is not None else SAMPLE_MENU
+    if category is None:
+        return list(items)
+    category_lower = category.lower()
+    filtered_items = [item for item in items if category_lower in (tag.lower() for tag in item.dietary_tags)]
+    return filtered_items
+
+def find_item(item_id: str, menu: list[MenuItem] | None = None) -> MenuItem | None:
+    return get_item_by_id(item_id, menu)
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–4:** select the menu and return a new list for an unfiltered request, exactly as in the downloadable solution.
+- **Line 5:** stores the lowercased category in `category_lower`, the same value that the solution calls `wanted`.
+- **Line 6:** `in` checks whether the requested category equals any value produced by the generator. This gives the same result as the solution's `any(...)` expression.
+- **Line 7:** returns the newly created filtered list.
+- **Lines 9–10:** define `find_item`, explained next.
+
+### Finding an item by identifier
+
+**Lines 15–17 of the downloadable menu snippet above** define `find_item`, its docstring, and its single statement: `return get_item_by_id(item_id, menu)`.
+
+`get_item_by_id` already chooses the menu, searches for the identifier and returns `None` when nothing matches. Writing a second loop in `find_item` would duplicate those rules. If the lookup rules later changed and only one copy were updated, the two functions would disagree. Passing both arguments straight through keeps one source of truth, and `return` gives the caller exactly what the existing function returned.
+
+Forwarding `menu` unchanged is important. `get_item_by_id` uses the same `is not None` check, so an omitted menu still becomes `SAMPLE_MENU`, while an empty menu stays empty. `find_item` reports what it finds and leaves the decision to its caller: an unknown identifier gives `None`, and a sold-out item such as `"salad"` is still returned. `build_order` is the function that decides whether that result can become an order. Unlike dietary tags, identifiers are compared exactly, so `"JOLLOF"` does not find `"jollof"`.
+
+Try the menu functions from the starter folder:
+
+```bash
+python - <<'PY'
+from teamlunch.menu import SAMPLE_MENU, find_item, list_menu
+
+print([item.id for item in list_menu()])
+print([item.id for item in list_menu("VEGAN")])
+print(list_menu("dessert"))
+print(list_menu(menu=[]))
+result = list_menu()
+print(result == SAMPLE_MENU, result is SAMPLE_MENU)
+result.clear()
+print(len(SAMPLE_MENU))
+print(find_item("salad").available, find_item("pizza"))
+PY
+```
+
+Once both menu functions are written, this prints:
+
+```text
+['jollof', 'shawarma', 'suya', 'salad', 'flatbread']
+['shawarma', 'salad']
+[]
+[]
+True False
+5
+False None
+```
+
+**How it actually works, numbering from the terminal command:**
+
+- **Line 1:** starts Python and sends it the following lines until the closing `PY`. Each run is a fresh interpreter, so it loads the files as they are currently saved.
+- **Line 2:** imports the sample menu and the two new functions.
+- **Lines 4–7:** show the whole menu, a case-insensitive filter, an unknown tag and an empty menu.
+- **Lines 8–11:** show that the returned list has the same contents as `SAMPLE_MENU` but is a different object. Clearing that copy leaves all five sample items intact.
+- **Line 12:** shows that the sold-out salad can still be found and that an unknown identifier returns `None`.
+- **Line 13:** ends the input to Python.
+
+### Building an order as shown in the video
+
+In `teamlunch/order_entry.py`, the video keeps the specification docstring and adds the implementation below it. Start by typing:
+
+```python
+from teamlunch.contracts import Order, OrderLine
+```
+
+Copilot then suggested the next import from `teamlunch.menu`. After typing `def build_order`, Copilot offered the signature and then the body. This is the file after the rename that followed:
+
+```python
+"""Order entry for TeamLunch: turn item ids and quantities into a Lesson 9 Order.
+
+SPEC: build_order(order_id, person, requests, menu=None) -> Order
+  requests is a list of (item_id, quantity) pairs, kept in the given order
+  each OrderLine copies item_id, quantity and the menu price as unit_price_cents (integer cents)
+  the result is a teamlunch.contracts.Order built from OrderLine values
+  menu None means use SAMPLE_MENU
+  raise ValueError for an unknown item id, a sold-out item, an empty requests list,
+  a quantity that is not an integer >= 1 (reject bool, float and str), or a blank order_id or person
+"""
+
+from teamlunch.contracts import Order, OrderLine
+from teamlunch.menu import find_item, SAMPLE_MENU, MenuItem
+
+def build_order(order_id: str, person: str, requests: list[tuple[str, int]], menu: list[MenuItem] | None = None) -> Order:
+    if not order_id.strip():
+        raise ValueError("Blank order_id")
+    if not person.strip():
+        raise ValueError("Blank person")
+    if not requests:
+        raise ValueError("Empty requests list")
+
+    items = menu if menu is not None else SAMPLE_MENU
+    order_lines = []
+    for item_id, quantity in requests:
+        if not isinstance(quantity, int) or quantity < 1:
+            raise ValueError(f"Invalid quantity for item {item_id}: {quantity}")
+        item = find_item(item_id, items)
+        if item is None:
+            raise ValueError(f"Unknown item id: {item_id}")
+        if not item.available:
+            raise ValueError(f"Sold-out item: {item_id}")
+        order_lines.append(OrderLine(item_id=item.id, quantity=quantity, unit_price_cents=item.price_cents))
+
+    return Order(order_id=order_id, person=person, lines=order_lines)
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–10:** preserve the original specification, so you can compare the implementation with it in the same file.
+- **Line 12:** imports `Order` and `OrderLine` from the Lesson 9 contract module. `order_entry.py` does not define these names itself.
+- **Line 13:** imports `find_item` for lookups, `SAMPLE_MENU` for the default menu and `MenuItem`, which is used in the signature.
+- **Line 15:** defines `build_order`. `requests: list[tuple[str, int]]` describes a list of identifier-and-quantity pairs. `menu` defaults to `None` for the same reasons as in `list_menu`. The function returns an `Order`.
+- **Lines 16–17:** reject a blank order identifier first. `strip()` removes surrounding whitespace, so both `""` and `"   "` become an empty string, which is falsy. The original identifier is not changed.
+- **Lines 18–19:** apply the same check to the person's name.
+- **Lines 20–21:** reject an empty request list before doing any work with the menu.
+- **Line 23:** chooses the supplied menu or `SAMPLE_MENU`, preserving an explicitly empty menu. With `menu=[]`, every requested identifier is unknown.
+- **Line 24:** creates an empty list for this call only. Creating it inside the function means that two orders never share the same list.
+- **Line 25:** visits each request in the given order and unpacks each pair into `item_id` and `quantity`.
+- **Lines 26–27:** check the quantity before looking up the item. The first condition rejects non-integers, such as `1.5` and `"2"`. Because `or` short-circuits, those values are rejected without trying to compare a string with `1`. The second condition rejects integers below 1. As explained below, this local check lets `True` through.
+- **Line 28:** looks up the item in the chosen menu by delegating to `find_item`.
+- **Lines 29–30:** stop if the identifier is unknown. This check must come before line 31: `None` has no `available` attribute, so checking availability first would raise `AttributeError` instead of the required `ValueError`.
+- **Lines 31–32:** reject a known item that is sold out. Here, `item` is guaranteed to be a `MenuItem`, so `item.available` exists.
+- **Line 33:** constructs an `OrderLine` from the item's identifier, the requested quantity and `item.price_cents`, then appends it. The price is copied as integer cents from the menu. If the menu price changes later, an order already created still holds the price copied at the time it was built. Constructing `OrderLine` also runs its own validation.
+- **Line 35:** runs after every request has succeeded. It constructs and returns the `Order`, which validates its fields and stores the lines as a tuple. If any request raised an error, the function exits before this line, so the caller never receives a partial order.
+
+The video's validation order is therefore: the order identifier, the person, the empty request list, and then, for each request, the quantity, the existence of the item, its availability, and finally the `OrderLine` constructor. When an input breaks several rules, the first failing check determines which error you see. Starting with checks that apply to the whole order avoids repeating them for every item.
+
+### Review the menu type and the missing import
+
+In an earlier rehearsal, Copilot suggested a different type for the menu parameter:
+
+```python
+def build_order(
+    order_id: str,
+    person: str,
+    requests: list[tuple[str, int]],
+    menu: list[OrderLine] | None = None,
+) -> Order:
+```
+
+That type is wrong. The menu is the catalog of dishes that TeamLunch offers. Each `MenuItem` has `id`, `name`, `price_cents`, `dietary_tags` and `available`. An `OrderLine` is what `build_order` produces: one customer's quantity of one dish, with `item_id`, `quantity` and `unit_price_cents`. It has no availability flag and no `price_cents` field. Dismiss that suggestion with Escape and write the correct annotation:
+
+```python
+menu: list[MenuItem] | None = None,
+```
+
+Python does not enforce ordinary parameter annotations when a function is called. If you change only the annotation to `list[OrderLine]` and still pass `MenuItem` records, the demo code runs and all 80 tests can still pass. The annotation would nevertheless mislead readers and type checkers, which is why the signature needs a review even when the tests pass.
+
+In the same earlier rehearsal, the import omitted `MenuItem`. Unlike the wrong type annotation, a missing import stops the module from loading on the course's Python version. To see it without losing your work, save a copy of a working file first. These commands assume your starter now contains the video's code shown above:
+
+```bash
+cp teamlunch/order_entry.py ../teamlunch-order-entry-backup.py
+```
+
+In VS Code, temporarily change the second import to:
+
+```python
+from teamlunch.menu import find_item, SAMPLE_MENU
+```
+
+Save the file and run:
+
+```bash
+python -m py_compile teamlunch/order_entry.py && echo order_entry.py compiles
+python -c "import teamlunch.order_entry"
+```
+
+The first command succeeds because the file is still valid Python syntax. The second prints a traceback ending with:
+
+```text
+NameError: name 'MenuItem' is not defined
+```
+
+On Python 3.13, and on earlier versions unless a module postpones its annotations, Python evaluates the annotations in a `def` statement when it executes that statement. Loading a module executes its top-level statements, including the `def build_order` line. At that moment Python looks up `MenuItem` to build `list[MenuItem] | None`. Defining `MenuItem` in `teamlunch/menu.py` does not make the name available in `teamlunch/order_entry.py`, because each module has its own namespace. Without that import, `order_entry.py` has no definition of `MenuItem`, so loading the module fails before any test calls `build_order`. Pytest reports 15 failed and 65 passed for this version: the 15 order-building tests fail, while the 10 new menu tests and the 55 earlier tests still pass.
+
+Restore the saved file:
+
+```bash
+cp ../teamlunch-order-entry-backup.py teamlunch/order_entry.py
+rm ../teamlunch-order-entry-backup.py
+python -c "import teamlunch.order_entry; print('order_entry imports')"
+```
+
+The first line restores your working file, the second removes the temporary copy, and the third confirms in a fresh interpreter that the module imports. In the recorded video, the suggested import already included `MenuItem`. Suggestions can differ from one run to the next, so read the imports as well as the function body.
+
+### Rename `lines` with Next Edit Suggestions
+
+The generated function originally stored its results in a local variable named `lines`. The video renames that variable to `order_lines` so that the local list is easier to distinguish from the `lines` field of `Order`. `Order` keeps its field name, because that field is part of the Lesson 9 data contract.
+
+Before the rename, the three relevant lines were:
+
+```python
+    lines = []
+...
+        lines.append(OrderLine(item_id=item.id, quantity=quantity, unit_price_cents=item.price_cents))
+...
+    return Order(order_id=order_id, person=person, lines=lines)
+```
+
+After changing the first line to `order_lines = []`, a Next Edit Suggestions arrow appeared beside the `append` line. In the video, pressing Tab opened that suggestion, pressing Tab again accepted it, and another arrow then pointed to the return line. The result was:
+
+```python
+    order_lines = []
+    ...
+        order_lines.append(OrderLine(item_id=item.id, quantity=quantity, unit_price_cents=item.price_cents))
+    ...
+    return Order(order_id=order_id, person=person, lines=order_lines)
+```
+
+**How the renamed lines work:**
+
+- `order_lines = []` binds the new local name to a fresh list.
+- `order_lines.append(...)` adds each completed order line to that list. Without this update, calling the function would reach `lines.append(...)` and raise `NameError: name 'lines' is not defined`.
+- `lines=order_lines` has two different names on either side of the equals sign. The left side, `lines=`, names the field that `Order` expects. The right side is the local variable whose value is passed to that field. Next Edit Suggestions changed only the right side.
+- Renaming the keyword as well, to `order_lines=order_lines`, would raise `TypeError: Order.__init__() got an unexpected keyword argument 'order_lines'`.
+
+The dots in these two excerpts stand for the unchanged lines between them; do not paste those excerpts over your file. Unlike a missing import used in an annotation, an incomplete rename inside a function body does not prevent the module from importing. The error appears only when the function runs and reaches the old name. Follow each suggestion, then check the full diff yourself.
+
+### Boolean quantities
+
+Consider this call with the video's code:
+
+```python
+build_order("TL-107", "Gbenga", [("jollof", True)])
+```
+
+In Python, `bool` is a subclass of `int`. `True` behaves like the integer 1 in numeric comparisons, and `False` behaves like 0. Look again at the video's local check:
+
+```python
+if not isinstance(quantity, int) or quantity < 1:
+    raise ValueError(f"Invalid quantity for item {item_id}: {quantity}")
+```
+
+- **Line 1:** for `True`, `isinstance(quantity, int)` is `True`, so the first condition is false. `True < 1` is also false. Neither condition rejects the value, and execution continues to the menu lookup.
+- **Line 2:** is skipped for `True`. `False` does raise this local error, because `False < 1` is true.
+
+The item `jollof` exists and is available, so the video's code reaches the `OrderLine` constructor. `OrderLine.__post_init__` calls `_check_int`, whose condition is:
+
+```python
+if isinstance(value, bool) or not isinstance(value, int):
+```
+
+The first part catches both booleans explicitly. `OrderLine` therefore raises `ValueError: quantity must be an integer`, and no order is returned. The test for `True` passes because it only requires a `ValueError`, but it passes because of the later check, not because of the local one.
+
+The distinction matters if this check is ever copied into another helper that does not construct an `OrderLine`: that helper would accept `True`. The downloadable solution checks booleans immediately, as shown in the next section.
+
+### Reviewed solution
+
+To use the downloadable solution in your starter, open the separate solution copy and compare its two files with yours:
+
+```bash
+diff -u teamlunch/menu.py ../teamlunch-lesson-10-solution/teamlunch/menu.py
+diff -u teamlunch/order_entry.py ../teamlunch-lesson-10-solution/teamlunch/order_entry.py
+```
+
+`diff -u` prints the differences between your file and the solution file. Lines beginning with `-` are in your file, and lines beginning with `+` are in the solution. No output means the two files are identical. These commands do not change either file.
+
+If you want to try the downloadable solution in your starter folder, copy its two changed files into that folder. This replaces your edits to those two files, so review the differences first:
+
+```bash
+cp ../teamlunch-lesson-10-solution/teamlunch/menu.py teamlunch/menu.py
+cp ../teamlunch-lesson-10-solution/teamlunch/order_entry.py teamlunch/order_entry.py
+```
+
+Each command copies one reference file over the corresponding file in your practice project. The tests are already the same in both versions.
+
+The downloadable `teamlunch/order_entry.py` is:
+
+```python
+"""Order entry for TeamLunch: turn item ids and quantities into a Lesson 9 Order."""
+from teamlunch.contracts import Order, OrderLine
+from teamlunch.menu import MenuItem, find_item
+
+
+def build_order(
+    order_id: str,
+    person: str,
+    requests: list[tuple[str, int]],
+    menu: list[MenuItem] | None = None,
+) -> Order:
+    """Build an Order from (item_id, quantity) requests.
+
+    Each line takes its unit_price_cents from the menu, so money stays in integer cents.
+    Raises ValueError for an unknown item, a sold-out item, a quantity that is not an
+    integer >= 1, an empty request list, or a blank order_id or person.
+    """
+    if not requests:
+        raise ValueError("requests must contain at least one item")
+    lines = []
+    for item_id, quantity in requests:
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1:
+            raise ValueError(f"quantity must be an integer >= 1: {item_id}")
+        item = find_item(item_id, menu)
+        if item is None:
+            raise ValueError(f"Unknown menu item: {item_id}")
+        if not item.available:
+            raise ValueError(f"Menu item is sold out: {item.name}")
+        lines.append(OrderLine(item_id=item.id, quantity=quantity, unit_price_cents=item.price_cents))
+    return Order(order_id=order_id, person=person, lines=tuple(lines))
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Line 1:** a short module docstring replaces the long specification; the function has its own docstring.
+- **Lines 2–3:** import the two contract classes and `MenuItem` and `find_item`. `SAMPLE_MENU` is not imported here, because this version forwards `menu` to `find_item` and lets the existing lookup choose the default.
+- **Lines 6–11:** define the same parameters as the video, split across several lines. Parentheses allow Python to split a function signature this way. The menu is correctly annotated as `list[MenuItem] | None`, and it defaults to `None`.
+- **Lines 12–17:** document where prices come from and which inputs raise `ValueError`.
+- **Lines 18–19:** first reject an empty request list. This is the only check that applies to the whole order before the loop.
+- **Line 20:** create a new local list named `lines`. The downloadable solution keeps this name; the video renames its equivalent variable to `order_lines`.
+- **Line 21:** unpack each request, preserving the caller's order.
+- **Lines 22–23:** reject invalid quantities. `isinstance(quantity, bool)` comes first, so `True` and `False` fail here immediately, before any menu lookup. If the value is not a boolean, `not isinstance(quantity, int)` rejects other non-integers. Only an actual integer proceeds to `quantity < 1`, which rejects zero and negative numbers. The f-string includes the item identifier in the error message.
+- **Line 24:** pass the item identifier and the caller's `menu` to `find_item`, which passes both to `get_item_by_id`.
+- **Lines 25–26:** reject an unknown item before accessing any of its attributes.
+- **Lines 27–28:** reject a sold-out item. The message uses the dish's readable name.
+- **Line 29:** create a validated `OrderLine` with the menu price and append it.
+- **Line 30:** construct the final `Order`. It converts `lines` to a tuple. At this point `Order.__post_init__` validates `order_id` and `person`, rejecting blank or whitespace-only values. If those names are invalid, the exception stops the function, and the caller does not receive the order.
+
+### Video code compared with the downloadable solution
+
+| Situation | Code shown in the video | Downloadable solution |
+| --- | --- | --- |
+| Complete test suite | 80 passed | 80 passed |
+| Quantity `True` for an available item | Passes the local check; `OrderLine` raises `ValueError: quantity must be an integer` | Rejected immediately: `ValueError: quantity must be an integer >= 1: jollof` |
+| Quantity `True` for an unknown item | Passes the local check, then reports the unknown item | Reports the invalid quantity before looking up the item |
+| Quantity `False` | Rejected by the local check | Rejected by the local check |
+| Blank order identifier or person | Checked before the request list and the loop | Checked by `Order` after all lines are built |
+| Order identifier that is not a string | Calling `.strip()` can raise `AttributeError`; for example `None` does | `Order` raises `ValueError`, provided the earlier checks succeed |
+| Local list name | Renamed from `lines` to `order_lines` | Remains `lines` |
+
+Run this in either completed version to inspect several invalid orders in a fresh interpreter:
+
+```bash
+python - <<'PY'
+from teamlunch.order_entry import build_order
+
+cases = [
+    ("TL-101", "Ada", [("jollof", 2), ("suya", 1)]),
+    ("TL-107", "Gbenga", [("jollof", True)]),
+    ("TL-107", "Gbenga", [("pizza", True)]),
+    ("TL-106", "Femi", [("jollof", 1), ("salad", 1)]),
+    ("", "Ada", [("jollof", 1)]),
+]
+for order_id, person, requests in cases:
+    try:
+        order = build_order(order_id, person, requests)
+        print(order.total_cents())
+    except ValueError as exc:
+        print("ValueError:", exc)
+PY
+```
+
+**How it actually works, numbering from this command:**
+
+- **Lines 1–2:** start a fresh Python interpreter and import `build_order`.
+- **Lines 4–10:** prepare one valid order and four invalid ones. The valid order is two Jollof Rice dishes at 1350 cents and one Suya Beef Bowl at 1450 cents.
+- **Lines 11–14:** unpack each case, try to build the order, and print its total if it succeeds. The valid order prints `4150`, which is `2 * 1350 + 1450`.
+- **Lines 15–16:** catch the expected `ValueError` and print its message, so one invalid case does not stop the remaining cases.
+- **Line 17:** ends the input to Python.
+
+The video's version prints:
+
+```text
+4150
+ValueError: quantity must be an integer
+ValueError: Unknown item id: pizza
+ValueError: Sold-out item: salad
+ValueError: Blank order_id
+```
+
+The downloadable solution prints:
+
+```text
+4150
+ValueError: quantity must be an integer >= 1: jollof
+ValueError: quantity must be an integer >= 1: pizza
+ValueError: Menu item is sold out: Lentil & Avocado Salad
+ValueError: order_id must be a non-empty string
+```
+
+### Tests
+
+The starter already includes `tests/test_menu_order_entry.py`. These are representative tests:
+
+```python
+def test_list_menu_returns_a_new_list():
+    from teamlunch.menu import list_menu
+    result = list_menu()
+    assert result is not SAMPLE_MENU
+    result.clear()
+    assert len(SAMPLE_MENU) == 5
+
+
+def test_list_menu_filters_by_dietary_tag():
+    from teamlunch.menu import list_menu
+    assert [i.id for i in list_menu("vegan", menu=MENU)] == ["shawarma", "salad"]
+    assert [i.id for i in list_menu("gf", menu=MENU)] == ["jollof", "suya", "salad"]
+
+
+def test_list_menu_tag_match_ignores_case():
+    from teamlunch.menu import list_menu
+    assert [i.id for i in list_menu("VEGAN", menu=MENU)] == ["shawarma", "salad"]
+
+
+def test_list_menu_unknown_tag_returns_empty_list():
+    from teamlunch.menu import list_menu
+    assert list_menu("dessert", menu=MENU) == []
+```
+
+**How it actually works, numbering from this snippet:**
+
+- **Lines 1–6:** store the result of `list_menu()`, check with `is not` that it is a different object from `SAMPLE_MENU`, clear it, and check that the original menu still has five items. Comparing only with `==` would not detect a function that returned the original list.
+- **Lines 9–12:** check that `"vegan"` and `"gf"` return the expected identifiers in menu order. `MENU` is a separate list defined near the top of the test file, containing the same five dishes.
+- **Lines 15–17:** use uppercase `VEGAN` and expect the same two items as lowercase `vegan`.
+- **Lines 20–22:** check that an unknown tag, `dessert`, returns an empty list.
+
+The following test checks invalid quantities:
+
+```python
+@pytest.mark.parametrize("bad_qty", [0, -2, 1.5, "2", True])
+def test_build_order_rejects_invalid_quantity(bad_qty):
+    from teamlunch.order_entry import build_order
+    with pytest.raises(ValueError):
+        build_order("TL-107", "Gbenga", [("jollof", bad_qty)], menu=MENU)
+```
+
+- **Line 1:** runs the test five times: with zero, a negative integer, a float, a string and a boolean.
+- **Lines 2–3:** define the test and import `build_order` when the test runs. Importing inside the test lets the starter's existing tests still run even though the new functions are missing.
+- **Lines 4–5:** pass only if building the order raises `ValueError`. If the order were created, or a different exception occurred, the test would fail.
+
+### Run tests, review and commit
+
+Save both files, then run these commands in your `teamlunch-lesson-10` practice folder, with its virtual environment active:
+
+```bash
+python -m pytest -q tests/test_menu_order_entry.py
+python -m pytest -q
+git --no-pager diff
+```
+
+**How these commands work:**
+
+- **Line 1:** runs only the 25 new tests. Expect **25 passed**.
+- **Line 2:** runs the complete suite. Expect **80 passed**: 25 new tests and the 55 earlier tests. Running the whole suite confirms that adding the new functions did not break contracts, billing, formatting or settlement.
+- **Line 3:** shows the changes since the starting commit. `--no-pager` prints the diff directly in the terminal. Check that only `teamlunch/menu.py` and `teamlunch/order_entry.py` changed, that every name used in an annotation is imported, and that any renamed variable was updated consistently. In the video, this diff includes the rename to `order_lines`.
+
+If the tests and the diff are correct, commit:
+
+```bash
+git add -A && git commit -m 'Add menu listing and order entry with Copilot suggestions'
+git log -n 2 --oneline
+git status
+```
+
+- **Line 1:** stages the changes and, only if staging succeeds, saves them with the same commit message used in the video. The virtual environment and caches remain excluded by `.gitignore`.
+- **Line 2:** displays the two latest commits: this one and `Start Lesson 10`.
+- **Line 3:** confirms that there are no uncommitted changes.
+
+When you finish working in this terminal, leave the virtual environment:
+
+```bash
+deactivate
+```
