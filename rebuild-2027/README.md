@@ -35,3 +35,7 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 - [Lesson 18. Renaming, Moving and Restructuring Code Across Files](stage-04/lesson-18-renaming-moving-and-restructuring-code-across-files/README.md)
 - [Lesson 19. Modernizing Code: Type Hints, Dataclasses and Current Library APIs](stage-04/lesson-19-modernizing-code-type-hints-dataclasses-and-current-library-apis/README.md)
 - [Lesson 20. Stage 4 Finale: Refactor the Pricing Engine and Review the Diff](stage-04/lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/README.md)
+
+## Stage 5: Testing with GitHub Copilot
+
+- [Lesson 21. Generating Unit Tests with Copilot and Reviewing Them Critically](stage-05/lesson-21-generating-unit-tests-with-copilot-and-reviewing-them-critically/README.md)

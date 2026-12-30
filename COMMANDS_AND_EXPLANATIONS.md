@@ -3946,3 +3946,99 @@ print('Normalized UTC ts:', q_lagos.as_dict()['ts'])
 - **`git diff --name-only HEAD~2 -- tests/ | wc -l`** prints **0**, proving zero test edits.
 - **The Python check** proves that a `13:00+01:00` aware timestamp normalizes cleanly to `12:00:00Z` and that `PricingQuote.as_dict()` matches `calc_order_prc()` identically.
 
+---
+
+## Lesson 21 — Generating Unit Tests with Copilot and Reviewing Them Critically
+
+**Folder:** `rebuild-2027/stage-05/lesson-21-generating-unit-tests-with-copilot-and-reviewing-them-critically/`  
+**Resource PDF:** `resources/test-review-checklist.pdf` (1-page printable Test Review Checklist)
+
+In the Stage 5 opener, you generate a dedicated pytest suite for TeamLunch's modernized `teamlunch/pricing_engine.py` with Copilot Chat `/tests`, audit every generated assertion critically, harden weak checks and missing boundaries in Commit 2, and prove with a live mutation check that your tests actually catch bugs.
+
+### 1. Inspect the Stage 5 starter baseline
+
+```bash
+cd rebuild-2027/stage-05/\
+  lesson-21-generating-unit-tests-with-copilot-and-reviewing-them-critically/\
+  challenge/teamlunch
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+
+- **`pytest`** passes all **118 existing tests**, but `tests/test_pricing_engine.py` only exercises the legacy `calc_order_prc` / `fmt_prc_quote` adapter — the modern `PricingQuote` API has no dedicated unit tests yet.
+- **`mypy`** confirms all 13 source files are strictly typed before we begin.
+
+### 2. Commit 1 — Generate initial unit tests with Copilot Chat `/tests`
+
+Open `teamlunch/pricing_engine.py` and `tests/test_pricing_engine.py`, then run this prompt in Copilot Chat:
+
+```text
+/tests Generate unit tests for teamlunch/pricing_engine.py in a new file
+tests/test_pricing_engine_unit.py covering PricingQuote, calculate_order_pricing,
+compute_order_subtotal_cents, compute_promo_discount_cents, validate_pricing_inputs,
+and format_pricing_quote. Do not modify teamlunch/pricing_engine.py or
+tests/test_pricing_engine.py.
+```
+
+Stage and commit the raw Copilot-generated draft as Commit 1:
+
+```bash
+git add tests/test_pricing_engine_unit.py
+git commit -m "test: add initial Copilot-generated unit tests for pricing_engine"
+```
+
+### 3. Commit 2 — Critically review and harden the generated tests
+
+Audit every test in `tests/test_pricing_engine_unit.py` against the **Test Review Checklist** and fix four concrete weaknesses:
+
+1. Replace broad `pytest.raises(AttributeError)` with `pytest.raises(FrozenInstanceError)`.
+2. Replace weak `assert sum(quote.shares_cents) == quote.total_cents` in the half-up rounding test with the exact tuple `assert quote.shares_cents == (12, 12, 12, 12, 11)`.
+3. Add `test_team_discount_boundary_requires_five_people` comparing `headcount=4` (0 discount, 1000 cents) against `headcount=5` (100 cents discount, 900 cents).
+4. Add `test_calculate_order_pricing_stacks_team_then_vip15_discount` with independent hand-calculated cents (`1000 -> 900 -> 765`, `shares == (153,) * 5`), and parametrize `2027` timestamp normalization across both `UTC-5` and `UTC+1`.
+
+Stage and commit the hardened suite as Commit 2:
+
+```bash
+git add tests/test_pricing_engine_unit.py
+git commit -m "test: harden pricing_engine unit tests with exact assertions and boundaries"
+```
+
+### 4. Run the strict verification gate & live mutation check
+
+```bash
+python3 -m pytest -v tests/test_pricing_engine_unit.py
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+git log --oneline --stat -n 2
+python3 -c "
+from unittest.mock import patch
+import teamlunch.pricing_engine as pe
+from tests.test_pricing_engine_unit import (
+    test_team_discount_boundary_requires_five_people,
+)
+
+test_team_discount_boundary_requires_five_people()
+print('Baseline (min_people=5): PASS')
+
+real_fn = pe.apply_team_discount
+def mutated(subtotal_cents, headcount, discount_percent=10, min_people=5):
+    return real_fn(subtotal_cents, headcount,
+                   discount_percent=discount_percent, min_people=4)
+
+with patch.object(pe, 'apply_team_discount', side_effect=mutated):
+    try:
+        test_team_discount_boundary_requires_five_people()
+        raise SystemExit('MUTATION MISSED!')
+    except AssertionError:
+        print('Mutation (min_people=4) CAUGHT -> AssertionError!')
+"
+```
+
+**How this works:**
+
+- **`pytest -W error::DeprecationWarning -q`** passes all **150 tests** with zero warnings.
+- **`mypy --disallow-untyped-defs teamlunch/`** confirms all **13 source files** remain clean.
+- **The live mutation check** proves that if the team-discount threshold regresses from `5` to `4`, `test_team_discount_boundary_requires_five_people` fails immediately with `AssertionError`.
+
