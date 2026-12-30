@@ -31,3 +31,4 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 ## Stage 4: Refactoring, Editing and Maintaining Code Quality
 
 - [Lesson 16. Refactoring vs Feature Changes: Keep Every Diff Focused](stage-04/lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/README.md)
+- [Lesson 17. Extracting Functions and Removing Duplication with Copilot](stage-04/lesson-17-extracting-functions-and-removing-duplication-with-copilot/README.md)

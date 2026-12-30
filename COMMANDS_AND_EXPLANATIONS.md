@@ -3199,3 +3199,201 @@ deactivate
 - **Line 5:** Leave the virtual environment.
 
 Focused commits make reviews faster, make rollbacks precise, and make `git blame` and `git bisect` point to the change that actually altered behaviour.
+
+## Lesson 17 — Extracting Functions and Removing Duplication with Copilot
+
+**Folder:** `rebuild-2027/stage-04/lesson-17-extracting-functions-and-removing-duplication-with-copilot/`  
+**Resource:** `resources/refactor-checklist.pdf` (1-page Refactor Checklist)
+
+Duplicated code is dangerous because the copies drift apart. A rule fixed in one place can stay wrong in the other. Extracting a function gives that rule one home. The catch is that not every repeated shape is the same rule. This lesson extracts only genuine shared business rules, and it proves that behaviour did not change: the same 108 tests pass before and after, and no test file is edited.
+
+### 1. Copy the challenge workspace and create a baseline
+
+Run from the root of the course repository.
+
+```bash
+cp -r rebuild-2027/stage-04/lesson-17-extracting-functions-and-removing-duplication-with-copilot/challenge/teamlunch \
+    ../teamlunch-lesson-17
+cd ../teamlunch-lesson-17
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q
+git init -b main
+git add .
+git commit -m "chore: Lesson 16 baseline (108 passing tests)"
+```
+
+**How this works:**
+
+- **Lines 1–2:** Copy the Lesson 17 challenge, which is the Lesson 16 solution, into a separate working folder.
+- **Line 3:** Enter that working copy so its Git history stays separate from the course repository.
+- **Lines 4–6:** Create and activate a virtual environment, then install pytest.
+- **Line 7:** Lock the starting behaviour. Expect **108 passed**.
+- **Lines 8–10:** Start a Git repository and record the baseline, so every later diff is measured against known-good code.
+
+### 2. Audit duplication without editing (Copilot Chat, `#codebase`)
+
+Open the working copy in VS Code. In Copilot Chat, send:
+
+```text
+Do not edit any files yet. Audit #codebase in teamlunch/ for genuinely duplicated business logic worth extracting into
+shared functions, and note any accidental similarity we should leave alone.
+```
+
+**How this works:**
+
+- **"Do not edit any files yet"** keeps the first pass read-only, so you review the analysis before any code changes.
+- **`#codebase`** lets Copilot search the whole project instead of only the open file, which is how copies in different modules get found.
+- **"genuine" versus "accidental"** asks the key question: if this rule changes tomorrow, must every copy change with it? If yes, extract. If the code only looks alike, leave it.
+
+In the lesson, Copilot listed three genuine candidates and warned against merging `split_bill_even` with weighted splitting, because those use different algorithms.
+
+### 3. Extract `require_available_item` (Inline Chat, Ctrl+I)
+
+In `teamlunch/orders.py`, select the five lines that look up the item and raise the unknown-item and sold-out errors. Press **Ctrl+I** and send:
+
+```text
+Replace this 5-line lookup and availability check with require_available_item(item_id, menu) from teamlunch.menu,
+keeping exact ValueError messages.
+```
+
+The extracted helper, added at the end of `teamlunch/menu.py`:
+
+```python
+def require_available_item(item_id: str, menu: list[MenuItem] | None = None) -> MenuItem:
+    """Look up a menu item by id and raise ValueError if missing or sold out."""
+    item = get_item_by_id(item_id, menu)
+    if item is None:
+        raise ValueError(f"Unknown menu item: {item_id}")
+    if not item.available:
+        raise ValueError(f"Menu item is sold out: {item.name}")
+    return item
+```
+
+**How this works:**
+
+- **Line 1:** The name describes the rule: the caller requires an item that exists and is available. `menu` stays optional, matching the existing lookup helpers.
+- **Line 3:** Reuse the existing `get_item_by_id` lookup instead of writing a new loop.
+- **Lines 4–5:** A missing item raises the same `ValueError` and the same message as before.
+- **Lines 6–7:** A sold-out item raises the same sold-out message, including the item name.
+- **Line 8:** A valid item is returned, so callers can still read its price.
+
+Both callers now use one line. In `orders.py`:
+
+```python
+        item = require_available_item(item_id, menu)
+```
+
+and in `order_entry.py`:
+
+```python
+        item = require_available_item(item_id, menu)
+```
+
+Update the imports in both files to `require_available_item`. The helper lives in `menu.py` because lookup and availability are menu rules, and both order modules already depend on `menu`.
+
+### 4. Extract `percent_of_cents`
+
+In `teamlunch/billing.py`, select the tip calculation and press **Ctrl+I**:
+
+```text
+Extract (amount * percent + 50) // 100 into percent_of_cents(amount_cents, percent) and reuse it in split_with_tip
+and apply_team_discount.
+```
+
+```python
+def percent_of_cents(amount_cents: int, percent: int) -> int:
+    """Return percent% of amount_cents rounded half-up to the nearest integer cent."""
+    return (amount_cents * percent + 50) // 100
+```
+
+**How this works:**
+
+- **Line 1:** One function owns the rounding rule for every percentage of a cent amount.
+- **Line 3:** Adding 50 before dividing by 100 rounds halves upward with integer arithmetic. For example, 5 percent of 110 cents is 5.5, and `(550 + 50) // 100` is 6.
+
+The callers become:
+
+```python
+    tip_cents = percent_of_cents(total_cents, tip_percent)
+```
+
+```python
+    discount_cents = percent_of_cents(subtotal_cents, discount_percent)
+```
+
+The formula is unchanged, so every rounding boundary stays the same. The name now explains the rule that the raw arithmetic hid.
+
+### 5. Extract the legacy report helpers
+
+In `teamlunch/legacy_reports.py`, select the row loop in `calc_rpt`, press **Ctrl+I**, and ask:
+
+```text
+Extract valid row iteration into _iter_valid_row_totals(rows) and first-seen strict-> max selection into
+_highest_total_entry(totals), reusing both in calc_rpt, top_sp, and weekly_summary.
+```
+
+```python
+def _iter_valid_row_totals(rows):
+    """Yield (row, post_discount_total_cents) for each row with non-empty 'it'."""
+    for row in rows:
+        if not row.get("it"):
+            continue
+        yield row, _legacy_row_total_cents(row)
+
+
+def _highest_total_entry(totals: dict[str, int]) -> tuple[str | None, int]:
+    """Return (key, max_cents) keeping the first-seen key on ties, or (None, 0)."""
+    if not totals:
+        return (None, 0)
+    best_key = None
+    best_val = -1
+    for key, val in totals.items():
+        if val > best_val:
+            best_key = key
+            best_val = val
+    return (best_key, best_val)
+```
+
+**How this works:**
+
+- **Lines 1–6:** The generator skips rows whose `it` list is missing or empty, exactly as the old `continue` did, and yields each remaining row with its discounted total. `calc_rpt` and `weekly_summary` loop over it with `for x, s in _iter_valid_row_totals(d)`.
+- **Lines 9–11:** An empty dictionary returns `(None, 0)`, which is what `top_sp` returned before.
+- **Lines 14–17:** The winner changes only when a value is strictly greater. On a tie, the first key inserted stays the winner. Changing this to `>=` would silently pick the last tied key.
+
+`top_sp` no longer rebuilds the per-person totals:
+
+```python
+    _, _, _, by_p = calc_rpt(d)
+    return _highest_total_entry(by_p)
+```
+
+`calc_rpt` already returns the per-person totals as its fourth value, in insertion order, so the tie-break is preserved. `weekly_summary` finds its busiest day with `busiest_day, _ = _highest_total_entry(by_day)`.
+
+### 6. Verify identical behaviour and commit the refactor
+
+```bash
+pytest -q
+git status -s
+git --no-pager diff --stat
+git --no-pager diff --name-only -- tests/
+git add teamlunch
+git commit -m "refactor: extract shared lookup, rounding, and report helpers"
+git --no-pager log --oneline --stat -n 1
+```
+
+**How this works:**
+
+- **Line 1:** Expect **108 passed**, the same result as the baseline.
+- **Line 2:** Expect five modified source files: `billing.py`, `legacy_reports.py`, `menu.py`, `order_entry.py` and `orders.py`.
+- **Line 3:** Expect **5 files changed, 49 insertions(+), 46 deletions(-)**.
+- **Line 4:** No output means no test file changed, so the tests still describe the original behaviour.
+- **Lines 5–6:** Stage only the source files and record one refactor-only commit.
+- **Line 7:** Review the committed file list and confirm the history contains one focused refactor.
+
+### 7. When not to extract
+
+- Do not extract just because two blocks have the same number of lines. Extract when they express one rule that must change together.
+- Avoid helpers that need several boolean flags to behave differently for each caller. That usually means two rules were forced together.
+- Keep exact error types, messages, rounding and tie-breaks. If Copilot changes one of them, reject that part of the suggestion.
