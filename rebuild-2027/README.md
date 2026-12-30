@@ -34,3 +34,4 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 - [Lesson 17. Extracting Functions and Removing Duplication with Copilot](stage-04/lesson-17-extracting-functions-and-removing-duplication-with-copilot/README.md)
 - [Lesson 18. Renaming, Moving and Restructuring Code Across Files](stage-04/lesson-18-renaming-moving-and-restructuring-code-across-files/README.md)
 - [Lesson 19. Modernizing Code: Type Hints, Dataclasses and Current Library APIs](stage-04/lesson-19-modernizing-code-type-hints-dataclasses-and-current-library-apis/README.md)
+- [Lesson 20. Stage 4 Finale: Refactor the Pricing Engine and Review the Diff](stage-04/lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/README.md)

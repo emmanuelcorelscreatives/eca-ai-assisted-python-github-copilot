@@ -3827,3 +3827,117 @@ with tempfile.TemporaryDirectory() as tmp:
 - **Timestamp drift:** `isoformat()` on an aware UTC datetime ends in `+00:00`, not `Z`; compare the output string with what tests and downstream consumers expect.
 - **Over-constrained parameters:** prefer `Sequence` and `Mapping` for read-only inputs instead of `list` and `dict`.
 - **Pytest alone is not enough:** passing tests do not prove annotations are correct, and pytest only displays deprecation warnings by default. Pair `mypy --disallow-untyped-defs` with `pytest -W error::DeprecationWarning`.
+
+---
+
+## Lesson 20 — Stage 4 Finale: Refactor the Pricing Engine and Review the Diff
+
+**Folder:** `rebuild-2027/stage-04/lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/`  
+**Resource PDF:** `resources/stage-4-cheat-sheet.pdf` (1-page Stage 4 Cheat Sheet summarizing Lessons 16–20)
+
+In this Stage 4 capstone, you combine every skill from Lessons 16–19 on TeamLunch's legacy `teamlunch/pricing_engine.py`, then review your entire AI-assisted diff hunk by hunk before shipping two focused commits.
+
+### 1. Inspect the challenge baseline
+
+```bash
+cd rebuild-2027/stage-04/lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/challenge/teamlunch
+python3 -m pytest -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+
+- **`pytest -q`** passes all **118 tests**, locking every pricing rule, rounding edge case, error message, and dictionary key before you refactor.
+- **6 `DeprecationWarning`s** appear because `pricing_engine.py` still calls `datetime.utcnow()`.
+- **`mypy --disallow-untyped-defs teamlunch/`** fails with 1 error on `pricing_engine.py` because `calc_order_prc` and `fmt_prc_quote` lack type annotations.
+
+### 2. Run a read-only Copilot Chat audit (`#codebase`)
+
+Open `teamlunch/pricing_engine.py`, `teamlunch/billing.py`, and `tests/test_pricing_engine.py`, then ask Copilot Chat (read-only first):
+
+```text
+#codebase Audit teamlunch/pricing_engine.py against teamlunch/billing.py and
+tests/test_pricing_engine.py. Do not edit files yet. List:
+1) duplicated math we can reuse from teamlunch.billing
+2) pure helpers to extract
+3) modern Python 3.12+ upgrades (types, frozen dataclass, timezone.utc)
+4) backwards-compatible aliases needed so 0 tests change.
+```
+
+**How this works:**
+
+- Keeping the first prompt read-only gives you an auditable refactor plan before a single line changes.
+- It maps the three duplicated calculations straight to `percent_of_cents`, `apply_team_discount`, and `split_bill_even` in `teamlunch.billing`.
+
+### 3. Commit 1 — Extract, rename, and modernize `pricing_engine.py`
+
+Apply the planned refactor to `teamlunch/pricing_engine.py`:
+
+- Reuse `percent_of_cents`, `apply_team_discount`, and `split_bill_even` from `teamlunch.billing`.
+- Extract `validate_pricing_inputs`, `compute_order_subtotal_cents`, and `compute_promo_discount_cents`.
+- Add PEP 585/604 type hints (`Sequence`, `Mapping`, `str | None`, `datetime | None`), a frozen `PricingQuote` dataclass with an `as_dict()` adapter, `calculate_order_pricing`, and `format_pricing_quote`.
+- Replace `datetime.utcnow()` with `datetime.now(timezone.utc)`.
+- Keep `calc_order_prc` delegating to `calculate_order_pricing(...).as_dict()` and `fmt_prc_quote = format_pricing_quote`.
+
+Stage and commit Commit 1:
+
+```bash
+git add teamlunch/pricing_engine.py
+git commit -m "refactor: extract, rename, and modernize pricing_engine"
+```
+
+### 4. Review Commit 1 hunk by hunk and ship Commit 2 (polish)
+
+Inspect the full diff of Commit 1 and ask Copilot Chat to hunt for subtle bugs that green tests might not exercise:
+
+```bash
+git show HEAD -- teamlunch/pricing_engine.py
+```
+
+```text
+Review this git diff of teamlunch/pricing_engine.py hunk by hunk like a senior
+Python reviewer. Flag any subtle edge cases (timezone handling, rounding parity,
+backwards-compatible dict keys, public exports) even though all 118 tests pass.
+```
+
+**What the diff review catches:**
+
+1. **Non-UTC aware timestamp bug:** `PricingQuote.as_dict()` called `self.timestamp.strftime("%Y-%m-%dT%H:%M:%SZ")`. If a caller passes an aware non-UTC datetime (such as UTC+1), appending `Z` without converting first stamps the wrong UTC clock time. Fix: normalize with `self.timestamp.astimezone(timezone.utc)` when `self.timestamp.tzinfo is not None`.
+2. **Missing `__all__`:** define an explicit 9-symbol `__all__` listing both the modern public API and the two legacy compatibility aliases.
+
+Stage and commit the polish fix as Commit 2:
+
+```bash
+git add teamlunch/pricing_engine.py
+git commit -m "refactor: normalize UTC in PricingQuote.as_dict and export __all__"
+```
+
+### 5. Run the strict Stage 4 verification gate
+
+```bash
+mypy --disallow-untyped-defs teamlunch/
+python3 -m pytest -W error::DeprecationWarning -q
+git log --oneline --stat -n 2
+git diff --name-only HEAD~2 -- tests/ | wc -l
+python3 -c "
+from datetime import datetime, timezone, timedelta
+from teamlunch.pricing_engine import calculate_order_pricing, calc_order_prc, PricingQuote
+
+items = [{'n': 'Bowl', 'p': 1200, 'q': 2}]
+ts_plus1 = datetime(2027, 3, 10, 13, 0, tzinfo=timezone(timedelta(hours=1)))
+q = calculate_order_pricing(items, 5, 10, 15, promo='TEAM10', now=ts_plus1)
+assert isinstance(q, PricingQuote)
+assert q.as_dict()['ts'] == '2027-03-10T12:00:00Z'
+assert q.as_dict() == calc_order_prc(items, 5, 10, 15, promo='TEAM10', now=ts_plus1)
+print('PricingQuote:', q)
+print('Normalized UTC ts:', q.as_dict()['ts'])
+"
+```
+
+**How this works:**
+
+- **`mypy --disallow-untyped-defs teamlunch/`** reports **Success: no issues found in 13 source files**.
+- **`pytest -W error::DeprecationWarning -q`** passes all **118 tests** with zero deprecation warnings.
+- **`git diff --name-only HEAD~2 -- tests/ | wc -l`** prints **0**, proving zero test edits.
+- **The Python check** proves that a `13:00+01:00` aware timestamp normalizes cleanly to `12:00:00Z` and that `PricingQuote.as_dict()` matches `calc_order_prc()` identically.
+

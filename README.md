@@ -4,7 +4,7 @@
 
 Emmanuel Corels Academy
 
-Build and test **TeamLunch**, a Python lunch-ordering application, with GitHub Copilot in Visual Studio Code. The course has 65 lessons across 13 stages. Lessons 1–19 (Stages 1–3 plus the first four lessons of Stage 4) are available now; the remaining stages will be added as they are published.
+Build and test **TeamLunch**, a Python lunch-ordering application, with GitHub Copilot in Visual Studio Code. The course has 65 lessons across 13 stages. Lessons 1–20 (Stages 1–4) are available now; the remaining stages will be added as they are published.
 
 ## How to use this repository
 
@@ -78,6 +78,7 @@ Repeat these steps for another lesson or for its solution folder, always inside 
 - [Lesson 17. Extracting Functions and Removing Duplication with Copilot](rebuild-2027/stage-04/lesson-17-extracting-functions-and-removing-duplication-with-copilot/README.md)
 - [Lesson 18. Renaming, Moving and Restructuring Code Across Files](rebuild-2027/stage-04/lesson-18-renaming-moving-and-restructuring-code-across-files/README.md)
 - [Lesson 19. Modernizing Code: Type Hints, Dataclasses and Current Library APIs](rebuild-2027/stage-04/lesson-19-modernizing-code-type-hints-dataclasses-and-current-library-apis/README.md)
+- [Lesson 20. Stage 4 Finale: Refactor the Pricing Engine and Review the Diff](rebuild-2027/stage-04/lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/README.md)
 
 ### Stage 5 — Testing with GitHub Copilot
 
