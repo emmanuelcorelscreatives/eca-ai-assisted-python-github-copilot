@@ -2,9 +2,7 @@
 
 Emmanuel Corels Academy
 
-Lesson materials for the 2027 rebuild of this course. Each lesson folder holds that lesson's 1-page PDF resource.
-
-The earlier edition's lesson folders under lessons/ stay in place for now and will be replaced once the rebuilt lessons are complete.
+Lesson materials for the 2027 rebuild of this course. Each lesson folder holds that lesson's 1-page PDF resource, and each hands-on lesson also includes a challenge and a solution.
 
 ## Stage 1: Welcome, Setup and Your First Reviewed Change
 
@@ -20,3 +18,4 @@ The earlier edition's lesson folders under lessons/ stay in place for now and wi
 - [Lesson 7. Writing Comments and Docstrings That Steer Code Generation](stage-02/lesson-07-writing-comments-and-docstrings-that-steer-code-generation/README.md)
 - [Lesson 8. Next Edit Suggestions: Following Copilot Through a Multi-Step Change](stage-02/lesson-08-next-edit-suggestions-following-copilot-through-a-multi-step-change/README.md)
 - [Lesson 9. Generating Functions, Classes and Data Models from a Specification](stage-02/lesson-09-generating-functions-classes-and-data-models-from-a-specification/README.md)
+- [Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions](stage-02/lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions/README.md)

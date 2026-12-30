@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,8 +14,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
       - name: Install development dependencies
-        run: python -m pip install -r requirements-dev.txt
-      - name: Run tests
-        run: python -m pytest
+        run: python -m pip install 'pytest>=8.0'
+      - name: Run 2027 solution tests
+        run: |
+          set -euo pipefail
+          found=0
+          for config in rebuild-2027/stage-*/lesson-*/solution/*/pytest.ini; do
+            if [ -f "$config" ]; then
+              found=1
+              lab="$(dirname "$config")"
+              echo "Testing $lab"
+              (cd "$lab" && python -m pip install -r requirements.txt && python -m pytest -v)
+            fi
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No solution labs found"
+            exit 1
+          fi
