@@ -4,11 +4,11 @@
 
 Emmanuel Corels Academy
 
-Build and test **TeamLunch**, a Python lunch-ordering application, with GitHub Copilot in Visual Studio Code. The course has 65 lessons across 13 stages. Lessons 1–10 are available now; the remaining stages will be added as they are published.
+Build and test **TeamLunch**, a Python lunch-ordering application, with GitHub Copilot in Visual Studio Code. The course has 65 lessons across 13 stages. Lessons 1–11 are available now; the remaining stages will be added as they are published.
 
 ## How to use this repository
 
-Follow the lessons in order. Lessons 1–4 provide overviews and setup resources. Starting with Lesson 5, each hands-on lesson folder contains a `challenge/teamlunch` starter for you to work on and a `solution/teamlunch` reference solution. Each lab is self-contained and has its own `requirements.txt` and `pytest.ini`.
+Follow the lessons in order. Lessons 1–4 provide overviews and setup resources. In Lessons 5–10, each hands-on lesson folder contains a `challenge/teamlunch` starter for you to work on and a `solution/teamlunch` reference solution. Lesson 11 contains a single `teamlunch` folder with the code from Lesson 10's solution, for reading and explaining code with Copilot Chat. Each lab is self-contained and has its own `requirements.txt` and `pytest.ini`.
 
 1. Install Python 3. The course demonstration uses **Python 3.13.5**. Check your version with `python3 --version` (on Windows, `python --version`).
 
@@ -42,7 +42,7 @@ python -m pip install -r requirements.txt
 python -m pytest -v
 ```
 
-All solution tests should pass. The challenge starters in Lessons 5–7 pass their existing tests, and you add tests for the new behavior. The challenge starters in Lessons 8–10 have failing tests that describe the behavior you still need to implement.
+All solution tests should pass. The challenge starters in Lessons 5–7 pass their existing tests, and you add tests for the new behavior. The challenge starters in Lessons 8–10 have failing tests that describe the behavior you still need to implement. The Lesson 11 code passes all 80 tests.
 
 Repeat these steps for another lesson or for its solution folder, always inside that lab's own `teamlunch` directory rather than at the repository root. To make practice commits in a separate Git repository, copy the lab outside this checkout as described in the [commands guide](COMMANDS_AND_EXPLANATIONS.md). Run `deactivate` when you finish using a virtual environment.
 
@@ -66,7 +66,9 @@ Repeat these steps for another lesson or for its solution folder, always inside 
 
 ### Stage 3 — Copilot Chat: Context, Prompting and Understanding Code
 
-Coming soon.
+- [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](rebuild-2027/stage-03/lesson-11-copilot-chat-basics-ask-explain-and-inline-chat/README.md)
+
+The remaining Stage 3 lessons will be added as they are published.
 
 ### Stage 4 — Refactoring, Editing and Maintaining Code Quality
 

@@ -2,7 +2,7 @@
 
 Emmanuel Corels Academy
 
-Lesson materials for the 2027 rebuild of this course. Each lesson folder holds that lesson's 1-page PDF resource, and each hands-on lesson also includes a challenge and a solution.
+Lesson materials for the 2027 rebuild of this course. Each lesson folder holds that lesson's 1-page PDF resource, and each hands-on lesson in Lessons 5–10 also includes a challenge and a solution. Lesson 11 includes a single TeamLunch folder for exploring the code.
 
 ## Stage 1: Welcome, Setup and Your First Reviewed Change
 
@@ -19,3 +19,9 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 - [Lesson 8. Next Edit Suggestions: Following Copilot Through a Multi-Step Change](stage-02/lesson-08-next-edit-suggestions-following-copilot-through-a-multi-step-change/README.md)
 - [Lesson 9. Generating Functions, Classes and Data Models from a Specification](stage-02/lesson-09-generating-functions-classes-and-data-models-from-a-specification/README.md)
 - [Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions](stage-02/lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions/README.md)
+
+## Stage 3: Copilot Chat: Context, Prompting and Understanding Code
+
+- [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](stage-03/lesson-11-copilot-chat-basics-ask-explain-and-inline-chat/README.md)
+
+The remaining Stage 3 lessons will be added as they are published.

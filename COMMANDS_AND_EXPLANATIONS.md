@@ -16,6 +16,7 @@ This companion guide collects the commands, Copilot prompt comments, docstrings 
 - [Lesson 8. Next Edit Suggestions](#lesson-8-next-edit-suggestions)
 - [Lesson 9. Generating Functions, Classes and Data Models from a Specification](#lesson-9-generating-functions-classes-and-data-models-from-a-specification)
 - [Lesson 10. Stage 2 Finale: Build the Menu and Order Entry Module with Suggestions](#lesson-10-stage-2-finale-build-the-menu-and-order-entry-module-with-suggestions)
+- [Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat](#lesson-11-copilot-chat-basics-ask-explain-and-inline-chat)
 
 ## How to use this guide
 
@@ -2341,6 +2342,135 @@ git status
 - **Line 1:** stages the changes and, only if staging succeeds, saves them with the same commit message used in the video. The virtual environment and caches remain excluded by `.gitignore`.
 - **Line 2:** displays the two latest commits: this one and `Start Lesson 10`.
 - **Line 3:** confirms that there are no uncommitted changes.
+
+When you finish working in this terminal, leave the virtual environment:
+
+```bash
+deactivate
+```
+
+## Lesson 11. Copilot Chat Basics: Ask, Explain and Inline Chat
+
+In Stage 3 we move from writing code with inline suggestions to understanding unfamiliar code with **Copilot Chat**. This lesson uses the TeamLunch codebase from the end of Lesson 10 (no new starter files; practice continues in the Stage 3 finale).
+
+### Set up the lesson
+
+**Lesson files:** [lesson-11-copilot-chat-basics-ask-explain-and-inline-chat](rebuild-2027/stage-03/lesson-11-copilot-chat-basics-ask-explain-and-inline-chat/README.md)
+
+From the course repository root:
+
+```bash
+cp -R rebuild-2027/stage-03/lesson-11-*/teamlunch ../teamlunch-lesson-11
+cd ../teamlunch-lesson-11
+git init -b main
+git add -A
+git commit -m "Start Lesson 11"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+code . teamlunch/settlement.py teamlunch/menu.py
+```
+
+**How these commands work:**
+
+- **Lines 1–2:** copy the Lesson 11 TeamLunch code into a separate folder beside the course repository and move into it.
+- **Lines 3–5:** create a Git repository and commit the unchanged code. This gives you a starting point against which `git diff` and `git status` can show any changes.
+- **Lines 6–8:** create and activate a virtual environment for this practice project, then install `pytest>=8.0`. The included `.gitignore` excludes `.venv` and cache files. If you open a new terminal, return to this folder and activate the environment again.
+- **Line 9:** runs all tests. Expect **80 passed**, the same result as the Lesson 10 solution.
+- **Line 10:** opens the project in VS Code together with the two files you will explore.
+### 1. Open Copilot Chat in Ask mode (`teamlunch/settlement.py`)
+
+1. Open `teamlunch/settlement.py` in VS Code.
+2. Open the Copilot Chat sidebar (`Ctrl+Alt+I` on Windows/Linux, `Ctrl+Cmd+I` on macOS) and confirm `settlement.py` is attached as context.
+3. Click the mode selector at the bottom of the Chat input box and switch from **Agent** to **Ask**. **Why:** Agent mode can modify files and run terminal commands; Ask mode answers your questions without directly editing your files while you are exploring.
+
+Send this focused `/explain` prompt:
+
+```text
+/explain how split_by_weights avoids floating-point rounding drift and breaks remainder ties
+```
+
+**Why this prompt works:** Instead of typing `explain this`, it names the exact function (`split_by_weights`) and the two invariants that matter for money math (no float rounding drift, deterministic tie-breaking).
+
+**Line-by-line check** against `teamlunch/settlement.py` (lines 29–37):
+
+```python
+weight_sum = sum(weights)
+raw = [total_cents * w for w in weights]
+shares = [x // weight_sum for x in raw]
+remainders = [x % weight_sum for x in raw]
+leftover = total_cents - sum(shares)
+order = sorted(range(len(weights)), key=lambda i: (-remainders[i], i))
+for i in order[:leftover]:
+    shares[i] += 1
+return shares
+```
+
+- **Line 29:** adds the weights to get the total weight, `weight_sum`.
+- **Lines 30–32:** compute each share's numerator (`total_cents * w`), integer floor share (`// weight_sum`), and exact integer remainder (`% weight_sum`). With the expected integer inputs, no floating-point numbers are created, so there is no floating-point rounding drift.
+- **Line 33:** computes how many leftover cents remain after floor division.
+- **Line 34:** sorts the integer indices `0..len(weights)-1` using the tuple key `(-remainders[i], i)` — larger remainders first, ties broken by smaller index. In the recorded Ask-mode answer, Chat quoted this key exactly as `key=lambda i: (-remainders[i], i)`. Still compare Chat code with the file: line 34 sorts the integer indices, not the share values, and Chat can paraphrase syntax in other answers.
+- **Lines 35–37:** add `1` cent to the first `leftover` indices in `order` and return `shares`.
+
+### 2. Ask a follow-up trace and validation audit
+
+In the same Ask-mode thread, ask:
+
+```text
+Trace split_by_weights(100, [1, 2, 3]) line by line, and check if bool or float inputs slip past the validation.
+```
+
+**What to verify in Chat's answer:**
+
+- **Trace:** `weight_sum = 6`, `raw = [100, 200, 300]`, `shares = [16, 33, 50]`, `remainders = [4, 2, 0]`, `leftover = 1`, `order = [0, 1, 2]`, final result `[17, 33, 50]` (sums to `100`).
+- **Validation gaps:** Python type hints are not enforced at runtime. `True` behaves like `1` (passes as `total_cents` or a weight); `False` behaves like `0` (passes as `total_cents = 0`, rejected as a weight because `0 <= 0`). `100.5` passes the validation on lines 23–28, making `leftover` a `float`, so `order[:leftover]` raises `TypeError` instead of the documented `ValueError`.
+
+### 3. Use Inline Chat (`Ctrl+I`) on a tricky comprehension (`teamlunch/menu.py`)
+
+1. Open `teamlunch/menu.py` and select line 42 inside `list_menu`:
+
+```python
+return [item for item in items if any(tag.lower() == wanted for tag in item.dietary_tags)]
+```
+
+2. Press `Ctrl+I` (`Cmd+I` on macOS) to open **Inline Chat** right inside the editor, and ask:
+
+```text
+/explain this comprehension step by step and what happens when dietary_tags is empty
+```
+
+**How line 42 works:**
+
+- The outer list comprehension iterates through `items` in original menu order.
+- For each `item`, `any(...)` consumes an inner generator expression that lowercases each `tag` in `item.dietary_tags` and compares it with `wanted` (already lowercased once on line 41).
+- Because it is a generator expression inside `any(...)`, it short-circuits on the first matching tag.
+- When `item.dietary_tags` is empty `()`, the generator yields nothing, so `any(...)` immediately returns `False` without error and excludes the item.
+- Check the surrounding lines yourself: line 39 handles `category is None` by returning `list(items)`, and line 42 never filters out sold-out dishes.
+- Press `Escape` to dismiss Inline Chat with zero edits.
+
+### 4. Verify every claim in the terminal
+
+Run these commands one at a time inside your `teamlunch-lesson-11` practice folder, with its virtual environment active. The fourth command is expected to fail.
+
+```bash
+python -c "from teamlunch.settlement import split_by_weights; print(split_by_weights(100, [1, 2, 3]))"
+python -c "from teamlunch.settlement import split_by_weights; print(split_by_weights(True, [True, True]))"
+python -c "from teamlunch.settlement import split_by_weights; print(split_by_weights(False, [1, 2]))"
+python -c "from teamlunch.settlement import split_by_weights; split_by_weights(100.5, [1, 2, 3])"
+python -c "from teamlunch.menu import MenuItem, list_menu; print(list_menu('vegan', [MenuItem('soup', 'Soup', 900)]))"
+python -m pytest -q
+git status
+```
+
+**How these commands verify the lesson:**
+
+- **Line 1:** prints `[17, 33, 50]`, confirming Copilot's step-by-step arithmetic.
+- **Lines 2–3:** print `[1, 0]` and `[0, 0]`, proving booleans slip past lines 23–28.
+- **Line 4:** raises `TypeError: slice indices must be integers or None or have an __index__ method` on line 35, proving Copilot's float diagnosis.
+- **Line 5:** prints `[]`, proving an empty `dietary_tags` tuple never crashes `list_menu`.
+- **Line 6:** runs the complete test suite. Expect **80 passed**.
+- **Line 7:** checks for uncommitted changes. After the setup above, expect a clean working tree because Ask mode and Inline Chat `/explain` made no file edits.
 
 When you finish working in this terminal, leave the virtual environment:
 
