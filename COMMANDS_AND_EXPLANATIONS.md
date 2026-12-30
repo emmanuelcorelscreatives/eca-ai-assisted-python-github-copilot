@@ -3547,3 +3547,283 @@ git --no-pager log --oneline --stat -n 1
 - **Line 3:** Empty output confirms 0 test files changed.
 - **Lines 4–12:** Proves both the new module paths and legacy aliases work with zero circular imports.
 - **Lines 13–15:** Records one focused refactor-only commit touching 3 files under `teamlunch/`.
+
+
+## Lesson 19 — Modernizing Code: Type Hints, Dataclasses and Current Library APIs
+
+**Stage 4 (Lesson 4 of 5).** Starting from the Lesson 18 solution (111 passing tests) plus a Python 3.8-style `teamlunch/report_export.py`, this lesson uses GitHub Copilot to add accurate modern type hints checked with `mypy`, introduce frozen dataclasses behind backwards-compatible adapters, and replace outdated standard-library usage with current APIs. Every Copilot suggestion is checked against `mypy`, `pytest`, and the Python documentation rather than trusted blindly.
+
+### 1. Baseline check and read-only Copilot audit
+
+```bash
+cd rebuild-2027/stage-04
+cd lesson-19-modernizing-code-type-hints-dataclasses-and-current-library-apis/challenge/teamlunch
+pip install mypy
+pytest -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**Copilot Chat prompt (read-only):**
+
+```text
+Do not edit any files yet. Audit #codebase in teamlunch/ for Python 3.12+ modernization
+   opportunities:
+1) missing or legacy typing.List/Dict/Optional/Tuple annotations,
+2) dict or tuple records worth turning into frozen dataclasses while preserving existing
+   caller contracts, and
+3) deprecated stdlib APIs like datetime.utcnow() and os.path in report_export.py.
+```
+
+**How this works:**
+
+- **`pytest -q`** reports **111 passed, 4 warnings**: the four warnings are Python 3.13 `DeprecationWarning`s from `datetime.utcnow()` in `report_export.py` (lines 14 and 30).
+- **`mypy --disallow-untyped-defs teamlunch/`** reports **4 errors in 2 files**: functions without annotations (`reporting_core.py` lines 22 and 43, `legacy_reports.py` lines 25 and 35). `--disallow-untyped-defs` makes mypy flag every function that lacks a parameter or return annotation.
+- **"Do not edit any files yet"** keeps the audit read-only so you can plan two focused commits before Copilot changes anything.
+
+### 2. Commit 1 — modern type hints, `ReportRow` and `ReportSummary`
+
+**Copilot Chat (Agent) prompt:**
+
+```text
+Now apply Commit 1 across teamlunch/reporting_core.py, teamlunch/weekly_reports.py, and
+   teamlunch/legacy_reports.py only:
+1) Add accurate Python 3.12+ type hints (collections.abc Mapping, Sequence, Iterator,
+   PEP 585/604 syntax, no typing.List/Dict/Tuple/Optional) to every untyped function so
+   mypy --disallow-untyped-defs passes on these three modules.
+2) Add @dataclass(frozen=True) class ReportSummary(total_cents: int, order_count: int,
+   high_value_count: int, by_person: dict[str, int]) with an as_tuple() method and
+   summarize_report(rows) -> ReportSummary in reporting_core.py, and have
+   calculate_report(rows) delegate to summarize_report(rows).as_tuple() so all existing
+   tuple callers remain 100% compatible.
+3) Do not touch report_export.py or any file in tests/.
+```
+
+The key new code in `teamlunch/reporting_core.py`:
+
+```python
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from typing import NotRequired, TypedDict
+
+
+class ReportRow(TypedDict):
+    d: NotRequired[str]
+    p: NotRequired[str]
+    n: NotRequired[int]
+    it: NotRequired[Sequence[tuple[int, int]]]
+
+
+@dataclass(frozen=True)
+class ReportSummary:
+    total_cents: int
+    order_count: int
+    high_value_count: int
+    by_person: dict[str, int]
+
+    def as_tuple(self) -> tuple[int, int, int, dict[str, int]]:
+        return (
+            self.total_cents,
+            self.order_count,
+            self.high_value_count,
+            self.by_person,
+        )
+
+
+def summarize_report(rows: Sequence[ReportRow]) -> ReportSummary:
+    ...
+    return ReportSummary(
+        total_cents=total_cents,
+        order_count=order_count,
+        high_value_count=high_value_count,
+        by_person=by_person,
+    )
+
+
+def calculate_report(
+    rows: Sequence[ReportRow],
+) -> tuple[int, int, int, dict[str, int]]:
+    return summarize_report(rows).as_tuple()
+```
+
+**How this works, line by line:**
+
+- **`from collections.abc import Iterator, Mapping, Sequence`** imports abstract collection types for annotations. `Sequence` accepts lists and tuples, `Mapping` accepts dicts and read-only mappings, and `Iterator` describes a generator's return value. Using them on parameters avoids rejecting callers that pass tuples.
+- **`class ReportRow(TypedDict)`** describes the shape of the legacy order dictionaries without changing them at runtime: a `TypedDict` is still a plain `dict`, so existing callers and tests keep passing dictionaries.
+- **`NotRequired[str]`** marks each key optional, because real rows may omit `"d"`, `"p"`, `"n"` or `"it"` (the code already uses `row.get(...)`).
+- **`it: NotRequired[Sequence[tuple[int, int]]]`** says the items are a sequence of `(quantity, unit_cents)` pairs.
+- **`@dataclass(frozen=True)`** generates `__init__`, `__repr__` and `__eq__` from the annotated fields, and `frozen=True` blocks reassignment, so a summary cannot be mutated after it is built.
+- **`as_tuple()`** converts the named record back into the exact 4-tuple `(total_cents, order_count, high_value_count, by_person)` that old callers unpack.
+- **`summarize_report(rows) -> ReportSummary`** holds the aggregation logic that used to live in `calculate_report`, now returning the dataclass.
+- **`calculate_report`** becomes `return summarize_report(rows).as_tuple()`, so every existing caller, alias and test still receives the same tuple.
+
+In `legacy_reports.py`, the two previously untyped functions become:
+
+```python
+def top_spender(rows: Sequence[ReportRow]) -> tuple[str | None, int]:
+    ...
+
+def format_report(rows: Sequence[ReportRow]) -> str:
+    ...
+```
+
+- **`tuple[str | None, int]`** uses PEP 585 built-in generics and the PEP 604 `|` union: the person is `None` when there are no orders.
+- In `weekly_reports.py`, `weekly_summary` returns a new `WeeklySummary` `TypedDict`, and `format_weekly_summary` copies `busiest_day` into a local followed by `assert busiest_day is not None` so mypy can narrow `str | None` to `str` before it is used as a dictionary key.
+
+```bash
+mypy --disallow-untyped-defs teamlunch/reporting_core.py teamlunch/weekly_reports.py
+   teamlunch/legacy_reports.py
+pytest -q
+git add teamlunch/reporting_core.py teamlunch/weekly_reports.py teamlunch/legacy_reports.py
+git commit -m "refactor: add modern type hints and ReportSummary dataclass to reporting
+   modules"
+```
+
+### 3. Commit 2 — `pathlib`, timezone-aware UTC and `ExportReceipt`
+
+**Copilot Chat (Agent) prompt:**
+
+```text
+Now apply Commit 2 to teamlunch/report_export.py only:
+1) Remove typing.Dict/List/Optional/Tuple and use Python 3.12+ built-in generics, str |
+   None, Sequence[ReportRow] from teamlunch.reporting_core, and pathlib.Path (remove os
+   and os.path completely).
+2) Replace deprecated datetime.utcnow() with timezone-aware datetime.now(timezone.utc)
+   so pytest -W error::DeprecationWarning passes with zero warnings.
+3) Add @dataclass(frozen=True) class ExportReceipt(path: Path, generated_at: datetime,
+   order_count: int, total_cents: int) with an as_tuple() -> tuple[str, str, int, int]
+   method and export_text_report_receipt(...) -> ExportReceipt, and have
+   export_text_report(...) delegate to export_text_report_receipt(...).as_tuple() so all
+   existing callers and tests keep working unchanged.
+4) Do not edit any file in tests/.
+```
+
+The modernized `teamlunch/report_export.py`:
+
+```python
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from teamlunch.legacy_reports import format_report
+from teamlunch.reporting_core import ReportRow, calculate_report
+
+
+@dataclass(frozen=True)
+class ExportReceipt:
+    path: Path
+    generated_at: datetime
+    order_count: int
+    total_cents: int
+
+    def as_tuple(self) -> tuple[str, str, int, int]:
+        generated_iso = self.generated_at.isoformat(timespec="seconds").replace("+00:00", "Z")
+        return (
+            str(self.path),
+            generated_iso,
+            self.order_count,
+            self.total_cents,
+        )
+
+
+def build_export_filename(prefix: str | None = None) -> str:
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    label = (prefix or "teamlunch_report").strip()
+    return f"{label}_{stamp}.txt"
+
+
+def export_text_report_receipt(
+    rows: Sequence[ReportRow],
+    output_dir: str,
+    filename: str | None = None,
+) -> ExportReceipt:
+    output_path = Path(output_dir)
+    output_path.mkdir(parents=True, exist_ok=True)
+    name = filename if filename else build_export_filename()
+    full_path = output_path / name
+    total_cents, order_count, _, _ = calculate_report(rows)
+    generated_at = datetime.now(timezone.utc)
+    generated_iso = generated_at.isoformat(timespec="seconds").replace("+00:00", "Z")
+    body = f"Generated: {generated_iso}\n" + format_report(rows) + "\n"
+    full_path.write_text(body, encoding="utf-8")
+    return ExportReceipt(
+        path=full_path,
+        generated_at=generated_at,
+        order_count=order_count,
+        total_cents=total_cents,
+    )
+
+
+def export_text_report(
+    rows: Sequence[ReportRow],
+    output_dir: str,
+    filename: str | None = None,
+) -> tuple[str, str, int, int]:
+    return export_text_report_receipt(rows, output_dir, filename).as_tuple()
+```
+
+**How this works, line by line:**
+
+- **Imports:** `os`, `os.path` and `typing.Dict/List/Optional/Tuple` are gone. `Path` comes from `pathlib`, and `timezone` from `datetime`.
+- **`path: Path`** stores the written file as a `Path` object; `as_tuple()` converts it with `str(self.path)` because the legacy tuple returned a string path.
+- **`.replace("+00:00", "Z")`** is the verification detail: `datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")` produced a trailing `Z`, but `isoformat()` on a timezone-aware UTC datetime ends in `+00:00`. Replacing it keeps the exact timestamp format existing callers and tests expect.
+- **`prefix: str | None = None`** replaces `Optional[str]` (PEP 604).
+- **`datetime.now(timezone.utc)`** replaces the deprecated `datetime.utcnow()` and returns a timezone-aware UTC datetime, which removes the `DeprecationWarning`.
+- **`output_path.mkdir(parents=True, exist_ok=True)`** replaces the `if not os.path.exists(...): os.makedirs(...)` check in one call, and also creates missing parent folders.
+- **`full_path = output_path / name`** replaces `os.path.join(output_dir, name)`.
+- **`full_path.write_text(body, encoding="utf-8")`** replaces the `with open(...) as fh: fh.write(body)` block.
+- **`export_text_report`** keeps its legacy signature and 4-tuple return by delegating to the new receipt function, so no caller or test changes.
+
+```bash
+git add teamlunch/report_export.py
+git commit -m "refactor: modernize report_export with pathlib, timezone-aware UTC, and
+   ExportReceipt dataclass"
+```
+
+### 4. Verify both commits in the terminal
+
+```bash
+mypy --disallow-untyped-defs teamlunch/
+pytest -W error::DeprecationWarning -q
+git --no-pager log --oneline --stat -n 2
+git diff --name-only HEAD~2 -- tests/ | wc -l
+python3 -c "
+from datetime import timezone
+from pathlib import Path
+import tempfile
+from teamlunch.reporting_core import summarize_report, calculate_report, ReportSummary
+from teamlunch.report_export import export_text_report_receipt, export_text_report,
+   ExportReceipt
+
+sample = [{'d': '2027-01-12', 'p': 'Ada', 'n': 5, 'it': [(2, 1500)]}]
+summary = summarize_report(sample)
+assert isinstance(summary, ReportSummary)
+assert summary.as_tuple() == calculate_report(sample)
+print('ReportSummary:', summary)
+
+with tempfile.TemporaryDirectory() as tmp:
+    receipt = export_text_report_receipt(sample, tmp, filename='demo.txt')
+    assert isinstance(receipt, ExportReceipt)
+    assert isinstance(receipt.path, Path) and receipt.path.exists()
+    assert receipt.generated_at.tzinfo is timezone.utc
+    assert receipt.as_tuple()[2:] == export_text_report(sample, tmp,
+       filename='demo2.txt')[2:]
+    print('ExportReceipt:', receipt)
+    print('tzinfo:', receipt.generated_at.tzinfo)
+"
+```
+
+**How this works:**
+
+- **`mypy --disallow-untyped-defs teamlunch/`** reports **Success: no issues found in 12 source files**.
+- **`pytest -W error::DeprecationWarning -q`** turns any `DeprecationWarning` into a test failure; the result is **111 passed** with zero warnings.
+- **`git log --oneline --stat -n 2`** shows the two focused commits: Commit 1 touches the three reporting modules, Commit 2 touches only `report_export.py`.
+- **`git diff --name-only HEAD~2 -- tests/ | wc -l`** prints **0**: no test was edited to make the modernization pass.
+- **The Python check** proves at runtime that `ReportSummary.as_tuple()` equals `calculate_report()`, that `receipt.path` is a real `Path` on disk, and that `generated_at.tzinfo` is `timezone.utc`.
+
+### 5. Modernization traps to check before committing
+
+- **Breaking callers:** do not change a public tuple or dict return type in place; add a new typed function and keep the old one delegating through `as_tuple()`.
+- **Timestamp drift:** `isoformat()` on an aware UTC datetime ends in `+00:00`, not `Z`; compare the output string with what tests and downstream consumers expect.
+- **Over-constrained parameters:** prefer `Sequence` and `Mapping` for read-only inputs instead of `list` and `dict`.
+- **Pytest alone is not enough:** passing tests do not prove annotations are correct, and pytest only displays deprecation warnings by default. Pair `mypy --disallow-untyped-defs` with `pytest -W error::DeprecationWarning`.

@@ -33,3 +33,4 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 - [Lesson 16. Refactoring vs Feature Changes: Keep Every Diff Focused](stage-04/lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/README.md)
 - [Lesson 17. Extracting Functions and Removing Duplication with Copilot](stage-04/lesson-17-extracting-functions-and-removing-duplication-with-copilot/README.md)
 - [Lesson 18. Renaming, Moving and Restructuring Code Across Files](stage-04/lesson-18-renaming-moving-and-restructuring-code-across-files/README.md)
+- [Lesson 19. Modernizing Code: Type Hints, Dataclasses and Current Library APIs](stage-04/lesson-19-modernizing-code-type-hints-dataclasses-and-current-library-apis/README.md)
