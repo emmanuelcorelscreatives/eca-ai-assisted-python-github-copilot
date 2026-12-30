@@ -3840,7 +3840,9 @@ In this Stage 4 capstone, you combine every skill from Lessons 16–19 on TeamLu
 ### 1. Inspect the challenge baseline
 
 ```bash
-cd rebuild-2027/stage-04/lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/challenge/teamlunch
+cd rebuild-2027/stage-04/\
+  lesson-20-stage-4-finale-refactor-the-pricing-engine-and-review-the-diff/\
+  challenge/teamlunch
 python3 -m pytest -q
 mypy --disallow-untyped-defs teamlunch/
 ```
@@ -3923,14 +3925,17 @@ python3 -c "
 from datetime import datetime, timezone, timedelta
 from teamlunch.pricing_engine import calculate_order_pricing, calc_order_prc, PricingQuote
 
-items = [{'n': 'Bowl', 'p': 1200, 'q': 2}]
-ts_plus1 = datetime(2027, 3, 10, 13, 0, tzinfo=timezone(timedelta(hours=1)))
-q = calculate_order_pricing(items, 5, 10, 15, promo='TEAM10', now=ts_plus1)
+items = [(5, 1000)]
+q = calculate_order_pricing(items, headcount=5, promo='launch10',
+                            tip_pct=15, tax_pct=8)
 assert isinstance(q, PricingQuote)
-assert q.as_dict()['ts'] == '2027-03-10T12:00:00Z'
-assert q.as_dict() == calc_order_prc(items, 5, 10, 15, promo='TEAM10', now=ts_plus1)
+assert q.as_dict() == calc_order_prc(items, 5, 'launch10', 15, 8)
+
+lagos = datetime(2027, 1, 15, 13, 0, tzinfo=timezone(timedelta(hours=1)))
+q_lagos = PricingQuote(1000, 0, 0, 0, 1000, (1000,), lagos)
+assert q_lagos.as_dict()['ts'] == '2027-01-15T12:00:00Z'
 print('PricingQuote:', q)
-print('Normalized UTC ts:', q.as_dict()['ts'])
+print('Normalized UTC ts:', q_lagos.as_dict()['ts'])
 "
 ```
 
