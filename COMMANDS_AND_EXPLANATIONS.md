@@ -3008,3 +3008,194 @@ deactivate
 - **Line 2:** **103 passed** across the full TeamLunch suite (87 original + 16 new, zero regressions).
 - **Lines 3–10:** `fmt_r` prints `Orders: 3 / Total: $96.25 / High-value (>= $25.00): 2 / Top spender: Ada ($56.25)`; `format_weekly_summary` prints `Weekly Orders: 3 / Weekly Total: $96.25 / Busiest Day: Mon ($66.25) / - Mon: $66.25 / - Tue: $30.00`.
 - **Lines 11–18:** `Legacy total/count: 4854 2 | Weekly: 4854 2 MATCH: True`.
+
+---
+
+## Lesson 16 — Refactoring vs Feature Changes: Keep Every Diff Focused
+
+**Folder:** `rebuild-2027/stage-04/lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/`  
+**Resource:** `resources/focused-diff-checklist.pdf` (1-page Focused Diff Checklist)
+
+A refactor changes the internal structure of code while preserving its behaviour. A feature changes what the program does. When both are in one diff, a reviewer has to judge equivalence and new behaviour at the same time, and reverting one undoes the other. This lesson splits such a diff into two commits.
+
+### 1. Copy the challenge workspace and create a baseline
+
+Run from the root of the course repository. Remember this root path, because later steps copy supplemental files from it.
+
+```bash
+COURSE_ROOT="$PWD"
+cp -r rebuild-2027/stage-04/lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/challenge/teamlunch \
+    ../teamlunch-lesson-16
+cd ../teamlunch-lesson-16
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q
+git init -b main
+git add .
+git commit -m "chore: Stage 3 finale baseline (103 passing tests)"
+```
+
+**How this works:**
+
+- **Line 1:** Save the course repository's root so you can copy lesson resources later.
+- **Lines 2–3:** Copy the Lesson 16 challenge, which is identical to the Lesson 15 solution, into a separate working folder.
+- **Line 4:** Enter the working copy. Its own Git history will not affect the course repository.
+- **Line 5:** Create an isolated Python environment.
+- **Line 6:** Activate that environment so `pytest` and `python` use it.
+- **Line 7:** Install pytest.
+- **Line 8:** Confirm the starting point: **103 passed**.
+- **Line 9:** Initialize a Git repository on the `main` branch.
+- **Line 10:** Stage the baseline project. The `.gitignore` file excludes the virtual environment and caches.
+- **Line 11:** Record the baseline commit. Git needs a user name and email configured before this works. If this is a new machine, configure your own Git identity first.
+
+### 2. Review a mixed refactor and feature change
+
+Open the working copy in VS Code and set Copilot Chat to **Ask** mode. Send this prompt:
+
+```text
+In #file:legacy_reports.py, refactor calc_rpt, top_sp, and fmt_r to reuse _legacy_row_total_cents and format_price, AND
+add a new top_spenders(rows, limit=3) function returning the top spenders sorted descending. Explain what should be in a
+refactor commit versus a feature commit.
+```
+
+Ask mode only suggests changes. Classify every suggested edit: reusing `_legacy_row_total_cents` and `format_price` preserves behaviour, while adding `top_spenders` introduces a new function. To reproduce the exact mixed diff from the lesson, apply the supplied mixed file.
+
+### 3. Apply and inspect the mixed diff
+
+
+
+```bash
+cp "$COURSE_ROOT/rebuild-2027/stage-04/\
+lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/resources/legacy_reports_mixed.py" \
+    teamlunch/legacy_reports.py
+git status -s && git diff --stat
+git --no-pager diff -- teamlunch/legacy_reports.py
+```
+
+**How this works:**
+
+- **Lines 1–3:** Replace the module with the lesson's mixed version. In your own work, this would be the change you chose to apply after reviewing Copilot's answer.
+- **Line 4:** Show the short status, then the size of the unstaged change. Expect one modified file with **42 insertions and 52 deletions**.
+- **Line 5:** Read the full diff. Lines beginning with `-` are removed and lines beginning with `+` are added. You can also press **Ctrl+Shift+G** and open `legacy_reports.py` under Changes in VS Code Source Control.
+
+The first three hunks move imports and shared helpers, deduplicate the discount calculations, and use `format_price` in `fmt_r`. The fourth hunk adds `top_spenders`. In the lesson, Copilot's Generate Commit Message suggested a refactor for this mixed diff, which would have hidden the new feature. Do not commit a mixed change.
+
+### 4. Stage only the refactor hunks
+
+
+
+```bash
+git add -p teamlunch/legacy_reports.py
+git diff --cached --stat
+git diff --stat
+```
+
+**How this works:**
+
+- **Line 1:** Walk through the diff one hunk at a time. Answer **y** to hunks 1, 2 and 3 (the refactor), and **n** to hunk 4 (`top_spenders`). Use **s** when you need to split a hunk further, **q** to stop, and **?** to see all choices. In VS Code, you can instead select lines or a hunk in the working-tree diff and use **Stage Selected Ranges** or **Stage Hunk**.
+- **Line 2:** Show what is staged. Expect **28 insertions and 52 deletions**: a net reduction of 24 lines.
+- **Line 3:** Show what remains unstaged. Expect **14 insertions**, all belonging to the new `top_spenders` function.
+
+### 5. Isolate, test and commit the refactor
+
+Running the tests now would also test the unstaged feature. Set that feature aside first.
+
+```bash
+git stash push --keep-index -m "wip: top_spenders feature"
+pytest -q
+git diff HEAD -- tests
+git status -s
+git diff --cached --check
+git commit -m "refactor(legacy_reports): deduplicate discount and formatting helpers"
+```
+
+**How this works:**
+
+- **Line 1:** Save the staged and unstaged changes in a stash. `--keep-index` leaves the staged refactor on disk, so only the unstaged feature disappears from the working tree. `-m` gives the stash a recognisable name.
+- **Line 2:** Test the staged refactor alone. Expect **103 passed**.
+- **Line 3:** Confirm that no test file changed. No output means the existing tests are untouched.
+- **Line 4:** Expect `M  teamlunch/legacy_reports.py`: the `M` in the first column means the change is staged.
+- **Line 5:** Check the staged diff for whitespace errors and conflict markers. No output means none were found.
+- **Line 6:** Commit only the staged refactor. You can generate or draft the message with Copilot's sparkle button in Source Control, then check that it describes only the refactor.
+
+### 6. Restore the feature and commit it with its tests
+
+
+
+```bash
+git stash pop
+cp "$COURSE_ROOT/rebuild-2027/stage-04/\
+lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/solution/teamlunch/tests/test_legacy_reports.py" \
+    tests/test_legacy_reports.py
+pytest -q
+git add teamlunch/legacy_reports.py tests/test_legacy_reports.py
+git diff --cached --stat
+git commit -m "feat(legacy_reports): add top_spenders ranking helper with tests"
+```
+
+**How this works:**
+
+- **Line 1:** Restore the saved feature from the stash on top of the refactor commit and remove that stash entry if restoring succeeds.
+- **Lines 2–4:** Copy the reference tests for the feature. To complete the challenge yourself, write the five tests in this file instead. They cover ranking, the limit, first-seen tie-breaking, empty and skipped rows, and non-positive limits.
+- **Line 5:** Expect **108 passed**.
+- **Line 6:** Stage both the restored feature and its tests. Now the whole remaining change has one purpose, so staging whole files is appropriate.
+- **Line 7:** Confirm the second commit contains two files: **14 insertions** in the module and **44 insertions** in the tests (**58** total).
+- **Line 8:** Create the separate feature commit.
+
+The restored function at the end of `teamlunch/legacy_reports.py` works like this:
+
+```python
+def top_spenders(rows: list[dict], limit: int = 3) -> list[tuple[str, int]]:
+    if limit <= 0:
+        raise ValueError("limit must be at least 1")
+    _, _, _, by_person = calc_rpt(rows)
+    ranked = sorted(by_person.items(), key=lambda pair: -pair[1])
+    return ranked[:limit]
+```
+
+The snippet omits the docstring. Line 1 defines the new public function with a default limit of three. Lines 2–3 reject zero or negative limits. Line 4 reuses `calc_rpt`, whose fourth return value maps each person to their spending. Line 5 sorts by descending spending; Python's sort is stable, so people with equal totals keep their original order. Line 6 returns at most `limit` pairs.
+
+### 7. Verify the tests, history and live result
+
+
+
+```bash
+pytest -v tests/test_legacy_reports.py
+pytest -q
+git --no-pager log --oneline --stat -n 2
+python3 -c "from teamlunch.legacy_reports import top_spenders; \
+    rows=[{'p':'Ada','it':[(1,1500)]},{'p':'Ben','it':[(3,1200)]},{'p':'Chi','it':[(2,1100)]}]; \
+    print(top_spenders(rows, limit=2))"
+git status -s
+```
+
+**How this works:**
+
+- **Line 1:** Show each test in the legacy reports suite. Expect **21 passed**: nine characterization tests, seven weekly summary tests and five `top_spenders` tests.
+- **Line 2:** Run the entire suite. Expect **108 passed**.
+- **Line 3:** Show the two latest commits without opening a pager. The newest is the feature commit; the one before it is the refactor, which changed no tests. Commit hashes will differ in your copy.
+- **Lines 4–6:** Call the new function with three sample orders and a limit of two. Ada spent 1500 cents, Ben 3600 and Chi 2200. Expect `[('Ben', 3600), ('Chi', 2200)]`.
+- **Line 7:** No output means the working tree is clean.
+
+### 8. Optional: practise rolling back only the feature
+
+This adds a new commit that reverses the feature. Create a throwaway branch if you want to try it and return to your two-commit history afterwards.
+
+```bash
+git switch -c practice-revert
+git revert --no-edit HEAD
+pytest -q
+git switch main
+deactivate
+```
+
+**How this works:**
+
+- **Line 1:** Create and switch to a separate practice branch.
+- **Line 2:** Create a commit that removes `top_spenders` and its five tests while retaining the refactor. Unlike resetting history, reverting preserves both earlier commits.
+- **Line 3:** Expect **103 passed** after the feature is removed.
+- **Line 4:** Return to `main`, where both the refactor and the feature are present.
+- **Line 5:** Leave the virtual environment.
+
+Focused commits make reviews faster, make rollbacks precise, and make `git blame` and `git bisect` point to the change that actually altered behaviour.

@@ -27,3 +27,7 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 - [Lesson 13. Prompting with Goal, Context, Constraints and Expected Output](stage-03/lesson-13-prompting-with-goal-context-constraints-and-expected-output/README.md)
 - [Lesson 14. Exploring an Unfamiliar Codebase and Onboarding with Chat](stage-03/lesson-14-exploring-an-unfamiliar-codebase-and-onboarding-with-chat/README.md)
 - [Lesson 15. Stage 3 Finale: Understand and Extend a Legacy Module Using Chat](stage-03/lesson-15-stage-3-finale-understand-and-extend-a-legacy-module-using-chat/README.md)
+
+## Stage 4: Refactoring, Editing and Maintaining Code Quality
+
+- [Lesson 16. Refactoring vs Feature Changes: Keep Every Diff Focused](stage-04/lesson-16-refactoring-vs-feature-changes-keep-every-diff-focused/README.md)
