@@ -3397,3 +3397,153 @@ git --no-pager log --oneline --stat -n 1
 - Do not extract just because two blocks have the same number of lines. Extract when they express one rule that must change together.
 - Avoid helpers that need several boolean flags to behave differently for each caller. That usually means two rules were forced together.
 - Keep exact error types, messages, rounding and tie-breaks. If Copilot changes one of them, reject that part of the suggestion.
+
+---
+
+## Lesson 18 — Renaming, Moving and Restructuring Code Across Files
+
+**Stage 4 (Lesson 3 of 5).** Starting from the Lesson 17 solution (108 passing tests), this lesson combines VS Code's deterministic renaming (`F2` / `Ctrl+F2`), Copilot Inline Chat (`Ctrl+I`), and Next Edit Suggestions (NES) to replace cryptic legacy names and split `teamlunch/legacy_reports.py` into three cycle-free modules while preserving 100% backwards compatibility.
+
+### 1. Pre-flight check and read-only Copilot audit
+
+```bash
+cd rebuild-2027/stage-04/lesson-18-renaming-moving-and-restructuring-code-across-files/challenge/teamlunch
+pytest -q
+git status -s
+```
+
+**Copilot Chat prompt (read-only):**
+
+```text
+Do not edit any files yet. Audit #codebase in teamlunch/legacy_reports.py:
+list cryptic symbol and variable names to rename, and propose a clean split
+into reporting_core.py, weekly_reports.py, and a backwards-compatible
+legacy_reports.py facade with zero circular imports.
+```
+
+**How this works:**
+
+- **`pytest -q`** locks the 108-test safety net before any symbol moves.
+- **`Do not edit any files yet`** keeps the audit read-only so you inspect the dependency arrows before creating new files.
+
+### 2. Deterministic rename (F2 / Ctrl+F2) vs Copilot Inline Chat (Ctrl+I) & NES
+
+- **`F2` (Rename Symbol with Pylance):** Runs an AST-aware rename across the workspace—updates real code references without touching unrelated strings or dictionary keys.
+- **`Ctrl+F2` (Change All Occurrences):** Multi-cursor lockstep rename inside the current file (e.g., renaming `_legacy_row_total_cents` to `compute_row_total_cents` on both its definition and call site).
+- **`Ctrl+I` (Copilot Inline Chat):** Select `calc_rpt`, `top_sp`, and `fmt_r` and prompt Copilot to clarify cryptic locals (`d`, `tot`, `cnt`, `big`, `by_p`, `x`, `s`, `p`, `bp`, `bv`), update docstrings, and rename the functions to `calculate_report`, `top_spender`, and `format_report` with backwards-compatible aliases.
+- **Next Edit Suggestions (NES):** After renaming `d` to `rows` in one function, press `Tab` to accept Copilot's predicted matching renames in adjacent functions and docstrings.
+
+### 3. One-way three-module split (zero circular imports)
+
+Create `teamlunch/reporting_core.py` as the lower-level module (imports only `apply_team_discount` from `teamlunch.billing`):
+
+```python
+from teamlunch.billing import apply_team_discount
+
+HIGH_VALUE_THRESHOLD_CENTS = 2500
+
+
+def compute_row_total_cents(row: dict) -> int:
+    subtotal = sum(qty * unit_cents for qty, unit_cents in row["it"])
+    headcount = row.get("n", 1)
+    if headcount < 1:
+        return subtotal
+    return apply_team_discount(subtotal, headcount, discount_percent=10, min_people=5)
+
+
+def iter_valid_row_totals(rows):
+    for row in rows:
+        if not row.get("it"):
+            continue
+        yield row, compute_row_total_cents(row)
+
+
+def highest_total_entry(totals: dict[str, int]) -> tuple[str | None, int]:
+    if not totals:
+        return (None, 0)
+    best_key, best_val = None, -1
+    for key, val in totals.items():
+        if val > best_val:
+            best_key, best_val = key, val
+    return (best_key, best_val)
+
+
+def calculate_report(rows):
+    total_cents = order_count = high_value_count = 0
+    by_person: dict[str, int] = {}
+    for row, row_total in iter_valid_row_totals(rows):
+        total_cents += row_total
+        order_count += 1
+        if row_total >= HIGH_VALUE_THRESHOLD_CENTS:
+            high_value_count += 1
+        person = row.get("p", "").strip()
+        by_person[person] = by_person.get(person, 0) + row_total
+    return (total_cents, order_count, high_value_count, by_person)
+```
+
+Create `teamlunch/weekly_reports.py` for modern reporting (imports downward only from `reporting_core` and `formatter`):
+
+```python
+from teamlunch.formatter import format_price
+from teamlunch.reporting_core import (
+    calculate_report,
+    highest_total_entry,
+    iter_valid_row_totals,
+)
+```
+
+Slim `teamlunch/legacy_reports.py` into a clean backwards-compatible facade with aliases and `__all__`:
+
+```python
+from teamlunch.formatter import format_price
+from teamlunch.reporting_core import (
+    HIGH_VALUE_THRESHOLD_CENTS,
+    calculate_report,
+    compute_row_total_cents,
+    highest_total_entry,
+    iter_valid_row_totals,
+)
+from teamlunch.weekly_reports import (
+    format_weekly_summary,
+    top_spenders,
+    weekly_summary,
+)
+
+# Backwards-compatible legacy aliases for existing callers and tests
+calc_rpt = calculate_report
+top_sp = top_spender
+fmt_r = format_report
+```
+
+**How this works:**
+
+- **One-way dependency arrows:** `billing` & `formatter` -> `reporting_core` -> `weekly_reports` -> `legacy_reports`. Because no lower module imports from a higher module, circular imports are impossible.
+- **Alias identity:** Assigning `calc_rpt = calculate_report` points both names at the exact same function object (`calc_rpt is calculate_report` is `True`), so legacy callers and tests keep working with zero wrapper drift.
+- **Raw payload keys protected:** Python variables (`d`, `p`, `by_p`) are renamed, while raw dictionary keys (`"d"`, `"p"`, `"it"`, `"n"`) stay untouched.
+
+### 4. Verify alias identity, zero test edits, and commit
+
+```bash
+pytest -v tests/test_legacy_reports.py
+pytest -q
+git --no-pager diff --name-only -- tests/
+python3 -c "
+from teamlunch.reporting_core import calculate_report
+from teamlunch.weekly_reports import weekly_summary, top_spenders
+from teamlunch.legacy_reports import calc_rpt, top_sp, fmt_r, top_spender, format_report
+assert calc_rpt is calculate_report
+assert top_sp is top_spender
+assert fmt_r is format_report
+print('All imports and aliases verified OK')
+"
+git add teamlunch/reporting_core.py teamlunch/weekly_reports.py teamlunch/legacy_reports.py
+git commit -m "refactor: rename report symbols and split reporting modules"
+git --no-pager log --oneline --stat -n 1
+```
+
+**How this works:**
+
+- **Lines 1–2:** All 21 reporting tests and all 108 repository tests pass with zero modifications to `tests/`.
+- **Line 3:** Empty output confirms 0 test files changed.
+- **Lines 4–12:** Proves both the new module paths and legacy aliases work with zero circular imports.
+- **Lines 13–15:** Records one focused refactor-only commit touching 3 files under `teamlunch/`.
