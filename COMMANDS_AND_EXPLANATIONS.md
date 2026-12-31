@@ -4845,3 +4845,88 @@ TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
 **How this works:**
 - The solution documents `_next_business_day` and `schedule_delivery_date`, including `Raises: ValueError` for a naive timestamp.
 - The solution suite plus doctests reports **257 passed**.
+
+
+## Lesson 31 — Agent Mode Explained: Ask, Plan and Agent in VS Code
+
+**Folder:** `rebuild-2027/stage-07/lesson-31-agent-mode-explained-ask-plan-and-agent-in-vs-code/`  
+**Resource:** `resources/ask-vs-plan-vs-agent-card.pdf` (1-page Ask vs Plan vs Agent card)
+
+### 1. Pick the Mode Before You Press Enter
+The same TeamLunch task is used for all three modes: add `format_kitchen_note(order_id, delivery_date)` to `teamlunch/receipt_formatter.py`.
+
+- **Ask** answers. It can explain the change and propose code in chat, and it does not edit the project.
+- **Plan** designs. It writes a reviewable plan and waits. It does not edit files until you choose **Implement Plan**.
+- **Agent** changes the project. It edits files, can run commands, and leaves a checkpoint you can restore.
+
+On the Copilot harness, the mode picker lists **Agent**, **Ask**, and **Configure Custom Agents**. **Plan** is not in that picker. Plan is an Agent mode, in the menu under the chat input that starts on **Interactive**, next to **Autopilot**.
+
+### 2. Ask Mode Explains Without Editing
+Focus the chat input and press `Ctrl+.` to open the mode picker, then choose **Ask**. Send:
+
+```text
+Explain how to add format_kitchen_note(order_id, delivery_date) to teamlunch/receipt_formatter.py. Do not edit any files.
+```
+
+Then check the workspace:
+
+```bash
+git status
+```
+
+**How this works:**
+- Ask is a conversation. The answer can include the function, but the editor and the working tree stay unchanged.
+- In the Lesson 31 recording, `git status` reported a clean working tree after the Ask reply.
+
+### 3. Plan Mode Writes a Plan and Waits
+Switch the mode picker back to **Agent**. Open the Agent mode control under the chat input and choose **Plan**. Send the same kitchen-note task. Review the plan, and open **Open Full Plan** if you want the whole design.
+
+```bash
+git status
+```
+
+**How this works:**
+- Plan may ask a clarifying question before it writes the plan.
+- The review panel offers **Review Plan**, **Open Full Plan**, **Approve Plan Only**, and **Reject**.
+- **Approve Plan Only** accepts the design without starting the edits.
+- In the Lesson 31 recording, `git status` was still clean while the plan was waiting for approval.
+
+### 4. Implement the Plan with Agent
+On the review panel, open the dropdown beside **Approve Plan Only** and choose **Implement Plan**. Agent then edits the project.
+
+The recorded implementation adds this function:
+
+```python
+def format_kitchen_note(order_id: str, delivery_date: date) -> str:
+    """Format a kitchen note with the order ID and delivery date."""
+    return f"Kitchen: {order_id} | Delivery: {delivery_date.isoformat()}"
+```
+
+It also adds `test_format_kitchen_note` to `tests/test_receipt_formatter.py`. Verify the result yourself:
+
+```bash
+cd rebuild-2027/stage-07/lesson-31-agent-mode-explained-ask-plan-and-agent-in-vs-code/solution/teamlunch
+TZ=UTC pytest tests/test_receipt_formatter.py --doctest-modules teamlunch/receipt_formatter.py -q
+git diff --stat
+```
+
+**How this works:**
+- `delivery_date.isoformat()` formats the date as `YYYY-MM-DD`, so the example returns `Kitchen: ORD-104 | Delivery: 2027-03-10`.
+- The recorded Agent change touched 2 files, with 28 insertions and 2 deletions.
+- The focused receipt formatter tests plus the module doctests report **7 passed**.
+
+### 5. Keep the Edit or Restore the Checkpoint
+After Agent edits, the changed files show **Keep** and **Undo**. Keep accepts the edits. Undo discards them.
+
+To roll the workspace back to the checkpoint from before the request, open the Command Palette and run **Chat: Restore Last Checkpoint**. Confirm the dialog, then check:
+
+```bash
+git status
+```
+
+**How this works:**
+- Restore Last Checkpoint removes the last request and undoes the edits Agent made to the working set.
+- In the Lesson 31 recording, the kitchen-note function disappeared and `git status` was clean again.
+
+### 6. Practice
+In `challenge/teamlunch/`, repeat the same task in Ask, then in Plan, then with Implement Plan. Compare `git status` after each mode. Use the Ask vs Plan vs Agent card to decide which mode fits the next task. Compare your files with `solution/teamlunch/`.
