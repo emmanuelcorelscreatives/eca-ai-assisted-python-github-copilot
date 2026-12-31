@@ -27,7 +27,7 @@ def schedule_delivery_date(
 
     utc_dt = placed_at_utc.astimezone(timezone.utc)
     local_dt = utc_dt + timedelta(hours=utc_offset_hours)
-    delivery = utc_dt.date()
+    delivery = local_dt.date()
 
     if (local_dt.hour, local_dt.minute) >= (cutoff_hour, cutoff_minute):
         delivery += timedelta(days=1)

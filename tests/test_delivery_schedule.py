@@ -21,3 +21,15 @@ def test_friday_afternoon_order_rolls_to_monday() -> None:
     # Friday 14:00 UTC -> Friday 15:00 local -> Monday 2027-03-15
     placed = datetime(2027, 3, 12, 14, 0, tzinfo=timezone.utc)
     assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 15)
+
+
+def test_issue_42_order_just_before_midnight_utc_uses_local_date() -> None:
+    """Issue #42: 23:30 UTC Tuesday is 00:30 local Wednesday (UTC+1) -> same local day."""
+    placed = datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 10)
+
+
+def test_issue_42_friday_before_midnight_utc_rolls_to_monday() -> None:
+    """Issue #42 edge case: 23:30 UTC Friday is 00:30 local Saturday -> Monday."""
+    placed = datetime(2027, 3, 12, 23, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 15)
