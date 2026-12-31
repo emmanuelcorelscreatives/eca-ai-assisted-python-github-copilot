@@ -4133,3 +4133,106 @@ PY
 **How this works:**
 - **209/209 tests pass** in ~0.13s with zero deprecation warnings and zero `mypy` issues across all 13 source files.
 - **Replacing half-up integer math with Python's `round()`** turns `25 * 10% = 2.5` into `2` instead of `3`, immediately failing `test_percent_of_cents_boundaries_and_rounding(25, 10, 3)` with `AssertionError`.
+
+## Lesson 23 — Fixtures, Temporary Databases and Integration Tests
+
+**Folder:** `rebuild-2027/stage-05/lesson-23-fixtures-temporary-databases-and-integration-tests/`
+
+In Lesson 23, you build real SQLite integration tests for `teamlunch/order_store.py` (`SQLiteOrderStore`) with pytest fixtures in `tests/conftest.py`, catch a module-scope shared-state isolation flaw on screen, refactor to a function-scoped `tmp_path` fixture with automatic `close()` teardown, and prove both reverse-order isolation and zero hits to `DEFAULT_DB_PATH` (`teamlunch_orders.db`).
+
+### 1. Inspect the Lesson 23 starter baseline
+
+```bash
+cd rebuild-2027/stage-05/\
+  lesson-23-fixtures-temporary-databases-and-integration-tests/\
+  challenge/teamlunch
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- **`pytest` passes 209 existing tests** from Lesson 22 with zero warnings.
+- **`mypy --disallow-untyped-defs teamlunch/`** confirms all 14 source files (including the new `teamlunch/order_store.py`) are strictly typed.
+
+### 2. Commit 1 — Generate initial SQLite fixtures and integration tests
+
+Open `teamlunch/order_store.py` and `teamlunch/order_entry.py`, then prompt Copilot Chat:
+
+```text
+Create pytest fixtures in tests/conftest.py and integration tests in
+tests/test_order_store_integration.py for teamlunch/order_store.py
+(SQLiteOrderStore). Reuse a module-scoped SQLite database fixture across
+tests for speed, and write integration tests that save, load, list, update,
+and delete TeamLunch Order objects built with build_order. Run pytest after
+creating the files. Do not modify production code.
+```
+
+Stage and commit the initial draft as Commit 1 (214 tests passing):
+
+```bash
+git add tests/conftest.py tests/test_order_store_integration.py
+git commit -m "test: add initial SQLite order_store fixtures and integration tests"
+```
+
+### 3. Catch the module-scope isolation flaw live & fix it in Commit 2
+
+Inspect `tests/conftest.py`: `sqlite_db_path`, `sqlite_order_store`, and the shared `order_store` alias all use `scope="module"`. Prove the leak live:
+
+```bash
+python3 -c "from pathlib import Path; import tempfile; \
+from teamlunch.order_store import SQLiteOrderStore; \
+from teamlunch.order_entry import build_order; \
+db = Path(tempfile.mkdtemp())/'shared.db'; s = SQLiteOrderStore(db); \
+s.save_order(build_order('TL-LEAK-1','Ada',[('jollof',1)])); \
+rows = s.list_orders(); s.close(); \
+assert rows == [], f'ISOLATION FAILURE: leaked {len(rows)} order(s)'"
+```
+
+Replace the module-scoped fixtures and delete-loop workaround with one clean function-scoped fixture in `tests/conftest.py`:
+
+```python
+@pytest.fixture
+def order_store(tmp_path):
+    """Provide an isolated SQLite store for each test."""
+    with SQLiteOrderStore(tmp_path / "teamlunch_test.db") as store:
+        yield store
+```
+
+Update `tests/test_order_store_integration.py` to use `order_store`, add consecutive isolation tests (`test_first_order_store_starts_empty`, `test_second_order_store_starts_empty`), and add `test_default_database_is_not_created` proving `teamlunch_orders.db` is never created. Commit as Commit 2 (217 tests passing):
+
+```bash
+git add tests/conftest.py tests/test_order_store_integration.py
+git commit -m "test: isolate SQLite fixtures with function-scoped tmp_path and teardown"
+```
+
+### 4. Final verification gate & reverse-order isolation proof
+
+```bash
+python3 -m pytest -v tests/test_order_store_integration.py
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+Verify `teamlunch_orders.db` is never created and tests pass in reverse order:
+
+```bash
+PYTHONPATH=. python3 - <<'PY'
+from pathlib import Path
+import subprocess, sys
+from teamlunch.order_store import DEFAULT_DB_PATH
+
+assert not Path(DEFAULT_DB_PATH).exists(), "Real DB file was created!"
+print(f"Real DB check ({DEFAULT_DB_PATH}): ABSENT (clean)")
+
+for target in [
+    "tests/test_order_store_integration.py::test_second_order_store_starts_empty",
+    "tests/test_order_store_integration.py::test_first_order_store_starts_empty",
+]:
+    subprocess.check_call([sys.executable, "-m", "pytest", "-q", target])
+print("Reverse-order isolation run: PASS")
+PY
+```
+
+**How this works:**
+- **217/217 tests pass** with zero deprecation warnings and clean `mypy` across all 14 source files.
+- **Every test receives its own `tmp_path / "teamlunch_test.db"`** and closes the SQLite connection automatically via `with SQLiteOrderStore(...) as store: yield store`.

@@ -40,3 +40,4 @@ Lesson materials for the 2027 rebuild of this course. Each lesson folder holds t
 
 - [Lesson 21. Generating Unit Tests with Copilot and Reviewing Them Critically](stage-05/lesson-21-generating-unit-tests-with-copilot-and-reviewing-them-critically/README.md)
 - [Lesson 22. Boundary Cases, Parameterized Tests and Expected Exceptions](stage-05/lesson-22-boundary-cases-parameterized-tests-and-expected-exceptions/README.md)
+- [Lesson 23. Fixtures, Temporary Databases and Integration Tests](stage-05/lesson-23-fixtures-temporary-databases-and-integration-tests/README.md)
