@@ -1,0 +1,23 @@
+"""Stage 6 Lesson 28 delivery schedule tests for TeamLunch."""
+
+from datetime import date, datetime, timezone
+
+from teamlunch.delivery_schedule import schedule_delivery_date
+
+
+def test_weekday_order_before_cutoff_delivers_same_day() -> None:
+    # 08:30 UTC -> 09:30 local (UTC+1), before 10:30 cutoff
+    placed = datetime(2027, 3, 9, 8, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 9)
+
+
+def test_weekday_order_after_cutoff_delivers_next_business_day() -> None:
+    # 11:00 UTC -> 12:00 local (UTC+1), after 10:30 cutoff
+    placed = datetime(2027, 3, 9, 11, 0, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 10)
+
+
+def test_friday_afternoon_order_rolls_to_monday() -> None:
+    # Friday 14:00 UTC -> Friday 15:00 local -> Monday 2027-03-15
+    placed = datetime(2027, 3, 12, 14, 0, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 15)
