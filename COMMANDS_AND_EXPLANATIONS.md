@@ -4329,3 +4329,79 @@ git checkout -- teamlunch/payment_notifier.py && pytest -q tests/test_payment_no
 - `sed -i ... && git diff -U1` visibly inserts `store.flush_cache()` on line 89 right below `store.save_order(order)`.
 - `pytest -q --tb=line tests/test_payment_notifier.py` fails all four `FakePaymentNotifier` + real `order_store` workflow tests with `AttributeError: 'SQLiteOrderStore' object has no attribute 'flush_cache'`, while the three HTTP boundary tests still pass (`4 failed, 3 passed`).
 - `git checkout -- teamlunch/payment_notifier.py && pytest -q tests/test_payment_notifier.py` restores the file cleanly and brings all seven tests back to green (`7 passed`).
+
+---
+
+## Lesson 25 — Stage 5 Finale: Raise Coverage Meaningfully and Review AI-Generated Tests
+
+**Folder:** `rebuild-2027/stage-05/lesson-25-raise-coverage-meaningfully-and-review-ai-generated-tests/`  
+**Resource:** `resources/stage-5-cheat-sheet.pdf` (1-page Stage 5 Cheat Sheet, Lessons 21–25)
+
+### 1. Measure the Baseline with Branch Coverage
+```bash
+cd rebuild-2027/stage-05/lesson-25-raise-coverage-meaningfully-and-review-ai-generated-tests/challenge/teamlunch
+python -m coverage run --branch --source=teamlunch -m pytest -q
+python -m coverage report --show-missing --precision=1
+```
+
+**How this works:**
+- `coverage run --branch` records both statements and both directions of each decision. `--source=teamlunch` limits the measurement to application code.
+- `coverage report --show-missing --precision=1` prints missing lines and partial branches.
+- The recorded baseline is **224 passed** and **98.5%** combined coverage: 479 statements with 5 missed, and 120 branches with 4 partial.
+- The gaps are `contracts.py` line 80 and lines 95-96, `payment_notifier.py` line 86, `reporting_core.py` line 45, and the partial branch `order_store.py` 101 to 99.
+
+### 2. Show a Covered Line That Is Not Asserted
+In the starter, line 40 of `teamlunch/payment_notifier.py` writes `"amount_cents": amount_cents` into the webhook payload. That line runs during the existing payment-notifier tests, but those tests never decode `request.data`.
+
+```bash
+# Change line 40 to: "amount_cents": 0,
+pytest -q tests/test_payment_notifier.py
+git checkout -- teamlunch/payment_notifier.py
+```
+
+**How this works:**
+- The recorded run still reports **7 passed in 0.05s** after the payload amount is forced to 0.
+- Line coverage can be complete while the assertion never checks the value that line produced.
+
+### 3. Review the First Copilot Tests, Then Strengthen Them
+Commit 1 (`aff7bd4`) adds `tests/test_stage5_coverage_review.py` (114 lines, 9 tests) with smoke assertions such as `assert result` and `assert len(orders) > 0`.
+
+Commit 2 (`73e48f1`) strengthens that file to 144 lines and 10 tests. The strengthened payload test decodes the JSON body and checks the default timeout:
+
+```python
+request = mock_urlopen.call_args.args[0]
+assert json.loads(request.data) == {
+    "order_id": "TL-SMOKE",
+    "amount_cents": 2500,
+    "person": "Ada",
+}
+assert request.get_header("Content-type") == "application/json"
+assert notifier.timeout_seconds == 3.0
+```
+
+**How this works:**
+- `json.loads(request.data)` turns the bytes passed to `urlopen` into a dictionary, so a wrong `amount_cents` fails the equality check.
+- `assert_called_once_with(ANY, timeout=3.0)` checks the call and the default timeout, but `ANY` does not inspect the JSON body. The decoded payload assertion is what catches the zero amount.
+- Error-path tests also check side effects: after a negative `max_retries`, `order_store.load_order(...)` is `None` and `notifier.notify` was not called.
+- `Order.from_dict` missing-key tests check `exc_info.value.__cause__` is a `KeyError`.
+- The mid-iteration deletion test asserts `orders == [first]` instead of a length check.
+
+### 4. Final Gate and Mutation Proof
+```bash
+cd rebuild-2027/stage-05/lesson-25-raise-coverage-meaningfully-and-review-ai-generated-tests/solution/teamlunch
+python -m coverage run --branch --source=teamlunch -m pytest -W error::DeprecationWarning -q
+python -m coverage report --show-missing --precision=1
+mypy --disallow-untyped-defs teamlunch/
+sed -i 's/: amount_cents,/: 0,/' teamlunch/payment_notifier.py
+git diff -U1 teamlunch/payment_notifier.py
+pytest -q --tb=line tests/test_stage5_coverage_review.py
+git checkout -- teamlunch/payment_notifier.py
+pytest -q tests/test_stage5_coverage_review.py
+```
+
+**How this works:**
+- The recorded final suite is **234 passed in 0.36s**.
+- Coverage is **100.0%**: 479 statements, 0 missed, 120 branches, 0 partial.
+- Strict mypy reports **Success: no issues found in 15 source files**.
+- After the mutation, the strengthened file reports **1 failed, 9 passed**. The failing test is `test_http_payment_notifier_sends_payment_payload`.
+- Restoring the file returns **10 passed**.
