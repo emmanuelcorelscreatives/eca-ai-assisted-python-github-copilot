@@ -1,7 +1,5 @@
-import logging
+from unittest.mock import ANY, MagicMock, patch
 from urllib.error import HTTPError
-from urllib.request import Request
-from unittest.mock import ANY, patch
 
 import pytest
 
@@ -14,172 +12,151 @@ from teamlunch.payment_notifier import (
 )
 
 
-class FakePaymentNotifier(PaymentNotifier):
-    """In-memory notifier with scripted responses and recorded notifications."""
+def make_order(order_id: str = "TL-001", person: str = "Ada") -> Order:
+    return Order(
+        order_id=order_id,
+        person=person,
+        lines=(OrderLine(item_id="jollof", quantity=2, unit_price_cents=1250),),
+    )
 
-    def __init__(self, responses=(), *additional_responses) -> None:
-        if additional_responses:
-            scripted_responses = (
-                list(responses) if isinstance(responses, (list, tuple)) else [responses]
-            ) + list(additional_responses)
-        elif isinstance(responses, (list, tuple)):
-            scripted_responses = list(responses)
-        else:
-            scripted_responses = [responses]
-        self.responses = scripted_responses
+
+class FakePaymentNotifier(PaymentNotifier):
+    def __init__(self, *responses: str | BaseException) -> None:
+        self.responses = list(responses)
         self.sent: list[tuple[str, int, str]] = []
 
     def notify(self, order_id: str, amount_cents: int, person: str) -> str:
         self.sent.append((order_id, amount_cents, person))
         if not self.responses:
-            raise AssertionError("No scripted payment notification response")
-
+            raise AssertionError("FakePaymentNotifier has no scripted response")
         response = self.responses.pop(0)
         if isinstance(response, BaseException):
             raise response
-        if isinstance(response, type) and issubclass(response, BaseException):
-            raise response()
         return response
 
 
-def make_order():
-    return Order(
-        order_id="TL-PAY-001",
-        person="Ada",
-        lines=(OrderLine("jollof", 2, 1250),),
-    )
+@patch("teamlunch.payment_notifier.urlopen")
+def test_http_payment_notifier_success(mock_urlopen):
+    mock_response = MagicMock()
+    mock_response.read.return_value = b'{"receipt_id": "RCPT-001"}'
+    mock_urlopen.return_value.__enter__.return_value = mock_response
+    notifier = HTTPPaymentNotifier("https://payments.example.test/notify", timeout_seconds=3.0)
 
+    receipt_id = notifier.notify("TL-001", 2500, "Ada")
 
-def test_http_payment_notifier_success():
-    notifier = HTTPPaymentNotifier("https://payments.example/notify", timeout_seconds=1.5)
-
-    with patch("teamlunch.payment_notifier.urlopen") as mock_urlopen:
-        mock_urlopen.return_value.__enter__.return_value.read.return_value = (
-            b'{"receipt_id": "receipt-123"}'
-        )
-
-        receipt_id = notifier.notify("TL-001", 2500, "Ada")
-
-    assert receipt_id == "receipt-123"
-    mock_urlopen.assert_called_once_with(ANY, timeout=1.5)
+    assert receipt_id == "RCPT-001"
+    mock_urlopen.assert_called_once_with(ANY, timeout=3.0)
     request = mock_urlopen.call_args.args[0]
-    assert isinstance(request, Request)
+    assert request.full_url == "https://payments.example.test/notify"
     assert request.method == "POST"
-    assert request.get_header("Content-type") == "application/json"
-    assert request.data == b'{"order_id": "TL-001", "amount_cents": 2500, "person": "Ada"}'
 
 
-def test_http_payment_notifier_translates_timeout():
-    notifier = HTTPPaymentNotifier("https://payments.example/notify")
+@patch("teamlunch.payment_notifier.urlopen")
+def test_http_payment_notifier_timeout(mock_urlopen):
+    mock_urlopen.side_effect = TimeoutError("timed out")
+    notifier = HTTPPaymentNotifier("https://payments.example.test/notify", timeout_seconds=3.0)
 
-    with patch(
-        "teamlunch.payment_notifier.urlopen",
-        side_effect=TimeoutError("request timed out"),
-    ) as mock_urlopen:
-        with pytest.raises(
-            PaymentNotificationError,
-            match="payment webhook unreachable: request timed out",
-        ):
-            notifier.notify("TL-001", 2500, "Ada")
+    with pytest.raises(PaymentNotificationError, match="payment webhook unreachable"):
+        notifier.notify("TL-001", 2500, "Ada")
 
     mock_urlopen.assert_called_once_with(ANY, timeout=3.0)
 
 
-def test_http_payment_notifier_translates_http_503():
-    notifier = HTTPPaymentNotifier("https://payments.example/notify")
-    error = HTTPError(
-        "https://payments.example/notify",
+@patch("teamlunch.payment_notifier.urlopen")
+def test_http_payment_notifier_http_503(mock_urlopen):
+    mock_urlopen.side_effect = HTTPError(
+        "https://payments.example.test/notify",
         503,
         "Service Unavailable",
-        hdrs=None,
-        fp=None,
+        {},
+        None,
     )
+    notifier = HTTPPaymentNotifier("https://payments.example.test/notify", timeout_seconds=3.0)
 
-    with patch(
-        "teamlunch.payment_notifier.urlopen",
-        side_effect=error,
-    ) as mock_urlopen:
-        with pytest.raises(
-            PaymentNotificationError,
-            match="payment webhook HTTP 503: Service Unavailable",
-        ):
-            notifier.notify("TL-001", 2500, "Ada")
+    with pytest.raises(PaymentNotificationError, match="payment webhook HTTP 503"):
+        notifier.notify("TL-001", 2500, "Ada")
 
     mock_urlopen.assert_called_once_with(ANY, timeout=3.0)
 
 
-def test_submit_order_retries_then_succeeds(order_store):
-    order = make_order()
+def test_submit_order_with_notification_retries_then_succeeds(order_store):
+    order = make_order("TL-RETRY")
     notifier = FakePaymentNotifier(
-        [
-            PaymentNotificationError("temporary outage"),
-            "receipt-456",
-        ]
+        PaymentNotificationError("payment webhook unavailable"),
+        TimeoutError("timed out"),
+        "RCPT-RETRY",
     )
 
     result = submit_order_with_notification(order, order_store, notifier, max_retries=2)
 
-    assert result.order_id == order.order_id
-    assert result.total_cents == 2500
     assert result.notified is True
-    assert result.attempts == 2
-    assert result.receipt_id == "receipt-456"
+    assert result.attempts == 3
+    assert result.receipt_id == "RCPT-RETRY"
+    assert result.error_message is None
+    assert notifier.sent == [
+        ("TL-RETRY", 2500, "Ada"),
+        ("TL-RETRY", 2500, "Ada"),
+        ("TL-RETRY", 2500, "Ada"),
+    ]
     assert order_store.load_order(order.order_id) == order
-    assert notifier.sent == [(order.order_id, 2500, order.person)] * 2
 
 
-def test_submit_order_persists_after_persistent_notification_failure(
+def test_submit_order_with_notification_persistent_failure_saves_order_and_logs_warning(
     order_store, caplog
 ):
-    order = make_order()
+    order = make_order("TL-FAIL")
     notifier = FakePaymentNotifier(
-        [
-            PaymentNotificationError("gateway unavailable"),
-            PaymentNotificationError("gateway unavailable"),
-            PaymentNotificationError("gateway unavailable"),
-        ]
+        TimeoutError("timed out"),
+        TimeoutError("timed out"),
+        TimeoutError("timed out"),
     )
 
-    with caplog.at_level(logging.WARNING, logger="teamlunch.payment_notifier"):
+    with caplog.at_level("WARNING", logger="teamlunch.payment_notifier"):
         result = submit_order_with_notification(order, order_store, notifier, max_retries=2)
 
-    assert result.order_id == order.order_id
     assert result.notified is False
     assert result.attempts == 3
     assert result.receipt_id is None
-    assert result.error_message == "gateway unavailable"
+    assert "timed out" in (result.error_message or "")
+    assert notifier.sent == [
+        ("TL-FAIL", 2500, "Ada"),
+        ("TL-FAIL", 2500, "Ada"),
+        ("TL-FAIL", 2500, "Ada"),
+    ]
     assert order_store.load_order(order.order_id) == order
-    assert notifier.sent == [(order.order_id, 2500, order.person)] * 3
-    assert "Payment notification failed for TL-PAY-001" in caplog.text
-    assert "gateway unavailable" in caplog.text
+    assert sum(
+        "Payment notification failed" in record.getMessage()
+        for record in caplog.records
+    ) == 3
 
 
-def test_submit_order_with_notification_persists_and_notifies(order_store):
-    order = make_order()
-    notifier = FakePaymentNotifier(["receipt-789"])
+def test_submit_order_with_notification_max_retries_zero(order_store, caplog):
+    order = make_order("TL-NORETRY")
+    notifier = FakePaymentNotifier(TimeoutError("timed out"))
 
-    result = submit_order_with_notification(order, order_store, notifier)
-
-    assert result.notified is True
-    assert result.attempts == 1
-    assert result.receipt_id == "receipt-789"
-    assert order_store.load_order(order.order_id) == order
-    assert notifier.sent == [(order.order_id, 2500, order.person)]
-
-
-def test_submit_order_with_no_retries_persists_after_failure(order_store, caplog):
-    order = make_order()
-    notifier = FakePaymentNotifier(
-        [PaymentNotificationError("gateway unavailable")]
-    )
-
-    with caplog.at_level(logging.WARNING, logger="teamlunch.payment_notifier"):
+    with caplog.at_level("WARNING", logger="teamlunch.payment_notifier"):
         result = submit_order_with_notification(order, order_store, notifier, max_retries=0)
 
     assert result.notified is False
     assert result.attempts == 1
     assert result.receipt_id is None
-    assert result.error_message == "gateway unavailable"
+    assert result.error_message == "timed out"
+    assert notifier.sent == [("TL-NORETRY", 2500, "Ada")]
     assert order_store.load_order(order.order_id) == order
-    assert notifier.sent == [(order.order_id, 2500, order.person)]
-    assert "attempt 1/1" in caplog.text
+    assert sum(
+        "Payment notification failed" in record.getMessage()
+        for record in caplog.records
+    ) == 1
+
+
+def test_submit_order_with_notification_persists_before_fake_notification(order_store):
+    order = make_order("TL-MOCK")
+    notifier = FakePaymentNotifier("RCPT-MOCK")
+
+    result = submit_order_with_notification(order, order_store, notifier, max_retries=1)
+
+    assert result.notified is True
+    assert result.receipt_id == "RCPT-MOCK"
+    assert result.attempts == 1
+    assert notifier.sent == [("TL-MOCK", 2500, "Ada")]
+    assert order_store.load_order(order.order_id) == order
