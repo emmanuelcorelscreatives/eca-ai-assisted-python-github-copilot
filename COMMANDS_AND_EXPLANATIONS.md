@@ -4626,3 +4626,118 @@ git log -1 --stat
 - Pytest turns red again with the same two AssertionErrors, while the three daytime tests still pass. That proves the new tests guard this bug.
 - Restoring the fix returns **5 passed**.
 - The recorded commit is `7b2aa3f` (`fix(delivery): use local date for midnight-crossing orders (fixes #42)`). `git log -1 --stat` shows both `teamlunch/delivery_schedule.py` and `tests/test_delivery_schedule.py`.
+
+## Lesson 29 — Fixing Failing Tests and CI Errors with Copilot
+
+**Folder:** `rebuild-2027/stage-06/lesson-29-fixing-failing-tests-and-ci-errors-with-copilot/`  
+**Resource:** `resources/ci-debugging-checklist.pdf` (1-page CI Debugging Checklist)
+
+### 1. See the Local Pass, Then Push the Feature Branch
+```bash
+cd rebuild-2027/stage-06/\
+lesson-29-fixing-failing-tests-and-ci-errors-with-copilot/\
+challenge/teamlunch
+pytest -v tests/test_receipt_formatter.py
+git push -u origin feat/lesson-29-receipt-ci
+```
+
+**How this works:**
+- `.github/workflows/ci.yml` runs on pushes to branches named `feat/**`. The job uses `ubuntu-latest` and Python 3.13, then runs `pytest -v`, `mypy --disallow-untyped-defs teamlunch/`, and `ruff check --select F teamlunch/`.
+- `format_receipt_time` calls `placed_at_utc.astimezone()` with no timezone argument. That converts to the host operating system's timezone.
+- On a UTC+1 machine the three receipt tests pass. On the GitHub Actions runner the clock is UTC, so the same tests fail. This is an environment difference, not a random CI failure.
+- Other common causes of "passes locally, fails in CI" are a missing dependency in requirements, a Python-version difference in a matrix, and a test-order dependency.
+
+### 2. Read the First Real CI Error and Reproduce It Locally
+Open the failed TeamLunch CI run on GitHub. The run summary shows `Status: Failure`. The job log itself asks you to sign in, so the public annotations are the readable failure record. They include `pytest failure (ubuntu-latest UTC+0000)` and the assertion text.
+
+```text
+AssertionError: assert '2027-03-09 23:30' == '2027-03-10 00:30'
+AssertionError: assert '2027-03-09 10:15' == '2027-03-09 11:15'
+```
+
+```bash
+TZ=UTC pytest -v tests/test_receipt_formatter.py
+```
+
+**How this works:**
+- Start at the first real error, not the final exit code.
+- Both failures are shifted backward by exactly one hour. CI formatted the timestamp in UTC, while the local machine formatted it in UTC+1.
+- `TZ=UTC` makes the local process use the runner timezone, so the same two tests fail locally: **2 failed, 1 passed**.
+
+### 3. Ask Copilot Chat, Verify the Hypothesis, and Fix the Root Cause
+Paste the CI failure into Copilot Chat and ask for root-cause hypotheses and a minimal fix that does not skip the test.
+
+```text
+This test passes locally and fails in GitHub Actions
+on ubuntu-latest, where the timezone is UTC.
+Here is the failure log. Give root-cause hypotheses
+and a minimal fix. Do not skip the test.
+```
+
+The buggy line is:
+
+```python
+local_dt = placed_at_utc.astimezone()
+```
+
+The recorded fix is:
+
+```python
+from datetime import datetime, timedelta, timezone
+
+def format_receipt_time(placed_at_utc: datetime, utc_offset_hours: int = 1) -> str:
+    """Format an order timestamp for the kitchen receipt header."""
+    if placed_at_utc.tzinfo is None:
+        raise ValueError("placed_at_utc must be timezone-aware")
+    local_dt = placed_at_utc.astimezone(timezone(timedelta(hours=utc_offset_hours)))
+    return local_dt.strftime("%Y-%m-%d %H:%M")
+```
+
+**How this works:**
+- Copilot's useful hypothesis is that `astimezone()` with no argument uses the host timezone. Check that line yourself before accepting it.
+- `timezone(timedelta(hours=utc_offset_hours))` is an explicit UTC+1 zone, so the conversion no longer depends on the machine clock.
+- `utc_offset_hours: int = 1` keeps the kitchen timezone visible in the function signature.
+- Do not mark the test skipped. The test is correctly describing the receipt contract.
+
+```bash
+TZ=UTC pytest -v tests/test_receipt_formatter.py
+```
+
+**How this works:**
+- After the timezone fix, the three receipt tests pass under UTC: **3 passed**.
+
+### 4. Update the Test Only When the Spec Changed on Purpose
+`RECEIPT_SPEC_CHANGE.md` says Operations intentionally changed the summary line from `Total: $` to `Total (USD): $`.
+
+```python
+return f"Order {order_id} | Total (USD): ${total_usd:.2f}"
+```
+
+```bash
+TZ=UTC pytest -v tests/test_receipt_formatter.py
+```
+
+**How this works:**
+- After the production label changes, `test_format_receipt_summary_currency_label` fails because it still expects `Order ORD-104 | Total: $18.50`.
+- Decision rule: if the behavior contract did not change, fix the production code. If a written spec changed the contract on purpose, update the production code to match the spec, then update the test so it locks in the new contract.
+- Here the spec changed, so the assertion becomes:
+
+```python
+assert format_receipt_summary("ORD-104", 18.5) == "Order ORD-104 | Total (USD): $18.50"
+```
+
+### 5. Run the Three CI Gates, Push, and Confirm Green
+```bash
+TZ=UTC pytest -q
+mypy --disallow-untyped-defs teamlunch/
+ruff check --select F teamlunch/
+git add teamlunch/receipt_formatter.py tests/test_receipt_formatter.py
+git commit -m "fix(receipt): use explicit timezone and USD summary label"
+git push
+```
+
+**How this works:**
+- `TZ=UTC pytest -q` runs the full suite in the CI timezone. The recorded solution reports **248 passed**.
+- `mypy --disallow-untyped-defs teamlunch/` reports **Success: no issues found in 19 source files**.
+- `ruff check --select F teamlunch/` reports **All checks passed!**.
+- The recorded commit is `6c87201`. The following TeamLunch CI run on `feat/lesson-29-receipt-ci` finished with `Status: Success`, and the annotations show pytest passed under `ubuntu-latest UTC+0000`, mypy clean, and ruff clean.
