@@ -4741,3 +4741,107 @@ git push
 - `mypy --disallow-untyped-defs teamlunch/` reports **Success: no issues found in 19 source files**.
 - `ruff check --select F teamlunch/` reports **All checks passed!**.
 - The recorded commit is `6c87201`. The following TeamLunch CI run on `feat/lesson-29-receipt-ci` finished with `Status: Success`, and the annotations show pytest passed under `ubuntu-latest UTC+0000`, mypy clean, and ruff clean.
+
+## Lesson 30 — Stage 6 Finale: Documentation, Docstrings, README and API Docs
+
+**Folder:** `rebuild-2027/stage-06/lesson-30-stage-6-finale-documentation-docstrings-readme-and-api-docs/`  
+**Resource:** `resources/stage-6-cheat-sheet.pdf` (1-page Stage 6 Cheat Sheet, Lessons 26–30)
+
+### 1. Review Copilot Docstrings Against the Real Code
+Ask Copilot Chat for Google-style docstrings with Args, Returns, Raises, and runnable doctest Examples. Then check three defects before you keep a line:
+
+- Wrong types: TeamLunch discount and pricing helpers use integer cents, while `format_receipt_summary` takes a float total in US dollars.
+- Invented behavior: delete claims about rounding, caching, or defaults that the function body does not perform.
+- Missing Raises: `format_receipt_time` and `schedule_delivery_date` raise `ValueError` when `placed_at_utc` is naive, and `build_checkout_summary` raises `ValueError` when the order payload fails validation.
+
+A verified Google-style docstring looks like this:
+
+```python
+def format_receipt_time(placed_at_utc: datetime, utc_offset_hours: int = 1) -> str:
+    """Format an order timestamp for the kitchen receipt header.
+
+    Args:
+        placed_at_utc: Timezone-aware UTC datetime when placed.
+        utc_offset_hours: Fixed kitchen offset from UTC in hours.
+
+    Returns:
+        Formatted timestamp string in YYYY-MM-DD HH:MM format.
+
+    Raises:
+        ValueError: If placed_at_utc has no timezone info.
+
+    Examples:
+        >>> from datetime import datetime, timezone
+        >>> dt = datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)
+        >>> format_receipt_time(dt)
+        '2027-03-10 00:30'
+    """
+```
+
+**How this works:**
+- The summary line states what the function does, not how a caller might wish it worked.
+- `Args` names each parameter and its real type. `placed_at_utc` must be timezone-aware, and `utc_offset_hours` is an integer hour offset.
+- `Raises` records the contract callers can hit. The example uses `2027-03-09 23:30` UTC, which becomes `2027-03-10 00:30` at UTC+1, matching the Lesson 29 timezone fix.
+- The `>>>` lines are doctest examples. They are documentation only if they actually run.
+
+### 2. Run the Two Documentation Truth Gates
+```bash
+cd rebuild-2027/stage-06/lesson-30-stage-6-finale-documentation-docstrings-readme-and-api-docs/solution/teamlunch
+ruff check --select D --config 'lint.pydocstyle.convention = "google"' \
+  teamlunch/order_totals.py teamlunch/group_discounts.py \
+  teamlunch/receipt_formatter.py
+TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
+```
+
+**How this works:**
+- `ruff check --select D` enables pydocstyle docstring rules. `lint.pydocstyle.convention = "google"` checks Google-style section names and layout.
+- `--doctest-modules` makes pytest execute the examples inside module docstrings, then run the normal test suite.
+- `TZ=UTC` keeps the process in the same timezone used by the Lesson 29 CI checks.
+
+### 3. Upgrade the README and Run Every Command
+The old TeamLunch README still described the Stage 2, Lesson 9 solution and 55 passing tests. The recorded 2027 README lists setup, testing, typing, docstring lint, and local API docs.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest mypy ruff pdoc
+TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
+mypy --disallow-untyped-defs teamlunch/
+ruff check --select F,D --config 'lint.pydocstyle.convention = "google"' \
+  teamlunch/order_totals.py teamlunch/group_discounts.py \
+  teamlunch/receipt_formatter.py
+```
+
+**How this works:**
+- Never publish a README command you have not executed.
+- The recorded lesson run reports the full suite plus doctests passing, strict mypy clean across 19 source files, and ruff clean on the three documented modules.
+- The README CI badge points at the TeamLunch workflow. A badge is only useful when the commands it represents still pass.
+
+### 4. Generate Local HTML API Docs and Commit
+```bash
+python -m pdoc teamlunch.order_totals \
+  teamlunch.group_discounts teamlunch.receipt_formatter \
+  -o docs/api
+git add teamlunch/order_totals.py teamlunch/group_discounts.py teamlunch/receipt_formatter.py README.md
+git commit -m "docs(stage-06): add verified Google docstrings, doctests, and 2027 README"
+```
+
+**How this works:**
+- `pdoc` reads the source and writes HTML under `docs/api`. Open `docs/api/index.html` locally. The pages show the Google-style Args, Returns, Raises, and Examples from the verified docstrings.
+- `docs/api/` is listed in `.gitignore`, so the generated HTML stays a local artifact. The commit records the source docstrings and the README.
+- The recorded documentation commit in the lesson lab is `b2e66d3`.
+
+### 5. Stage 6 Challenge
+In `challenge/teamlunch/`, add verified Google-style docstrings with Raises and runnable doctests to `teamlunch/delivery_schedule.py`, pass the ruff D rules and `pytest --doctest-modules`, and regenerate the pdoc HTML. Compare your file with `solution/teamlunch/teamlunch/delivery_schedule.py`.
+
+```bash
+cd ../solution/teamlunch
+ruff check --select F,D --config 'lint.pydocstyle.convention = "google"' \
+  teamlunch/delivery_schedule.py teamlunch/order_totals.py \
+  teamlunch/group_discounts.py teamlunch/receipt_formatter.py
+TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
+```
+
+**How this works:**
+- The solution documents `_next_business_day` and `schedule_delivery_date`, including `Raises: ValueError` for a naive timestamp.
+- The solution suite plus doctests reports **257 passed**.
