@@ -4405,3 +4405,58 @@ pytest -q tests/test_stage5_coverage_review.py
 - Strict mypy reports **Success: no issues found in 15 source files**.
 - After the mutation, the strengthened file reports **1 failed, 9 passed**. The failing test is `test_http_payment_notifier_sends_payment_payload`.
 - Restoring the file returns **10 passed**.
+
+---
+
+## Lesson 26 — Reading Tracebacks and Asking Copilot for Hypotheses
+
+**Folder:** `rebuild-2027/stage-06/lesson-26-reading-tracebacks-and-asking-copilot-for-hypotheses/`  
+**Resource:** `resources/debugging-loop-diagram.pdf` (1-page Evidence-First Debugging Loop Diagram)
+
+### 1. Trigger the Failure with a Full Traceback
+```bash
+cd rebuild-2027/stage-06/lesson-26-reading-tracebacks-and-asking-copilot-for-hypotheses/challenge/teamlunch
+pytest tests/test_order_totals_debug.py -k promo_tax_and_tip
+```
+
+**How this works:**
+- Running `pytest` without `--tb=line` prints the full 4-frame traceback so you can read it backward from the crash site to your application code.
+- Bottom line (error): `TypeError: '<' not supported between instances of 'str' and 'int'`.
+- Last frame: `teamlunch/pricing_engine.py:68` (`if quantity < 0 or unit_cents < 0:`).
+- Caller chain upward: `calculate_order_pricing` (`pricing_engine.py:102`) -> `build_checkout_summary` (`order_totals.py:33`) -> `test_order_totals_debug.py:17`.
+
+### 2. Ask Copilot for Ranked Hypotheses (Zero Edits) & Test Live in the REPL
+Paste the verbatim traceback into Copilot Chat with `#file:teamlunch/order_totals.py` and `#file:teamlunch/pricing_engine.py`, explicitly forbidding edits and requesting 3 ranked hypotheses with 1-line checks.
+
+```bash
+# Hypothesis 1 check (numeric strings from Order.from_dict?):
+python -c "from teamlunch.contracts import Order; \
+  o = Order.from_dict({'order_id': 'TL-2601', 'person': 'Ada', \
+  'lines': [{'item_id': 'jollof', 'quantity': 2, 'unit_price_cents': 1250}]}); \
+  print(o.lines, type(o.lines[0].quantity), type(o.lines[0].unit_price_cents))"
+
+# Hypothesis 2 check (wrong tuple field in extract_pricing_items?):
+python -c "from teamlunch.contracts import Order; \
+  from teamlunch.order_totals import extract_pricing_items; \
+  o = Order.from_dict({'order_id': 'TL-2601', 'person': 'Ada', \
+  'lines': [{'item_id': 'jollof', 'quantity': 2, 'unit_price_cents': 1250}]}); \
+  items = extract_pricing_items(o); print(items, type(items[0][0]))"
+```
+
+**How this works:**
+- Check 1 prints `<class 'int'> <class 'int'>` — rejecting the hypothesis that `Order.from_dict` left numeric strings.
+- Check 2 prints `[('jollof', 1250)] <class 'str'>` — confirming that `extract_pricing_items` passed `line.item_id` instead of `line.quantity`.
+
+### 3. Minimal Fix, Static Type Guard & Verification Gate
+In commit `8baf134`, `extract_pricing_items` in `teamlunch/order_totals.py` is fixed to return `[(line.quantity, line.unit_price_cents) for line in order.lines]` and its return type is tightened from `list[Any]` to `list[tuple[int, int]]`:
+
+```bash
+cd rebuild-2027/stage-06/lesson-26-reading-tracebacks-and-asking-copilot-for-hypotheses/solution/teamlunch
+pytest -v tests/test_order_totals_debug.py
+pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- All **3** targeted checkout summary tests and all **237** suite tests pass with zero deprecation warnings.
+- `mypy --disallow-untyped-defs teamlunch/` passes across **16 source files** — and temporarily swapping `line.quantity` back to `line.item_id` now triggers an immediate `mypy` type error on line 11 before `pytest` even runs.
