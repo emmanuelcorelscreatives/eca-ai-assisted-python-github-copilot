@@ -4042,3 +4042,94 @@ with patch.object(pe, 'apply_team_discount', side_effect=mutated):
 - **`mypy --disallow-untyped-defs teamlunch/`** confirms all **13 source files** remain clean.
 - **The live mutation check** proves that if the team-discount threshold regresses from `5` to `4`, `test_team_discount_boundary_requires_five_people` fails immediately with `AssertionError`.
 
+## Lesson 22 — Boundary Cases, Parameterized Tests and Expected Exceptions
+
+**Folder:** `rebuild-2027/stage-05/lesson-22-boundary-cases-parameterized-tests-and-expected-exceptions/`
+
+In Lesson 22, you use GitHub Copilot to add `@pytest.mark.parametrize` tests for zero, negative, and rounding cases across `teamlunch/billing.py` and `teamlunch/pricing_engine.py`, assert validation errors with anchored `pytest.raises(..., match=r"^...$")` patterns, catch five real edge-case gaps Copilot misses on its first pass, and verify with a live banker's-rounding mutation check.
+
+### 1. Inspect the Lesson 22 starter baseline
+
+```bash
+cd rebuild-2027/stage-05/\
+  lesson-22-boundary-cases-parameterized-tests-and-expected-exceptions/\
+  challenge/teamlunch
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- **`pytest` passes 150 existing tests** from Lesson 21 with zero warnings.
+- **`mypy --disallow-untyped-defs teamlunch/`** confirms all 13 source files remain strictly typed before adding new boundary tests.
+
+### 2. Commit 1 — Generate parameterized boundary and exception tests with Copilot Chat
+
+Open `teamlunch/billing.py` and `teamlunch/pricing_engine.py`, then run this prompt in Copilot Chat:
+
+```text
+Add parameterized boundary and exception tests in a new file
+tests/test_billing_pricing_boundaries.py using pytest.mark.parametrize and
+pytest.raises(..., match=...) covering zero, negative, and rounding cases for
+teamlunch/billing.py (percent_of_cents, split_bill_even, split_with_tip,
+apply_team_discount) and teamlunch/pricing_engine.py (validate_pricing_inputs,
+calculate_order_pricing). Run pytest after creating the file. Do not modify
+production code.
+```
+
+Stage and commit the initial draft as Commit 1 (193 tests passing):
+
+```bash
+git add tests/test_billing_pricing_boundaries.py
+git commit -m "test: add parameterized boundary and exception tests for billing and pricing"
+```
+
+### 3. Commit 2 — Catch missed edge cases and tighten `match=` regexes
+
+Audit Copilot's draft and fix five concrete edge-case gaps in Commit 2:
+
+1. **Exact `.49`/`.50` rounding threshold & banker's-rounding traps** in `percent_of_cents`: add `(49, 1, 0)`, `(50, 1, 1)`, `(5, 10, 1)`, and `(25, 10, 3)` (where Python's built-in `round(2.5)` returns `2` instead of half-up `3`).
+2. **Tiny-total remainder & dual-invalid precedence** in `split_bill_even`: add `(2, 5, [1, 1, 0, 0, 0])`, negative `num_people=-1`, and `(-10, 0)` proving `total_cents` validation fires first.
+3. **Zero subtotal with positive tip & error propagation** in `split_with_tip`: add `(0, 3, 15, [0, 0, 0])` plus negative `total_cents` and zero/negative `num_people` propagation.
+4. **Multi-item validation & negative headcount** in `validate_pricing_inputs`: add `headcount=-2` and two-item lists where the second item is negative (`[(2, 500), (1, -1)]`, `[(2, 500), (-1, 500)]`).
+5. **Exact `shares_cents` tuples, whitespace promo, and anchored `match=` regexes**: replace `sum(quote.shares_cents) == quote.total_cents` with exact tuples, test `promo="   "` with `headcount=4`, and anchor every `pytest.raises(ValueError, match=r"^...$")`.
+
+Stage and commit the hardened suite as Commit 2 (209 tests passing):
+
+```bash
+git add tests/test_billing_pricing_boundaries.py
+git commit -m "test: cover missed rounding, remainder, multi-item, and anchored exception cases"
+```
+
+### 4. Final verification gate & banker's-rounding mutation proof
+
+```bash
+python3 -m pytest -v tests/test_billing_pricing_boundaries.py
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+Run the live mutation sanity check to prove our parameterized rounding test catches a switch to Python's banker's `round()`:
+
+```bash
+PYTHONPATH=. python3 - <<'PY'
+from unittest.mock import patch
+import tests.test_billing_pricing_boundaries as tb
+
+tb.test_percent_of_cents_boundaries_and_rounding(25, 10, 3)
+print("Baseline half-up (25 * 10% -> 3): PASS")
+
+def bankers_round_percent(amount_cents: int, percent: int) -> int:
+    return round(amount_cents * percent / 100)
+
+with patch.object(tb, "percent_of_cents", side_effect=bankers_round_percent):
+    try:
+        tb.test_percent_of_cents_boundaries_and_rounding(25, 10, 3)
+        print("MUTATION MISSED!")
+    except AssertionError:
+        print("Mutation (banker's round: 2.5 -> 2) CAUGHT -> AssertionError!")
+PY
+```
+
+**How this works:**
+- **209/209 tests pass** in ~0.13s with zero deprecation warnings and zero `mypy` issues across all 13 source files.
+- **Replacing half-up integer math with Python's `round()`** turns `25 * 10% = 2.5` into `2` instead of `3`, immediately failing `test_percent_of_cents_boundaries_and_rounding(25, 10, 3)` with `AssertionError`.
