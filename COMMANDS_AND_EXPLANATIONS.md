@@ -4510,3 +4510,119 @@ mypy --disallow-untyped-defs teamlunch/
 - The targeted file reports **3 passed**.
 - The full suite reports **240 passed**.
 - `mypy --disallow-untyped-defs teamlunch/` reports success across **17 source files**.
+
+
+## Lesson 28 — Writing a Regression Test Before the Fix
+
+**Folder:** `rebuild-2027/stage-06/lesson-28-writing-a-regression-test-before-the-fix/`  
+**Resource:** `resources/regression-test-recipe.pdf` (1-page Regression Test Recipe)
+
+### 1. Read Issue #42 and Reproduce It
+```bash
+cd rebuild-2027/stage-06/\
+lesson-28-writing-a-regression-test-before-the-fix/\
+challenge/teamlunch
+pytest -v tests/test_delivery_schedule.py
+python -c "from datetime import datetime, timezone; \
+from teamlunch.delivery_schedule import schedule_delivery_date; \
+print(schedule_delivery_date(datetime(2027, 3, 9, 23, 30, \
+tzinfo=timezone.utc), utc_offset_hours=1))"
+```
+
+**How this works:**
+- `BUG_REPORT_ISSUE_42.md` says a Lagos customer (UTC+1) ordered at 23:30 UTC on Tuesday, 2027-03-09. Local time was 00:30 on Wednesday, 2027-03-10, before the 10:30 cutoff. Expected delivery date: `2027-03-10`. Actual: `2027-03-09`.
+- The Friday edge case is 23:30 UTC on 2027-03-12, which is 00:30 local Saturday and should roll to Monday, `2027-03-15`.
+- The three existing tests only cover daytime orders, so they pass: **3 passed**. The full starter suite reports **243 passed**.
+- The one-line reproduction prints `2027-03-09`, so the bug is confirmed on this machine before any production edit.
+- Why write the failing test first: it turns the ticket into an automated reproduction, the red-to-green flip proves the fix, and the test stays in the suite so the bug cannot return unnoticed.
+
+### 2. Draft the Regression Tests with Copilot Chat and Review Them
+In Copilot Chat, with `tests/test_delivery_schedule.py` open, the prompt names the bug ticket and the production file:
+
+```text
+From BUG_REPORT_ISSUE_42.md and
+teamlunch/delivery_schedule.py, draft 2 pytest
+regression tests named after issue_42 with exact
+date assertions for Tuesday 23:30 UTC -> 2027-03-10
+and Friday 23:30 UTC -> 2027-03-15.
+Do not edit production code.
+```
+
+**How this works:**
+- The prompt gives Copilot the ticket facts and forbids production edits, so the draft is a test, not a fix.
+- Review checklist: the test must fail for the right reason, the assertions must be exact `date` objects rather than loose checks, and the name must identify Issue #42.
+- Copilot's draft used names beginning `test_issue_42_midnight_crossing_...` and the ticket inputs `datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)` and `datetime(2027, 3, 12, 23, 30, tzinfo=timezone.utc)`.
+- The tests committed in the solution are:
+
+```python
+def test_issue_42_order_just_before_midnight_utc_uses_local_date() -> None:
+    """Issue #42: 23:30 UTC Tuesday is 00:30 local Wednesday (UTC+1) -> same local day."""
+    placed = datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 10)
+
+
+def test_issue_42_friday_before_midnight_utc_rolls_to_monday() -> None:
+    """Issue #42 edge case: 23:30 UTC Friday is 00:30 local Saturday -> Monday."""
+    placed = datetime(2027, 3, 12, 23, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 15)
+```
+
+- `placed` copies the ticket timestamp, including `tzinfo=timezone.utc`, so the test is the reported case rather than a nearby daytime case.
+- `== date(2027, 3, 10)` and `== date(2027, 3, 15)` are exact expected dates from the ticket.
+
+```bash
+pytest -v tests/test_delivery_schedule.py
+```
+
+**How this works:**
+- On the starter this reports **2 failed, 3 passed**.
+- The failures are readable: `AssertionError` because `date(2027, 3, 9) != date(2027, 3, 10)`, and March 12 does not equal March 15. The tests fail for the reported reason, not because of an import error or a crash.
+
+### 3. Apply the Minimal Fix and Verify
+Ask Copilot Chat for the minimal fix in `teamlunch/delivery_schedule.py`. The buggy line initializes the delivery date from the UTC date:
+
+```python
+delivery = utc_dt.date()
+```
+
+The fix uses the local date that was already computed for the cutoff check:
+
+```python
+delivery = local_dt.date()
+```
+
+**How this works:**
+- `utc_dt = placed_at_utc.astimezone(timezone.utc)` normalizes the timestamp.
+- `local_dt = utc_dt + timedelta(hours=utc_offset_hours)` is the customer's local time. The 10:30 cutoff already uses `local_dt`.
+- For daytime orders, `utc_dt.date()` and `local_dt.date()` are the same day, which is why the original three tests stayed green.
+- At 23:30 UTC with UTC+1, `local_dt` is 00:30 on the next calendar day, so starting from `utc_dt.date()` returns yesterday.
+- After the cutoff, the function still adds one day, and `_next_business_day` still skips Saturday and Sunday. That is why the Friday-night case lands on Monday.
+
+```bash
+pytest -v tests/test_delivery_schedule.py
+pytest -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- Targeted tests: **5 passed**.
+- Full suite: **245 passed**.
+- `mypy --disallow-untyped-defs teamlunch/`: **Success: no issues found in 18 source files**.
+
+### 4. Mutation Check and Commit
+```bash
+git checkout -- teamlunch/delivery_schedule.py
+pytest -v tests/test_delivery_schedule.py
+git checkout HEAD -- teamlunch/delivery_schedule.py
+pytest -v tests/test_delivery_schedule.py
+git diff teamlunch/delivery_schedule.py
+git add teamlunch/delivery_schedule.py tests/test_delivery_schedule.py
+git commit -m "fix(delivery): use local date for midnight-crossing orders (fixes #42)"
+git log -1 --stat
+```
+
+**How this works:**
+- `git checkout -- teamlunch/delivery_schedule.py` restores only the production file to the buggy `utc_dt.date()` version. The new regression tests stay in place.
+- Pytest turns red again with the same two AssertionErrors, while the three daytime tests still pass. That proves the new tests guard this bug.
+- Restoring the fix returns **5 passed**.
+- The recorded commit is `7b2aa3f` (`fix(delivery): use local date for midnight-crossing orders (fixes #42)`). `git log -1 --stat` shows both `teamlunch/delivery_schedule.py` and `tests/test_delivery_schedule.py`.
