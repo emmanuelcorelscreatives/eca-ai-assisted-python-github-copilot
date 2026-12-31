@@ -4256,7 +4256,7 @@ mypy --disallow-untyped-defs teamlunch/
 - Baseline starts at **217 passed**, 0 warnings, and clean strict `mypy` across **15 source files**.
 
 ### 2. Live Over-Mocking Demonstration (False Green vs. Real SQLite Failure)
-In Commit 1 (`582dd68`), Copilot generates `tests/test_payment_notifier.py` including an over-mocked test (`test_submit_order_with_notification_uses_mocked_boundaries`) that passes `MagicMock()` for `store`.
+In Commit 1 (`c6b6bb6`), Copilot generates `tests/test_payment_notifier.py` including an over-mocked test (`test_submit_order_with_notification_uses_mocked_boundaries`) that passes `MagicMock()` for `store`.
 
 Injecting a real bug — calling a nonexistent `store.flush_cache()` right after `store.save_order(order)` in `teamlunch/payment_notifier.py` — proves the trap directly inside `pytest`:
 
@@ -4276,7 +4276,7 @@ git checkout -- teamlunch/payment_notifier.py
 - The real `order_store` fixture backed by `tmp_path / "teamlunch_test.db"` runs against the actual `SQLiteOrderStore` class and fails immediately with `AttributeError: 'SQLiteOrderStore' object has no attribute 'flush_cache'`.
 
 ### 3. Refactored Suite: `FakePaymentNotifier` + Real `order_store` + Boundary `patch`
-In Commit 2 (`33f27ad`), we replace the over-mocked store test with a hand-written in-memory `FakePaymentNotifier(PaymentNotifier)` plus the real `order_store` fixture, and keep `unittest.mock.patch` strictly at the external HTTP boundary (`teamlunch.payment_notifier.urlopen`):
+In Commit 2 (`f7f2df0`), we replace the over-mocked store test with a hand-written in-memory `FakePaymentNotifier(PaymentNotifier)` plus the real `order_store` fixture, and keep `unittest.mock.patch` strictly at the external HTTP boundary (`teamlunch.payment_notifier.urlopen`):
 
 ```bash
 cd rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/solution/teamlunch
@@ -4286,6 +4286,62 @@ mypy --disallow-untyped-defs teamlunch/
 ```
 
 **How this works:**
-- **`HTTPPaymentNotifier` boundary tests (3 tests):** `patch("teamlunch.payment_notifier.urlopen", ...)` with a `BytesIO` JSON response, `side_effect=TimeoutError(...)`, and `side_effect=HTTPError(..., 503, ...)`, plus `urlopen_mock.assert_called_once_with(ANY, timeout=...)`. Zero live network calls.
-- **`submit_order_with_notification` workflow tests (4 tests):** use `FakePaymentNotifier` (records `(order_id, amount_cents, person)` in `self.sent` and replays scripted receipts or `PaymentNotificationError`s) paired with the real `order_store` fixture. Verifies `order_store.load_order("TL-100") == order`, retry-then-succeed, persistent outage with exact `caplog.at_level(logging.WARNING)` messages, and `max_retries=0`.
-- **Final check:** **224 passed in 0.22s**, 0 deprecation warnings, clean strict `mypy` across all 15 source files.
+- **`HTTPPaymentNotifier` boundary tests (3 tests):** `patch("teamlunch.payment_notifier.urlopen", ...)` supplies a mocked context-manager response whose `read()` returns JSON bytes, plus `side_effect=TimeoutError(...)` and `side_effect=HTTPError(..., 503, ...)`. `mock_urlopen.assert_called_once_with(ANY, timeout=...)` checks the call count and timeout without making live network calls.
+- **`submit_order_with_notification` workflow tests (4 tests):** use `FakePaymentNotifier` (records `(order_id, amount_cents, person)` in `self.sent` and replays scripted receipts or `PaymentNotificationError`s) paired with the real `order_store` fixture. Verifies `order_store.load_order(order.order_id) == order`, retry-then-succeed, persistent outage with `caplog.at_level(logging.WARNING)`, and `max_retries=0`.
+- **Final check:** **224 passed in 0.20s**, 0 deprecation warnings, clean strict `mypy` across all 15 source files.
+
+### 4. Line-by-Line: `FakePaymentNotifier`
+```python
+class FakePaymentNotifier(PaymentNotifier):
+    """In-memory notifier with scripted responses and recorded notifications."""
+
+    def __init__(self, responses=(), *additional_responses) -> None:
+        if additional_responses:
+            scripted_responses = (
+                list(responses) if isinstance(responses, (list, tuple)) else [responses]
+            ) + list(additional_responses)
+        elif isinstance(responses, (list, tuple)):
+            scripted_responses = list(responses)
+        else:
+            scripted_responses = [responses]
+        self.responses = scripted_responses
+        self.sent: list[tuple[str, int, str]] = []
+
+    def notify(self, order_id: str, amount_cents: int, person: str) -> str:
+        self.sent.append((order_id, amount_cents, person))
+        if not self.responses:
+            raise AssertionError("No scripted payment notification response")
+
+        response = self.responses.pop(0)
+        if isinstance(response, BaseException):
+            raise response
+        if isinstance(response, type) and issubclass(response, BaseException):
+            raise response()
+        return response
+```
+
+**How this works:**
+- `class FakePaymentNotifier(PaymentNotifier):` implements the same interface as the external client, so the checkout function cannot tell the test double apart from `HTTPPaymentNotifier`.
+- `def __init__(self, responses=(), *additional_responses) -> None:` accepts either a list of scripted outcomes or several individual outcomes.
+- `if additional_responses:` combines the first argument and any extra arguments into one list; the following `elif` and `else` branches convert a single list, tuple, or individual outcome into a list.
+- `self.responses = scripted_responses` stores the receipts and errors that this test wants the notifier to produce, in order.
+- `self.sent: list[tuple[str, int, str]] = []` creates a fresh record for each fake, so one test cannot see another test's notifications.
+- `self.sent.append((order_id, amount_cents, person))` records every attempt, including attempts that fail, allowing the test to count retries.
+- `if not self.responses:` followed by `raise AssertionError(...)` makes an unexpected extra call fail the test instead of silently succeeding.
+- `response = self.responses.pop(0)` takes the next scripted outcome.
+- The two `isinstance` checks raise a scripted exception instance or exception class, simulating a timeout or an unavailable service.
+- `return response` returns the scripted receipt ID for a successful notification.
+
+### 5. Repeat the Mutation Check Against the Fixed Suite
+In `solution/teamlunch/teamlunch/payment_notifier.py`, temporarily add `store.flush_cache()` directly after `store.save_order(order)` in `submit_order_with_notification`, then run:
+
+```bash
+pytest -q tests/test_payment_notifier.py -k succeeds
+pytest -q tests/test_payment_notifier.py
+```
+
+**How this works:**
+- `pytest -q tests/test_payment_notifier.py -k succeeds` selects only tests whose names contain `succeeds`. One test matches, and it fails with `AttributeError` because the real SQLite store has no `flush_cache` method.
+- `pytest -q tests/test_payment_notifier.py` runs all seven tests: the four workflow tests fail and the three HTTP boundary tests still pass.
+
+After seeing the failures, remove the added `store.flush_cache()` line and rerun `pytest -q tests/test_payment_notifier.py`. All seven tests should pass again.
