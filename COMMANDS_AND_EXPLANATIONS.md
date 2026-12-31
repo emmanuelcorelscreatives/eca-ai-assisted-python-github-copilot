@@ -4460,3 +4460,53 @@ mypy --disallow-untyped-defs teamlunch/
 **How this works:**
 - All **3** targeted checkout summary tests and all **237** suite tests pass with zero deprecation warnings.
 - `mypy --disallow-untyped-defs teamlunch/` passes across **16 source files** — and temporarily swapping `line.quantity` back to `line.item_id` now triggers an immediate `mypy` type error on line 11 before `pytest` even runs.
+
+
+## Lesson 27 — Debugging with Breakpoints, the Debugger and Copilot Chat
+
+**Folder:** `rebuild-2027/stage-06/lesson-27-debugging-with-breakpoints-the-debugger-and-copilot-chat/`  
+**Resource:** `resources/vscode-debugger-quick-reference.pdf` (1-page VS Code Debugger Quick Reference)
+
+### 1. Reproduce the Silent Logic Bug
+```bash
+cd rebuild-2027/stage-06/lesson-27-debugging-with-breakpoints-the-debugger-and-copilot-chat/challenge/teamlunch
+pytest -v tests/test_group_discounts_debug.py
+```
+
+**How this works:**
+- The starter computes each line discount before adding that line to `running_subtotal`.
+- There is no crash and no exception inside `teamlunch/group_discounts.py`. Two tests fail with wrong totals: `assert 200 == 300` and `assert 0 == 200`. One test, the below-threshold case, passes.
+- `.vscode/launch.json` launches `debugpy` with `module` set to `pytest` and `args` `["-v", "tests/test_group_discounts_debug.py"]`, `console` `integratedTerminal`, and `justMyCode` true. The Testing panel lists the three tests with **Debug Test**.
+
+### 2. Pause on the Failing Iteration
+In `apply_tiered_item_discounts`:
+- Put a logpoint on the assignment that follows `line_subtotal = quantity * unit_cents`, with the message `idx={idx} item={name} line={line_subtotal} running={running_subtotal}`. A logpoint on the assignment line itself fires before `line_subtotal` exists.
+- Put a conditional breakpoint on the discount line with condition `idx == 2`.
+- Add the Watch expression `running_subtotal + line_subtotal`.
+- Press F5 to launch **Pytest: Group Discounts Debug**.
+
+**How this works:**
+- The Debug Console logs iteration 0 (`jollof`, line 3000, running 0) and iteration 1 (`suya`, line 1500, running 3000) without pausing.
+- Execution pauses at `idx == 2`, item `plantain`, `line_subtotal` 1000. Variables show `running_subtotal` 4500 because the current line has not been added yet. Watch shows `running_subtotal + line_subtotal` = 5500, already past the 5000-cent threshold, while `discount` is 0.
+- F11 steps into `compute_line_discount_cents`. The Call Stack shows that function on top of `apply_tiered_item_discounts`, and `cumulative_subtotal` is 4500, so it returns 0.
+- Shift+F11 steps out and F10 steps over. In the Debug Console, `compute_line_discount_cents(line_subtotal, running_subtotal + line_subtotal)` returns 100.
+
+### 3. Ask Copilot Chat, Verify, and Apply the Minimal Fix
+Paste the observed values into Copilot Chat with `#file:teamlunch/group_discounts.py`: item plantain, `line_subtotal` 1000, `running_subtotal` 4500, `running_subtotal + line_subtotal` 5500, actual discount 0, expected discount 100. Ask why this happened and for the minimal fix.
+
+**How this works:**
+- Copilot's explanation matches the debugger: `running_subtotal` was incremented after the discount call, so the threshold-crossing item was evaluated against the old subtotal.
+- The minimal fix moves `running_subtotal += line_subtotal` one line earlier, above `discount = compute_line_discount_cents(...)`.
+- The recorded commit is `43b713b` (`fix: update running_subtotal before computing tiered line discount`).
+
+```bash
+cd rebuild-2027/stage-06/lesson-27-debugging-with-breakpoints-the-debugger-and-copilot-chat/solution/teamlunch
+pytest -v tests/test_group_discounts_debug.py
+pytest -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- The targeted file reports **3 passed**.
+- The full suite reports **240 passed**.
+- `mypy --disallow-untyped-defs teamlunch/` reports success across **17 source files**.
