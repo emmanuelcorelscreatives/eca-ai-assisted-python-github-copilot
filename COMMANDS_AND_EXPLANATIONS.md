@@ -4236,3 +4236,56 @@ PY
 **How this works:**
 - **217/217 tests pass** with zero deprecation warnings and clean `mypy` across all 14 source files.
 - **Every test receives its own `tmp_path / "teamlunch_test.db"`** and closes the SQLite connection automatically via `with SQLiteOrderStore(...) as store: yield store`.
+
+---
+
+## Lesson 24 — Mocks, Fakes and Testing External Services Safely
+
+**Folder:** `rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/`  
+**Resource:** `resources/mock-vs-fake-decision-card.pdf` (1-page decision card)
+
+### 1. Inspect the External Service Client & Starter Baseline
+```bash
+cd rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/challenge/teamlunch
+pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- `teamlunch/payment_notifier.py` defines three clean layers: `PaymentNotifier` (a `typing.Protocol`), `HTTPPaymentNotifier` (the thin `urllib.request.urlopen` webhook client), and `submit_order_with_notification` (saves the order to `SQLiteOrderStore` first, retries external notification up to `max_retries` times, logs a `WARNING` on every failure, and returns `CheckoutResult(notified=False, ...)` if all attempts fail so no confirmed lunch order is ever lost).
+- Baseline starts at **217 passed**, 0 warnings, and clean strict `mypy` across **15 source files**.
+
+### 2. Live Over-Mocking Demonstration (False Green vs. Real SQLite Failure)
+In Commit 1 (`582dd68`), Copilot generates `tests/test_payment_notifier.py` including an over-mocked test (`test_submit_order_with_notification_uses_mocked_boundaries`) that passes `MagicMock()` for `store`.
+
+Injecting a real bug — calling a nonexistent `store.flush_cache()` right after `store.save_order(order)` in `teamlunch/payment_notifier.py` — proves the trap directly inside `pytest`:
+
+```bash
+# Over-mocked MagicMock(store) test STILL PASSES GREEN despite broken code:
+pytest -v tests/test_payment_notifier.py -k mocked_boundaries
+
+# Real tmp_path SQLiteOrderStore test FAILS IMMEDIATELY with AttributeError:
+pytest -v tests/test_payment_notifier.py -k retries
+
+# Restore production file:
+git checkout -- teamlunch/payment_notifier.py
+```
+
+**How this works:**
+- `MagicMock()` silently invents any attribute accessed on it (`store.flush_cache()`), returning another mock and letting broken production code pass green.
+- The real `order_store` fixture backed by `tmp_path / "teamlunch_test.db"` runs against the actual `SQLiteOrderStore` class and fails immediately with `AttributeError: 'SQLiteOrderStore' object has no attribute 'flush_cache'`.
+
+### 3. Refactored Suite: `FakePaymentNotifier` + Real `order_store` + Boundary `patch`
+In Commit 2 (`33f27ad`), we replace the over-mocked store test with a hand-written in-memory `FakePaymentNotifier(PaymentNotifier)` plus the real `order_store` fixture, and keep `unittest.mock.patch` strictly at the external HTTP boundary (`teamlunch.payment_notifier.urlopen`):
+
+```bash
+cd rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/solution/teamlunch
+pytest -v tests/test_payment_notifier.py
+pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- **`HTTPPaymentNotifier` boundary tests (3 tests):** `patch("teamlunch.payment_notifier.urlopen", ...)` with a `BytesIO` JSON response, `side_effect=TimeoutError(...)`, and `side_effect=HTTPError(..., 503, ...)`, plus `urlopen_mock.assert_called_once_with(ANY, timeout=...)`. Zero live network calls.
+- **`submit_order_with_notification` workflow tests (4 tests):** use `FakePaymentNotifier` (records `(order_id, amount_cents, person)` in `self.sent` and replays scripted receipts or `PaymentNotificationError`s) paired with the real `order_store` fixture. Verifies `order_store.load_order("TL-100") == order`, retry-then-succeed, persistent outage with exact `caplog.at_level(logging.WARNING)` messages, and `max_retries=0`.
+- **Final check:** **224 passed in 0.22s**, 0 deprecation warnings, clean strict `mypy` across all 15 source files.
