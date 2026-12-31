@@ -22,4 +22,4 @@ def test_format_receipt_time_daytime() -> None:
 
 def test_format_receipt_summary_currency_label() -> None:
     """Receipt summary line formats order ID and dollar total."""
-    assert format_receipt_summary("ORD-104", 18.5) == "Order ORD-104 | Total: $18.50"
+    assert format_receipt_summary("ORD-104", 18.5) == "Order ORD-104 | Total (USD): $18.50"
