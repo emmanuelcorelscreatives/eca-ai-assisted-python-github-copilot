@@ -4930,3 +4930,92 @@ git status
 
 ### 6. Practice
 In `challenge/teamlunch/`, repeat the same task in Ask, then in Plan, then with Implement Plan. Compare `git status` after each mode. Use the Ask vs Plan vs Agent card to decide which mode fits the next task. Compare your files with `solution/teamlunch/`.
+
+
+## Lesson 32 — Plan First: Designing a Feature with the Plan Agent
+
+**Folder:** `rebuild-2027/stage-07/lesson-32-plan-first-designing-a-feature-with-the-plan-agent/`  
+**Resource:** `resources/plan-template.pdf` (1-page Plan template)
+
+### 1. Plan Before Any File Changes
+Lesson 31 showed that Ask answers, Plan designs, and Agent changes the project. Lesson 32 stays with Plan long enough to review and refine the design.
+
+A useful plan names:
+- the problem in one sentence
+- the files it expects to touch
+- the steps in order, including the helper to reuse
+- the checks that prove the work is done
+- the behavior that must not change
+
+If a step is vague, refine the plan while the files are still untouched.
+
+### 2. The Group-Order Feature
+TeamLunch already has `split_bill_even` in `teamlunch/billing.py`. It splits an integer cent total across a number of people and gives leftover cents to the first people.
+
+The new helper should return one share per named person:
+
+```python
+def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
+    """Split a total evenly and pair each person with their share in input order."""
+    shares = split_bill_even(total_cents, len(people))
+    return list(zip(people, shares))
+```
+
+The plan should reuse `split_bill_even`, keep the names in input order, reject an empty list and a negative total, add focused tests, and leave `split_bill_even` and `split_with_tip` unchanged. One remainder check is 1000 cents across three people, expecting 334, 333, and 333.
+
+### 3. Switch Agent to Plan and Send the Request
+Keep **Agent** selected. Open the Agent mode control under the chat input and change **Interactive** to **Plan**. Then send a request such as:
+
+```text
+Design split_group_order(total_cents, people) for a TeamLunch
+group order. Reuse split_bill_even, pair each name with its
+share, and include focused tests. Do not edit any files yet.
+```
+
+**How this works:**
+- Plan is an Agent mode, in the menu under the chat input, next to Interactive.
+- Plan may ask a clarifying question before it writes the plan.
+- Do not approve implementation yet.
+
+### 4. Read the Full Plan
+When the review panel appears, choose **Open Full Plan** and read the plan line by line. Look for the function name, the inputs, the return value, the remainder rule, and the tests. Also look for anything the plan invented, or any existing function it wants to rewrite.
+
+```bash
+git status
+```
+
+**How this works:**
+- In the Lesson 32 recording, `git status` stayed clean while the plan was open, because Plan designs and does not edit.
+- The refined plan reused `split_bill_even` without another remainder algorithm, kept the original name order, and named `teamlunch/billing.py` and `tests/test_billing.py`.
+
+### 5. Refine the Plan with Feedback
+Use the feedback box on the review panel, then **Submit Feedback**. Ask for the missing corrections:
+
+- Reuse `split_bill_even` instead of writing a second remainder algorithm.
+- Keep each name paired with its share in the original order.
+- Add a focused test for 1000 cents across three people, expecting 334, 333, and 333.
+- Leave `split_bill_even` and `split_with_tip` unchanged.
+- Raise `ValueError` for an empty list of people.
+
+Read the updated plan again and compare it with those requests. The files should still be unchanged.
+
+### 6. Hand the Refined Plan to Agent
+On the review panel, the main button is **Implement Plan**. The dropdown beside it offers **Implement with Autopilot** and **Approve Plan Only**. **Approve Plan Only** accepts the design without starting the edits.
+
+Choose **Implement Plan** so Agent receives the refined design. Watch which files Agent opens. Do not treat the handoff as the finished feature. Lesson 33 follows the implementation through multi-file edits, terminal commands, and self-correction.
+
+The recorded Agent result, after the handoff, adds `split_group_order` and focused tests. Verify that result yourself:
+
+```bash
+cd rebuild-2027/stage-07/lesson-32-plan-first-designing-a-feature-with-the-plan-agent/solution
+TZ=UTC pytest -q tests/test_billing.py
+git diff --stat
+```
+
+**How this works:**
+- The recorded change touched 2 files, with 34 insertions and 1 deletion.
+- The focused billing tests in the solution report **16 passed**.
+- The challenge starter still reports **12 passed**, and it does not contain `split_group_order`.
+
+### 7. Practice
+In `challenge/teamlunch/`, switch to Plan, ask for the group-order design, read the full plan, refine it, and confirm `git status` is clean before you choose **Implement Plan**. Fill in the Plan template from the lesson resources. Compare your files with `solution/`.
