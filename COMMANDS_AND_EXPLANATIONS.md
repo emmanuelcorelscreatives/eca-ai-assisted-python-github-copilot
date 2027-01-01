@@ -5762,3 +5762,40 @@ Verified live results at `53c9b30`:
 The draft pull request was left unmerged, and workflows awaiting approval were not approved.
 
 See `rebuild-2027/stage-09/lesson-43-steering-a-cloud-session-and-reviewing-the-pull-request-it-opens/resources/copilot-pr-review-checklist.pdf`.
+
+
+---
+
+## Lesson 44 — Continuing Cloud Sessions Across VS Code, the Copilot App and Mobile
+
+**Stage 9 — Copilot in the Cloud: Delegating Issues to Pull Requests**
+
+Cloud sandbox sessions decouple execution from any single device or window so you can start work in one Copilot client and pick up or steer the exact same session in another without copying files or repeating repository context.
+
+### Four-Client Handoff Flow & Entry Points
+
+- **VS Code:** Open the **Agents** window (`Open Agents Window`) or **Chat → Sessions** panel with **Environment → Cloud**. Keep `chat.remoteAgentHostsEnabled` enabled (on by default).
+- **GitHub Copilot App:** Left sidebar grouped by repository; choose Environment (`This computer` vs. `Cloud`), Workspace (`New worktree` vs. `Current checkout`), and Session Mode (`Interactive`, `Plan`, or `Autopilot`).
+- **GitHub Mobile:** Tap the Copilot icon (bottom-right) → **Agent sessions** to filter Open/Merged tasks, steer running sessions, or tap **New Session** with the Cloud sandbox default.
+- **GitHub.com & Copilot CLI:** Visit `github.com/copilot` (*"Pick up where you left off"*) or the repository **Agents** tab; in Copilot CLI, run `/sessions` (Remote tab), `/resume`, or `copilot --connect=<session-or-task-id>`.
+
+### Visibility, Sharing & Environment Rules
+
+- **Choose Cloud upfront:** You cannot switch a session's environment after it starts.
+- **Cloud sessions** are shared by default on the repository **Agents** tab (`All sessions`) and can be stopped (preserving pushed commits) and archived, not deleted.
+- **Local sessions** (VS Code, Copilot app, CLI, JetBrains) are private by default and can be deleted.
+- **Cloud Session vs. GitHub Environments vs. SSH/Dev Tunnels:** Cloud sessions require no local machine online; GitHub Environments require your machine and Agent Host to remain running; SSH/Dev Tunnels provide VS Code-specific remote access.
+
+### Verified Live VS Code Continuity Run
+
+```bash
+cd rebuild-2027/stage-07/lesson-35-stage-7-finale-build-a-feature-end-to-end-with-plan-and-agent-mode/solution/teamlunch
+git status --short && echo CLEAN_WORKSPACE
+pytest -q
+```
+
+- **Turn 1 (Agents window, Cloud sandbox):** Read-only TeamLunch exploration finished **7 steps in 28s**, summarizing modules, tracing order validation/formatting, and proposing 3 improvements (`order_totals.py`, `order_history.py`, `order_store.py`).
+- **Turn 2 (Second VS Code window, Chat → Sessions):** Resumed the exact same cloud session and steered improvement #2 into a concrete implementation plan with affected files, 3 acceptance criteria, and 3 focused pytest cases in **8s** with zero repeated file paths.
+- **Bidirectional sync & local checks:** Turn 2 synced back to the Agents window; PR #11's cloud session log opened inside signed-in VS Code; local workspace remained clean (`CLEAN_WORKSPACE`, **260 passed in 0.47s**).
+
+See `rebuild-2027/stage-09/lesson-44-continuing-cloud-sessions-across-vs-code-the-copilot-app-and-mobile/resources/cross-client-cloud-sessions-guide.pdf`.
