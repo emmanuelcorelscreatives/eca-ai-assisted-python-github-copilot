@@ -1,0 +1,100 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2083 >>
+stream
+BT /F2 18 Tf 54 738.0 Td (Automatic Reviews, Re-Reviews & Copilot PR) Tj ET
+BT /F2 18 Tf 54 713.7 Td (Summaries \(2027\)) Tj ET
+BT /F1 12 Tf 54 683.4 Td (Stage 8, Lesson 39 ? Emmanuel Corels Academy | Official GitHub Docs Reference) Tj ET
+BT /F1 11 Tf 54 659.2 Td (1. Automatic Copilot Code Reviews \(Two Independent Scopes\)) Tj ET
+BT /F1 11 Tf 54 644.4 Td (Personal Settings: Profile -> Copilot settings -> Code review -> Automatic Copilot) Tj ET
+BT /F1 11 Tf 54 629.5 Td (code review) Tj ET
+BT /F1 11 Tf 54 614.6 Td (\(Available on Copilot Pro, Pro+, Max, Business, Enterprise; not managed user) Tj ET
+BT /F1 11 Tf 54 599.8 Td (accounts\).) Tj ET
+BT /F1 11 Tf 54 584.9 Td (Repository Branch Ruleset: Settings -> Rulesets -> New ruleset -> New branch ruleset) Tj ET
+BT /F1 11 Tf 54 570.1 Td (->) Tj ET
+BT /F1 11 Tf 54 555.2 Td (Enforcement Status: Active -> Target branches -> Automatically request Copilot code) Tj ET
+BT /F1 11 Tf 54 540.4 Td (review.) Tj ET
+BT /F1 11 Tf 54 525.5 Td (Note: If user settings + repo/org rulesets both apply, Copilot posts a single) Tj ET
+BT /F1 11 Tf 54 510.7 Td (review.) Tj ET
+BT /F1 11 Tf 54 495.8 Td (User settings cannot disable push or draft reviews enabled by a repository or org) Tj ET
+BT /F1 11 Tf 54 481.0 Td (ruleset.) Tj ET
+BT /F2 9 Tf 57.0 454.1 Td (Ruleset / Setting Option) Tj ET
+BT /F2 9 Tf 225.0 454.1 Td (Default) Tj ET
+BT /F2 9 Tf 393.0 454.1 Td (When to Enable) Tj ET
+0.85 G 54 448.1 m 558 448.1 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 436.1 Td (Automatically request Copilot ) Tj ET
+BT /F1 9 Tf 225.0 436.1 Td (Off) Tj ET
+BT /F1 9 Tf 393.0 436.1 Td (Enable on default branch to re) Tj ET
+0.85 G 54 430.1 m 558 430.1 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 418.1 Td (Review new pushes) Tj ET
+BT /F1 9 Tf 225.0 418.1 Td (Off) Tj ET
+BT /F1 9 Tf 393.0 418.1 Td (Enable when you want automatic) Tj ET
+0.85 G 54 412.1 m 558 412.1 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 400.1 Td (Review draft pull requests) Tj ET
+BT /F1 9 Tf 225.0 400.1 Td (Off) Tj ET
+BT /F1 9 Tf 393.0 400.1 Td (Enable only if you want early ) Tj ET
+0.85 G 54 394.1 m 558 394.1 l 0.5 w S 0 G
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1869 >>
+stream
+BT /F2 18 Tf 54 738.0 Td (Re-Reviews, Copilot PR Summaries & TeamLunch Lab) Tj ET
+BT /F1 12 Tf 54 707.7 Td (Official GitHub Docs: use-code-review &) Tj ET
+BT /F1 12 Tf 54 691.5 Td (creating-a-pull-request-summary-with-github-copilot) Tj ET
+BT /F1 11 Tf 54 667.3 Td (2. Re-Reviews \(Manual vs Automatic\):) Tj ET
+BT /F1 11 Tf 54 652.4 Td (- Without 'Review new pushes', pushing new commits does NOT trigger an automatic) Tj ET
+BT /F1 11 Tf 54 637.6 Td (re-review.) Tj ET
+BT /F1 11 Tf 54 622.7 Td (- Manual re-review: click the re-request button next to Copilot in the PR Reviewers) Tj ET
+BT /F1 11 Tf 54 607.9 Td (menu.) Tj ET
+BT /F1 11 Tf 54 593.0 Td (- Official caveat: Copilot may repeat previously dismissed or downvoted comments on) Tj ET
+BT /F1 11 Tf 54 578.2 Td (re-review.) Tj ET
+BT /F1 11 Tf 54 563.3 Td (  - Cost note: Every automatic or manual re-review consumes AI credits again.) Tj ET
+BT /F1 11 Tf 54 548.5 Td () Tj ET
+BT /F1 11 Tf 54 533.6 Td (3. Copilot Pull Request Summaries \(Not available on Copilot Free\):) Tj ET
+BT /F1 11 Tf 54 518.8 Td (- Open PR description or comment box -> click Copilot icon in header -> click) Tj ET
+BT /F1 11 Tf 54 503.9 Td (Summary.) Tj ET
+BT /F1 11 Tf 54 489.1 Td (- Official note: Copilot ignores existing description text; start from a blank) Tj ET
+BT /F1 11 Tf 54 474.2 Td (description, then add human context.) Tj ET
+BT /F1 11 Tf 54 459.4 Td () Tj ET
+BT /F1 11 Tf 54 444.5 Td (4. TeamLunch Lab \(branch: feature/pr-39-auto-review-and-summary\):) Tj ET
+BT /F1 11 Tf 54 429.7 Td (- Initial PR: delivery_fee_cents missing distance_km < 0 check \(7 passed in) Tj ET
+BT /F1 11 Tf 54 414.8 Td (test_delivery_schedule.py, 257 total\).) Tj ET
+BT /F1 11 Tf 54 400.0 Td (- Follow-up fix commit: add ValueError guard + regression test \(8 passed in) Tj ET
+BT /F1 11 Tf 54 385.1 Td (test_delivery_schedule.py, 258 total\).) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000002537 00000 n 
+0000002673 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+4594
+%%EOF

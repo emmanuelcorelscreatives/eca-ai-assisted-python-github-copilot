@@ -5479,3 +5479,51 @@ git diff --stat
 ```
 
 After fixes: **255 passed**, **All checks passed!** in Ruff, and **Success: no issues found in 19 source files** in Mypy. See `resources/effort-level-and-severity-guide.pdf` for the downloadable team reference sheet.
+
+---
+
+## Lesson 39 — Automatic Reviews, Re-Reviews and Copilot Pull Request Summaries
+
+**Folder:** `rebuild-2027/stage-08/lesson-39-automatic-reviews-re-reviews-and-copilot-pull-request-summaries/`
+
+### 1. Enable Automatic Copilot Code Reviews
+GitHub provides two independent scopes for automatic Copilot code reviews (Official GitHub Docs: *Configuring code review by GitHub Copilot*):
+
+- **Personal settings** (Copilot Pro, Pro+, Max, Business, Enterprise; not managed user accounts): click your profile picture -> **Copilot settings** -> **Code review** -> enable **Automatic Copilot code review**, plus optional **Review new pushes** and **Review draft pull requests**.
+- **Repository branch ruleset** (team-wide): **Settings** -> **Rulesets** -> **New ruleset** -> **New branch ruleset** -> set **Enforcement Status** to **Active** -> add **Target branches** (for example, default branch) -> under **Branch rules**, select **Automatically request Copilot code review**, plus optional **Review new pushes** and **Review draft pull requests** -> click **Create**.
+
+If multiple sources apply (user settings + repository/organization rulesets), Copilot still posts a **single review**. User settings cannot disable push or draft reviews enabled by a ruleset.
+
+### 2. Re-Reviews on Follow-Up Pushes
+By default, Copilot reviews a pull request once. Pushing new commits does not trigger a re-review unless **Review new pushes** is enabled:
+
+- **Manual re-review:** click the re-request button next to Copilot's name in the pull request **Reviewers** menu.
+- **Automatic re-review:** enable **Review new pushes** in the automatic review ruleset or personal settings.
+- **Caveats:** every re-review consumes AI credits again, and Copilot may repeat comments even if they were previously resolved or downvoted.
+
+### 3. Generate a Copilot Pull Request Summary
+Available on paid GitHub Copilot plans (not Copilot Free): open a pull request description or comment box, select the **Copilot** icon in the field header, and click **Summary**. Copilot does not take existing description text into account, so start from a blank description, then verify every line against `git diff` and tests before saving.
+
+### 4. Live TeamLunch Lab Commands
+Branch: `feature/pr-39-auto-review-and-summary`
+
+```bash
+git branch --show-current && git log -n 2 --oneline
+git diff master..HEAD --stat
+git --no-pager diff master..HEAD -- teamlunch/delivery_schedule.py
+python -m pytest -q tests/test_delivery_schedule.py
+```
+
+Initial PR baseline: **7 passed** in `tests/test_delivery_schedule.py` (**257 passed** total), while Copilot flags the missing `distance_km < 0` guard in `delivery_fee_cents`.
+
+After adding `if distance_km < 0: raise ValueError("distance_km must be non-negative")` and `test_delivery_fee_rejects_negative_distance`:
+
+```bash
+python -m pytest -q tests/test_delivery_schedule.py
+python -m pytest -q
+git add -A && git commit -m "fix(pr-39): reject negative distance_km and add regression test"
+git log -n 3 --oneline && git --no-pager diff HEAD~1..HEAD --stat
+git diff master..HEAD --stat
+```
+
+Verified result: **8 passed** in `tests/test_delivery_schedule.py` and **258 passed** across the full suite. See `resources/automatic-review-and-pr-summary-guide.pdf` for the downloadable reference sheet.

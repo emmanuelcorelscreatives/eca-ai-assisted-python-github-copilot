@@ -1,0 +1,23 @@
+{
+  "name": "TeamLunch Main — Automatic Copilot Code Review",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "~DEFAULT_BRANCH"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "copilot_code_review",
+      "parameters": {
+        "automatically_request_copilot_code_review": true,
+        "review_new_pushes": true,
+        "review_draft_pull_requests": false
+      }
+    }
+  ]
+}
