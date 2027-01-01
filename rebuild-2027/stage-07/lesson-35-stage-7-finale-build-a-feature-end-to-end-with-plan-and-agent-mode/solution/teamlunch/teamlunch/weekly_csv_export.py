@@ -14,7 +14,7 @@ def export_weekly_orders_csv(
     *,
     include_total_row: bool = False,
 ) -> str:
-    """Return daily weekly order totals as CSV."""
+    """Return daily weekly order totals as CSV; optionally append TOTAL when valid days exist."""
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(("day", "total_cents", "formatted_total"))
