@@ -5647,3 +5647,58 @@ Verified live results on PR #9:
 - `mypy teamlunch/receipt_formatter.py`: **Success: no issues found in 1 source file**
 
 See `rebuild-2027/stage-09/lesson-41-copilot-in-the-cloud-explained/resources/copilot-in-the-cloud-architecture-guide.pdf`.
+
+## Lesson 42 — Writing Good Issues and Assigning Them to Copilot
+
+**Stage 9 — Copilot in the Cloud: Delegating Issues to Pull Requests**
+
+### 1. Treat the Assigned Issue as a Prompt
+GitHub's best practices for Copilot cloud tasks say to treat the issue you assign as a prompt. A Copilot-ready issue has four blocks:
+
+1. **Problem / Goal** — the behavior to add or fix, in plain language.
+2. **Target Files** — exact paths to create or edit, plus existing helpers to reuse.
+3. **Acceptance Criteria** — function signature, edge cases, and required unit tests.
+4. **Non-Goals & Verification** — what not to change, and the commands that prove the change.
+
+Reusable template in this lesson: `rebuild-2027/stage-09/lesson-42-writing-good-issues-and-assigning-them-to-copilot/templates/copilot-task.md`. Copy it to `.github/ISSUE_TEMPLATE/copilot-task.md` in a repository that should offer it when someone opens a new issue.
+
+Delegate bounded work: a reproducible bug, a self-contained feature, tests, or docs. Keep complex refactors, security or personal-data changes, ambiguous requirements, and learning tasks for yourself.
+
+### 2. Live Workflow Trace (Issue #10 -> Draft PR #11)
+- **GitHub Issue #10:** `feat(teamlunch): add weekly_csv_export module for weekly lunch orders CSV (Lesson 42)`
+  - Created live in VS Code with Command Palette, **GitHub Issues: Create Issue**.
+  - Assigned live from the GitHub sidebar via **Right-click -> Assign to Coding Agent**.
+- **Draft Pull Request #11:** `Add weekly lunch orders CSV export` on branch `copilot/feat-teamlunch-add-weekly-csv-export-module` (linked `Fixes #10`).
+- **Commits:**
+  - `82693a5` — `Initial plan`
+  - `618063a` — `Add weekly orders CSV export`
+- **Cloud session:** finished in 18 steps; 5 targeted tests passed; full suite 265 passed; zero CodeQL alerts; 2 files changed.
+
+This feature is separate from Lesson 41, which added `format_weekly_csv_row` through Issue #8 and draft PR #9.
+
+### 3. What Copilot Added
+- `teamlunch/weekly_csv_export.py` — 19 lines. `export_weekly_orders_csv(rows: Sequence[ReportRow]) -> str` uses `csv.writer` with `lineterminator="\n"`, writes the header `day,total_cents,formatted_total`, and reuses `weekly_summary` and `format_price`.
+- `tests/test_weekly_csv_export.py` — 5 tests: first-seen day order, empty input, skipped empty or missing items, missing or blank days, and CSV quoting for special day labels.
+
+### 4. Local Checkout & Verification Commands
+Check out draft PR #11 in VS Code, then verify in the integrated terminal from the TeamLunch solution folder:
+
+```bash
+git log -3 --oneline
+git diff --stat origin/main
+cd rebuild-2027/stage-07/lesson-35-stage-7-finale-build-a-feature-end-to-end-with-plan-and-agent-mode/solution/teamlunch
+python -m pytest -q tests/test_weekly_csv_export.py
+python -m pytest -q
+python -m mypy --disallow-untyped-defs teamlunch/weekly_csv_export.py
+```
+
+Verified live results on PR #11:
+- `git log`: `618063a Add weekly orders CSV export` and `82693a5 Initial plan`
+- `git diff --stat origin/main`: **2 files changed, 72 insertions, 0 deletions**
+- focused pytest: **5 passed in 0.03s**
+- full suite: **265 passed in 0.58s**
+- strict mypy: **Success: no issues found in 1 source file**
+
+The draft pull request was left unmerged, and workflows awaiting approval were not approved.
+
+See `rebuild-2027/stage-09/lesson-42-writing-good-issues-and-assigning-them-to-copilot/resources/copilot-issue-template.pdf`.
