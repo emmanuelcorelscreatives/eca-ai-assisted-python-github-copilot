@@ -5932,80 +5932,6 @@ See `rebuild-2027/stage-10/lesson-47-path-specific-instructions-and-agents-md/` 
 
 ---
 
-## Lesson 49 — Custom Agents, Agent Skills and Hooks (Stage 10, Lesson 4)
-
-### 1. Read-Only Reviewer Custom Agent (`.github/agents/read-only-reviewer.agent.md`)
-
-Restrict a specialist agent to read-only tools at the Copilot harness level so it physically cannot modify files or run terminal commands:
-
-```markdown
----
-name: Read-Only Reviewer
-description: Review TeamLunch Python code for edge cases, integer-cent bugs, and missing tests without editing files
-tools: ['read', 'search']
----
-
-Review the requested Python module and its related tests.
-Focus on integer-cent invariants, missing pytest coverage, and error handling.
-Report concise, actionable findings with exact file paths and line numbers.
-Do not edit any files or run terminal commands.
-```
-
-### 2. Portable Agent Skill Folder (`.github/skills/release-notes/`)
-
-Package reusable instructions alongside a bundled output template (`SKILL.md` + `template.md`) following the open Agent Skills standard (portable across VS Code, Copilot CLI, and Codex):
-
-```markdown
----
-name: release-notes
-description: Generate categorized TeamLunch release notes from recent git commits and changed modules. Use when preparing a changelog or release summary.
----
-
-# TeamLunch Release Notes Skill
-1. Inspect recent commits and customization files (`.github/`, `AGENTS.md`, `teamlunch/`, `tests/`).
-2. Follow the exact structure in [template.md](./template.md).
-3. Group changes under **Added**, **Changed**, and **Verification** with concrete file paths.
-```
-
-### 3. Deterministic PostToolUse Formatter Hook (`.github/hooks/format-after-edit.json`)
-
-Automatically run `ruff format` after Copilot edits a Python file without relying on the model to remember:
-
-```json
-{
-  "version": 1,
-  "hooks": {
-    "postToolUse": [
-      {
-        "type": "command",
-        "command": "python3 .github/hooks/format_python.py",
-        "timeoutSec": 15
-      }
-    ]
-  }
-}
-```
-
-Add `.github/hooks/format-hook.log` to `.gitignore`.
-
-### Local Verification Commands (VS Code Integrated Terminal)
-
-```bash
-.venv/bin/ruff format --check teamlunch/format_hook_demo.py .github/hooks/format_python.py
-TZ=UTC .venv/bin/pytest -q
-cat .github/hooks/format-hook.log
-git status -s
-```
-
-- **Formatter check:** `2 files already formatted` (after `postToolUse` automatically formatted `teamlunch/format_hook_demo.py` on `apply_patch`)
-- **Full TeamLunch regression suite:** `271 passed in 0.34s`
-- **Hook audit log:** recorded `postToolUse | tool=apply_patch | formatted=teamlunch/format_hook_demo.py`
-
-See `rebuild-2027/stage-10/lesson-49-custom-agents-agent-skills-and-hooks/` for templates, the 1-page `resources/customization-cheat-sheet.pdf`, challenge, and verified solution.
-
-
----
-
 ## Lesson 48 — Reusable Prompt Files for Tests, Reviews and Docs (Stage 10)
 
 Store repeatable, on-demand Copilot workflows as version-controlled Markdown files under `.github/prompts/*.prompt.md`. Unlike always-on repository instructions (`.github/copilot-instructions.md`) or glob-matched path instructions (`.github/instructions/*.instructions.md`), prompt files only run when you invoke them via `/<name>` in VS Code Chat (Local harness), the Editor Play button, or `Chat: Run Prompt`.
@@ -6078,3 +6004,77 @@ TZ=UTC .venv/bin/pytest -q
 - **Read-only guardrails verified:** `git status -s` shows only `.github/prompts/`, `docs/group_discounts.md`, and `tests/test_group_discounts_prompt.py` (0 edits to `teamlunch/`)
 
 See `rebuild-2027/stage-10/lesson-48-reusable-prompt-files-for-tests-reviews-and-docs/` for templates, the 1-page `resources/stage-10-prompt-file-pack.pdf`, challenge, and verified solution.
+
+---
+
+## Lesson 49 — Custom Agents, Agent Skills and Hooks (Stage 10, Lesson 4)
+
+### 1. Read-Only Reviewer Custom Agent (`.github/agents/read-only-reviewer.agent.md`)
+
+Restrict a specialist agent to read-only tools at the Copilot harness level so it physically cannot modify files or run terminal commands:
+
+```markdown
+---
+name: Read-Only Reviewer
+description: Review TeamLunch Python code for edge cases, integer-cent bugs, and missing tests without editing files
+tools: ['read', 'search']
+---
+
+Review the requested Python module and its related tests.
+Focus on integer-cent invariants, missing pytest coverage, and error handling.
+Report concise, actionable findings with exact file paths and line numbers.
+Do not edit any files or run terminal commands.
+```
+
+### 2. Portable Agent Skill Folder (`.github/skills/release-notes/`)
+
+Package reusable instructions alongside a bundled output template (`SKILL.md` + `template.md`) following the open Agent Skills standard (portable across VS Code, Copilot CLI, and Codex):
+
+```markdown
+---
+name: release-notes
+description: Generate categorized TeamLunch release notes from recent git commits and changed modules. Use when preparing a changelog or release summary.
+---
+
+# TeamLunch Release Notes Skill
+1. Inspect recent commits and customization files (`.github/`, `AGENTS.md`, `teamlunch/`, `tests/`).
+2. Follow the exact structure in [template.md](./template.md).
+3. Group changes under **Added**, **Changed**, and **Verification** with concrete file paths.
+```
+
+### 3. Deterministic PostToolUse Formatter Hook (`.github/hooks/format-after-edit.json`)
+
+Automatically run `ruff format` after Copilot edits a Python file without relying on the model to remember:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/format_python.py",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}
+```
+
+Add `.github/hooks/format-hook.log` to `.gitignore`.
+
+### Local Verification Commands (VS Code Integrated Terminal)
+
+```bash
+.venv/bin/ruff format --check teamlunch/format_hook_demo.py .github/hooks/format_python.py
+TZ=UTC .venv/bin/pytest -q
+cat .github/hooks/format-hook.log
+git status -s
+```
+
+- **Formatter check:** `2 files already formatted` (after `postToolUse` automatically formatted `teamlunch/format_hook_demo.py` on `apply_patch`)
+- **Full TeamLunch regression suite:** `271 passed in 0.34s`
+- **Hook audit log:** recorded `postToolUse | tool=apply_patch | formatted=teamlunch/format_hook_demo.py`
+
+See `rebuild-2027/stage-10/lesson-49-custom-agents-agent-skills-and-hooks/` for templates, the 1-page `resources/customization-cheat-sheet.pdf`, challenge, and verified solution.
+
