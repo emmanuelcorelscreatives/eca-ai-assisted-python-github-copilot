@@ -5884,3 +5884,47 @@ git status -s
 - **Strict typing (`mypy --disallow-untyped-defs`):** `Success: no issues found in 1 source file`
 
 See `rebuild-2027/stage-10/lesson-46-repository-custom-instructions-with-copilot-instructions-md/resources/copilot-instructions-starter-template.pdf` and `templates/copilot-instructions.md`.
+
+
+## Lesson 47 — Path-Specific Instructions and `AGENTS.md` (Stage 10, Lesson 2)
+
+**What you learn:** Keep `.github/copilot-instructions.md` lean by scoping folder-specific conventions into `.github/instructions/<NAME>.instructions.md` with `applyTo` globs and adding cross-agent operating guardrails in `AGENTS.md`. Compare live Copilot Agent output in VS Code **before and after** using the exact same prompt.
+
+### Path-Specific Instructions (`.github/instructions/*.instructions.md`)
+
+- **Location & naming:** Store one or more Markdown files inside `.github/instructions/` (subdirectories allowed); filenames **must** end with `.instructions.md`.
+- **YAML frontmatter:**
+  - `applyTo: "tests/**/*.py"` — glob pattern (or comma-separated globs like `"tests/**/*.py,tests/**/conftest.py"`).
+  - `excludeAgent: "code-review"` or `"cloud-agent"` (optional) — omit to apply to both.
+- **Additive stacking:** When Copilot edits a file matching `applyTo`, it loads **both** `.github/copilot-instructions.md` and the matching `.instructions.md` file together.
+
+### `AGENTS.md` & Three-Layer Precedence
+
+- **Open cross-agent format:** Supported by GitHub Copilot and other coding agents without duplicating runbooks across vendor files.
+- **Nearest-file precedence:** Place `AGENTS.md` at the repository root and optionally inside subdirectories; the nearest `AGENTS.md` in the directory tree takes precedence.
+- **Clean 3-layer stack:** Repo-wide invariants in `.github/copilot-instructions.md` + folder-scoped style rules in `.github/instructions/*.instructions.md` + agent scope boundaries & verification commands in `AGENTS.md`.
+
+### Verified Live Before vs After Experiment (VS Code Copilot Agent)
+
+**Same one-sentence prompt used in both runs:**
+
+```text
+Create tests/test_order_totals_scoped.py with unit tests for normalize_promo_code and extract_pricing_items covering whitespace normalization, blank strings, None, and multi-line orders.
+```
+
+- **BEFORE (repo-wide `.github/copilot-instructions.md` only):** Copilot wrote `"""Focused tests..."""`, hardcoded an inline `Order(...)` constructor, wrote 3 separate unparametrized promo tests, and omitted failure messages on `assert` statements.
+- **AFTER (`.github/instructions/tests.instructions.md` + root `AGENTS.md` active):** Copilot automatically loaded both new files and generated `"""Unit tests for ..."""`, a reusable `@pytest.fixture` (`multi_line_order`), `@pytest.mark.parametrize(..., ids=["surrounding-whitespace-and-case", "whitespace-only", "empty-string", "none"])`, descriptive failure messages on every `assert`, and **zero edits** to `teamlunch/`.
+
+### Local Verification Commands (VS Code Integrated Terminal)
+
+```bash
+.venv/bin/pytest tests/test_order_totals_scoped.py -v
+TZ=UTC .venv/bin/pytest -q
+git status -s
+```
+
+- **Focused tests:** `5 passed in 0.02s` (printing all 4 human-readable parametrize IDs)
+- **Full TeamLunch regression suite:** `270 passed in 0.26s`
+- **Clean diff:** `git status -s` showed only `.github/instructions/`, `AGENTS.md`, and `tests/test_order_totals_scoped.py` (zero edits under `teamlunch/`).
+
+See `rebuild-2027/stage-10/lesson-47-path-specific-instructions-and-agents-md/` for `templates/tests.instructions.md`, `templates/AGENTS.md`, and the verified solution.
