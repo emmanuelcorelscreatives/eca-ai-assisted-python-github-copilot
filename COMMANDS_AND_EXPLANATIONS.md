@@ -5196,3 +5196,114 @@ The recorded result is **19 passed in 0.02 seconds**. The project is back in the
 5. Restore the last checkpoint when that edit should not stay, then confirm the file and rerun the focused tests.
 
 Lesson 35 is the Stage 7 practice finale: build a feature end to end with Plan and Agent mode.
+
+## Lesson 35 — Stage 7 Finale: Build a Feature End to End with Plan and Agent Mode
+
+**Folder:** `rebuild-2027/stage-07/lesson-35-stage-7-finale-build-a-feature-end-to-end-with-plan-and-agent-mode/`
+
+### 1. Start from the Lesson 33 Solution
+The finale starts from the Lesson 33 solution, where orders already live in SQLite. The full suite at that point is **255 passed**.
+
+The feature is order history and receipts. Plan designs it. Agent implements only the planned files. You then review the code and the diff and run the full test suite yourself.
+
+### 2. Choose Plan
+In Copilot Chat, open the mode menu from the **Interactive** chip. The menu lists **Interactive**, **Plan**, **Autopilot**, and **Permissions**. Choose **Plan**, described as **Plan first, execute when ready**.
+
+Type a request that asks for a plan and says not to edit files until you approve it:
+
+```text
+Plan a TeamLunch feature: order history and receipts. Add a new module
+    teamlunch/order_history.py with order_history(store) that returns the stored orders
+    from SQLiteOrderStore.list_orders(), sorted by order_id, and
+    format_order_receipt(order) that returns a multi-line receipt with the order id, the
+    person, one line per OrderLine, and the total from format_receipt_summary. Add
+    focused tests in tests/test_order_history.py using a temporary SQLite database. Do
+    not change existing modules. Do not edit any files until I approve the plan.
+```
+
+### 3. Answer the Format Questions
+Plan asks about the order line format. The recorded answer is:
+
+```text
+item_id: quantity × unit price $x.xx
+```
+
+The second question is the header format. The recorded answer keeps the order id and the person on separate lines:
+
+```text
+Order ID: {order_id}
+Person: {person}
+```
+
+The answers are recorded in chat, and the **Review Plan** card appears. No implementation has started yet.
+
+### 4. Read the Full Plan
+Choose **Open Full Plan** and read `plan.md` in the editor.
+
+The problem says TeamLunch needs a small history module that retrieves persisted orders and renders a complete text receipt without changing existing modules.
+
+The approach names `order_history(store)`, which returns the stored orders sorted by `order_id`, and `format_order_receipt(order)`, which writes the receipt.
+
+Scope stays strict:
+
+- Create only `teamlunch/order_history.py`.
+- Create only `tests/test_order_history.py`.
+- Do not modify existing TeamLunch modules or tests.
+
+Chat also says: **Plan ready for your approval. No files in the repository have been changed.**
+
+### 5. Ask Agent to Implement the Plan
+The recording continues by asking Agent in chat:
+
+```text
+Implement the plan in plan.md now. Create only teamlunch/order_history.py and
+    tests/test_order_history.py exactly as planned. Do not change existing modules.
+```
+
+Agent creates the two files. It asks before running the focused tests:
+
+```bash
+pytest -q tests/test_order_history.py
+```
+
+It also asks before the type check:
+
+```bash
+mypy --disallow-untyped-defs teamlunch/order_history.py
+```
+
+Choose **Allow Once** when you want that command to run. The finished report says the two files were added, **3 focused tests passed**, **Mypy passed**, and **Ruff passed**. The change summary is **2 files changed +81 −0**. **Keep** and **Undo** stay available.
+
+### 6. Read the Module and the Tests
+`order_history` returns stored orders sorted by order id:
+
+```python
+def order_history(store: SQLiteOrderStore) -> list[Order]:
+    """Return stored orders sorted by order_id."""
+    return sorted(store.list_orders(), key=lambda order: order.order_id)
+```
+
+`format_order_receipt` writes the order id, the person, one line per order line, and the existing receipt summary.
+
+The focused tests use a temporary SQLite database. They cover an empty history, sorting by order id, and a receipt that includes the headers, the jollof and suya lines, and `Order ORD-104 | Total (USD): $39.50`.
+
+### 7. Review the Diff and Run the Full Suite
+Source Control lists the two new files as untracked.
+
+```bash
+git status --short
+git diff --no-index -- /dev/null teamlunch/order_history.py
+```
+
+The diff shows additions only, which matches a new file.
+
+Then run the full suite yourself:
+
+```bash
+python -m pytest -q
+```
+
+The recorded result is **258 passed in 6.27s**. The Lesson 33 baseline was 255 passed, so the three new focused tests account for the increase.
+
+### 8. Stage 7 Challenge
+Use `challenge/teamlunch/`. Plan one more small feature: `order_count(store)` in `teamlunch/order_count.py`, with focused tests in `tests/test_order_count.py`. Implement it with Agent, review the diff, and run the full suite. Compare your result with `solution/teamlunch/`. The one-page Stage 7 cheat sheet is `resources/stage-7-cheat-sheet.pdf`.
