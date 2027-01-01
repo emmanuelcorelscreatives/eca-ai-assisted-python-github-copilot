@@ -28,3 +28,9 @@ python -m pytest -q tests/test_daily_digest.py
 python -m pytest -q
 python -m mypy --disallow-untyped-defs teamlunch/daily_digest.py
 ```
+
+## Live merge note
+
+The lesson video continues after local verification with a live VS Code segment on Pull Request 12. Workflow approval for this same-repository pull request is not available inside the GitHub Pull Requests extension, and the remote Python tests checks stayed failed because the repository workflow also runs the Lesson 36 solution suite. Pull Request 12 was already open for review. It was squash-merged into main from VS Code as commit 3aefb18, then git pull and pytest -q on main showed 265 passing tests. The solution folder still matches Copilot's fix commit 830fa45.
+
+Workflow approval for this pull request happens on GitHub.com by a maintainer. The Lesson 36 suite is unrelated to Pull Request 12, and local verification confirmed that the pull request's own tests and the full TeamLunch suite pass. On a real team, fix or scope that workflow, or get a maintainer's sign-off, before merging with a red check.
