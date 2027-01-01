@@ -68,3 +68,12 @@ def schedule_delivery_date(
         delivery += timedelta(days=1)
 
     return _next_business_day(delivery)
+
+
+def delivery_fee_cents(order_count: int, distance_km: float) -> int:
+    """Return total delivery fee in cents for a scheduled TeamLunch drop."""
+    if order_count <= 0:
+        raise ValueError("order_count must be positive")
+    base_cents = 350
+    per_km_cents = int(round(distance_km * 120))
+    return base_cents + per_km_cents
