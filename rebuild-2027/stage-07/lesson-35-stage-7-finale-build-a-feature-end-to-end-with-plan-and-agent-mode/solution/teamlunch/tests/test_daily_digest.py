@@ -26,3 +26,23 @@ def test_format_daily_digest_without_grand_total():
         "TeamLunch Daily Digest (1 day)\n"
         "- Wed: $7.50"
     )
+
+
+def test_format_daily_digest_counts_distinct_valid_days():
+    rows = [
+        {"d": "Mon", "it": [(1, 100)]},
+        {"d": "Mon", "it": [(1, 200)]},
+        {"d": "Tue", "it": []},
+    ]
+    assert format_daily_digest(rows) == (
+        "TeamLunch Daily Digest (1 day)\n"
+        "- Mon: $3.00\n"
+        "TOTAL: $3.00"
+    )
+
+
+def test_format_daily_digest_nonempty_rows_without_valid_orders():
+    assert format_daily_digest([{"d": "Mon", "it": []}]) == (
+        "TeamLunch Daily Digest (0 days)\n"
+        "TOTAL: $0.00"
+    )
