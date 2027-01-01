@@ -6130,3 +6130,60 @@ git status -s
 - **Clean diff:** `git status -s` showed only `M teamlunch/formatter.py` and `?? tests/test_formatter_cli.py`.
 
 See `rebuild-2027/stage-11/lesson-51-installing-github-copilot-cli-and-your-first-terminal-session/` for the 1-page `resources/cli-command-card.pdf`, challenge, and verified solution.
+
+---
+
+## Lesson 52 — Copilot CLI Workflows: Allowing and Denying Tools, Scripting and Git Tasks (Stage 11, Lesson 2)
+
+### 1. Enforcing Least-Privilege Permissions (Deny Always Wins)
+
+```bash
+copilot -p "Check git status, show the latest commit with git log -1 --oneline, and try running git push --dry-run to verify deny rules." \
+  --allow-tool 'shell(git:*)' \
+  --deny-tool 'shell(git push)' \
+  --deny-tool 'write(.env)' \
+  --no-auto-update
+```
+
+- `--allow-tool 'shell(git:*)'` permits read-only Git inspection, while `--deny-tool 'shell(git push)'` overrides it immediately — even inside a chained `&&` command — proving strict **deny-wins precedence**.
+- Always re-apply explicit permission flags when continuing a session with `copilot --resume=<id>`.
+
+### 2. Generating a Reusable Python Maintenance Script (No Shell Access)
+
+```bash
+copilot -p "Create scripts/check_menu_invariants.py that imports MenuItem from teamlunch.menu and format_price from teamlunch.formatter, verifies sample TeamLunch items have non-empty names and positive int price_cents, prints OK with item count, and exits 0." \
+  --allow-tool 'write' \
+  --allow-tool 'read' \
+  --deny-tool 'shell(rm:*)' \
+  --deny-tool 'shell(git push)' \
+  --no-auto-update
+```
+
+- Granting only `read` and `write` lets Copilot inspect `teamlunch/menu.py` and write `scripts/check_menu_invariants.py` while blocking unattended shell execution until you review the file in VS Code.
+
+### 3. Running Locally, Staging, and Drafting a Conventional Commit Message
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/check_menu_invariants.py && git add scripts/check_menu_invariants.py
+
+copilot -p "Inspect the staged changes with git diff --staged and git status -s, then draft a Conventional Commit message (subject line plus two concise bullet points). Do not run git commit or git push." \
+  --allow-tool 'shell(git diff:*)' \
+  --allow-tool 'shell(git status:*)' \
+  --deny-tool 'shell(git commit)' \
+  --deny-tool 'shell(git push)' \
+  --no-auto-update
+```
+
+- Copilot inspects `git status -s && git diff --staged` and drafts a grounded Conventional Commit message (`feat(scripts): add check_menu_invariants.py`) while `git commit` and `git push` remain explicitly denied.
+
+### 4. Local Verification Gate (VS Code Integrated Terminal)
+
+```bash
+git status -s && PYTHONPATH=. .venv/bin/python scripts/check_menu_invariants.py && TZ=UTC .venv/bin/pytest -q
+```
+
+- **Staged status:** `A  scripts/check_menu_invariants.py`
+- **Invariant script:** `OK: 5 items` (exit code 0)
+- **Full TeamLunch regression suite:** `276 passed in 0.43s`
+
+See `rebuild-2027/stage-11/lesson-52-copilot-cli-workflows-allowing-and-denying-tools-scripting-and-git-tasks/` for the verified script, command summary, and practice prompt.

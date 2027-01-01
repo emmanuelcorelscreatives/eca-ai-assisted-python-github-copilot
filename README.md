@@ -114,6 +114,7 @@ Coming soon.
 ### Stage 11 — Copilot CLI, the Copilot App and GitHub.com
 
 - [Lesson 51 — Installing GitHub Copilot CLI and Your First Terminal Session](rebuild-2027/stage-11/lesson-51-installing-github-copilot-cli-and-your-first-terminal-session/README.md)
+- [Lesson 52 — Copilot CLI Workflows: Allowing and Denying Tools, Scripting and Git Tasks](rebuild-2027/stage-11/lesson-52-copilot-cli-workflows-allowing-and-denying-tools-scripting-and-git-tasks/README.md)
 
 ### Stage 12 — Security and Code Quality with Copilot
 
