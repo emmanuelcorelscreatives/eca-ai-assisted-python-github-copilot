@@ -5019,3 +5019,68 @@ git diff --stat
 
 ### 7. Practice
 In `challenge/teamlunch/`, switch to Plan, ask for the group-order design, read the full plan, refine it, and confirm `git status` is clean before you choose **Implement Plan**. Fill in the Plan template from the lesson resources. Compare your files with `solution/`.
+
+
+## Lesson 33 — Agent Mode in Action: Multi-File Edits, Terminal Commands and Self-Correction
+
+**Folder:** `rebuild-2027/stage-07/lesson-33-agent-mode-in-action-multi-file-edits-terminal-commands-and-self-correction/`
+
+### 1. Continue from the Lesson 32 Handoff
+Lesson 32 stopped when the refined group-order plan was handed to Agent with **Implement Plan**. In that recording, Agent edited `teamlunch/billing.py` and `tests/test_billing.py`, then reported focused billing tests: **16 passed**, with 2 files changed (+34, −1).
+
+Lesson 33 reviews that result. It does not restart the plan, and it does not invent an install or a test failure.
+
+### 2. Review Each Changed File
+A multi-file change is useful only if each file still matches the plan. The refined plan named two files: `teamlunch/billing.py` and `tests/test_billing.py`.
+
+```bash
+git diff --stat
+```
+
+**How this works:**
+- The recorded diff is `billing.py` +6 and `tests/test_billing.py` +29/−1.
+- The summary is 2 files changed, 34 insertions, 1 deletion.
+- `split_bill_even` and `split_with_tip` are not rewritten.
+
+### 3. Read split_group_order Line by Line
+
+```python
+def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
+    """Split a total evenly and pair each person with their share in input order."""
+    shares = split_bill_even(total_cents, len(people))
+    return list(zip(people, shares))
+```
+
+**How this works:**
+- The function asks `split_bill_even` for one share per person.
+- `zip` pairs each name with its share in input order.
+- For 1000 cents across Ada, Ben, and Cleo, the shares are 334, 333, and 333.
+
+### 4. Read the Focused Tests
+- Remainder: 1000 cents across Ada, Ben, and Cleo gives 334, 333, and 333, and the shares sum to 1000.
+- Exact and zero: 600 across Ada and Ben gives 300 and 300; a zero total gives 0 and 0.
+- Duplicate names: 3 cents across `["Ada", "Ada"]` gives 2 and 1, and both names stay.
+- Invalid inputs: an empty list and a negative total raise `ValueError`.
+
+### 5. Rerun the Tests Yourself
+In the integrated terminal:
+
+```bash
+pytest -q tests/test_billing.py
+```
+
+**How this works:**
+- The recorded rerun reports **16 passed in 0.03s**.
+- Compare that result with the count Agent reported.
+- Dependencies were already installed, so the lesson does not show an install.
+
+### 6. Self-Correction Without a Staged Failure
+If a real failure appears, read the failure, let Agent correct it, and rerun the same command. The recorded billing tests already pass, so this lesson explains that loop without staging a failure.
+
+### 7. Decide What to Keep
+Keep accepts the edits. Undo puts the files back. Keep the implementation only if three things agree:
+- the diff matches the refined plan
+- `split_group_order` reuses `split_bill_even` and preserves name order
+- your own test run agrees with the behavior you approved
+
+Lesson 34 is about staying in control: tool approvals, permissions, checkpoints, and undo.
