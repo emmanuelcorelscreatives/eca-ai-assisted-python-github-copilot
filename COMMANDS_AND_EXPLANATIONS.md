@@ -5307,3 +5307,62 @@ The recorded result is **258 passed in 6.27s**. The Lesson 33 baseline was 255 p
 
 ### 8. Stage 7 Challenge
 Use `challenge/teamlunch/`. Plan one more small feature: `order_count(store)` in `teamlunch/order_count.py`, with focused tests in `tests/test_order_count.py`. Implement it with Agent, review the diff, and run the full suite. Compare your result with `solution/teamlunch/`. The one-page Stage 7 cheat sheet is `resources/stage-7-cheat-sheet.pdf`.
+
+## Lesson 36 — Reviewing Local Changes Before You Commit
+
+**Folder:** `rebuild-2027/stage-08/lesson-36-reviewing-local-changes-before-you-commit/`
+
+### 1. Catch the Change While It Is Still Local
+Lesson 36 opens Stage 8, Code Review with GitHub Copilot. The goal is to catch problems before code leaves your machine. The practice is to run a local review with `/review` on uncommitted TeamLunch changes in Visual Studio Code.
+
+The local change is in `teamlunch/billing.py`. The committed line is `if num_people < min_people:`. The working tree changes it to `if num_people <= min_people:`, so an order with exactly the minimum headcount skips the team discount.
+
+### 2. Confirm the Change Is Uncommitted
+Open the project so the project tree, the editor, and the integrated terminal are visible together. The prompt is `corels@ecacademy-lab`.
+
+```bash
+git status
+git diff -- teamlunch/billing.py
+```
+
+The recorded `git status` says changes not staged for commit, and the modified file is `teamlunch/billing.py`. The recorded diff removes `if num_people < min_people:` and adds `if num_people <= min_people:`.
+
+Source Control marks `billing.py` with an **M**, and Changes has a count of one. The Commit button is visible. Do not use it.
+
+### 3. Run /review
+In Copilot Chat, type `/review`. The menu says **Run code review agent to analyze changes**. `/security-review` is listed separately and scans uncommitted changes for security issues. This lesson uses `/review`.
+
+The command can appear as a chip. The first Return can select it, and the next Return submits it.
+
+Copilot asks to run billing tests. Read each command, then choose **Allow Once** when it matches the review. The recording has three prompts: **Run billing-focused tests**, **Run billing tests using Python**, and **Check virtual environment and run billing tests**.
+
+### 4. Read the Finding and the Line
+The chat title is **Team discount condition error**. It says **Completed 2 steps in 35s**. Under **Findings**, the severity is **Medium**:
+
+> Medium: Team discount is skipped at the minimum threshold in teamlunch/billing.py. The condition incorrectly requires num_people < min_people; it should apply when num_people >= min_people, or the discount is skipped for exact-threshold orders.
+
+Open the `teamlunch/billing.py` link. The editor opens line 59, and that line reads `if num_people <= min_people:`. Compare the line with the finding and with the diff.
+
+### 5. Check the Tests and Confirm It Is Still Local
+```bash
+python -m pytest -q
+git status --short
+git log -1 --oneline
+```
+
+The recorded summary is **21 failed, 234 passed**. `git status --short` prints `M teamlunch/billing.py`. The latest commit is the reviewed Stage 7 state before this local review. Source Control still shows `billing.py` modified, and Commit is still unused.
+
+### 6. Local Review Order
+1. Confirm the change is uncommitted with `git status` and `git diff`.
+2. Open Source Control and see the modified file, without pressing Commit.
+3. Run `/review` in Copilot Chat on those uncommitted changes.
+4. Read any approval prompt, and choose **Allow Once** when the test command matches the review.
+5. Read the finding, including its severity and the file it names.
+6. Open the file link and compare the editor line with the diff.
+7. Rerun the tests, then check `git status` again. If the file is still modified, the review happened before the commit.
+
+Do not treat the finding as a commit message, and do not press Commit just because the review finished.
+
+The one-page local review checklist is `resources/local-review-checklist.pdf`.
+
+Lesson 37 is Requesting Copilot Code Review on a Pull Request.
