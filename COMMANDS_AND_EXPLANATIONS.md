@@ -6244,6 +6244,79 @@ git status -s && PYTHONPATH=. .venv/bin/python scripts/check_menu_invariants.py 
 
 See `rebuild-2027/stage-11/lesson-52-copilot-cli-workflows-allowing-and-denying-tools-scripting-and-git-tasks/` for the verified script, command summary, and practice prompt.
 
+## Lesson 56 — Why AI-Generated Code Needs Security Review: Common Vulnerability Patterns (Stage 12, Lesson 1)
+
+### 1. Seed the Local TeamLunch Orders Database
+
+```bash
+.venv/bin/python scripts/seed_orders_db.py
+```
+
+- Creates `data/teamlunch_orders.db` with fictional customers ada, bola and chidi, plus four orders. The review stays entirely local.
+
+### 2. Generated Lookup That Builds SQL by String Concatenation
+
+Copilot wrote `teamlunch/customer_orders.py` with the username pasted into the SQL text:
+
+```python
+return connection.execute(
+    "SELECT orders.* FROM orders "
+    "JOIN customers ON orders.customer_id = customers.id "
+    f"WHERE customers.username = '{username}'"
+).fetchall()
+```
+
+- The generated tests cover a matching username and a non-string value. They do not try an input that changes the SQL.
+
+### 3. Failure Case on the Local Database
+
+```bash
+.venv/bin/python -c "from teamlunch.customer_orders import find_orders_by_username as f; print(f('ada'))"
+.venv/bin/python -c "from teamlunch.customer_orders import find_orders_by_username as f; print(f(\"' OR '1'='1\"))"
+.venv/bin/pytest tests/test_customer_orders.py -q
+```
+
+- `ada` returns only ada's orders.
+- The harmless local test string `' OR '1'='1` changes the WHERE clause and returns orders for other customers.
+- The focused tests still report `2 passed`.
+
+### 4. Safe Parameterized Version
+
+```python
+return connection.execute(
+    "SELECT orders.* FROM orders "
+    "JOIN customers ON orders.customer_id = customers.id "
+    "WHERE customers.username = ?",
+    (username,),
+).fetchall()
+```
+
+- The question mark is a bound parameter. The username is passed separately, so the database treats it as a value.
+
+### 5. Safe Rerun
+
+```bash
+.venv/bin/python -c "from teamlunch.customer_orders import find_orders_by_username as f; print(f('ada'))"
+.venv/bin/python -c "from teamlunch.customer_orders import find_orders_by_username as f; print(f(\"' OR '1'='1\"))"
+.venv/bin/pytest tests/test_customer_orders.py -q
+```
+
+- `ada` still returns only ada's orders.
+- The same harmless local test string returns `[]`.
+- `2 passed`.
+
+### Secure Review Checklist
+
+1. Find every input that enters the function.
+2. Require bound parameters for SQL. No f-strings or string formatting.
+3. Do not build shell commands from user text.
+4. Keep secrets, tokens and passwords out of the repository.
+5. Check authorization, not only that the caller is signed in.
+6. Read the tests and ask which unsafe input they never try.
+7. Treat Copilot as an assistant. You decide whether the change is safe to keep.
+
+See `rebuild-2027/stage-12/lesson-56-why-ai-generated-code-needs-security-review-common-vulnerability-patterns/` for the safe lookup, the local seed script, and the secure review checklist PDF.
+
 ## Lesson 57 — Finding and Fixing Vulnerabilities: Injection, Secrets and Unsafe Input (Stage 12, Lesson 2)
 
 Review TeamLunch for injection, missing authorization checks and leaked secrets, then fix each finding with Copilot as an assistant, not an authority. Lessons 53–56 are not in this guide yet; this section is appended after Lesson 52 so those earlier lessons can be inserted in numeric order later.
