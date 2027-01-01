@@ -5104,3 +5104,95 @@ The failure Agent corrected was this ruff import-formatting error, not a pytest 
 Keep accepts the edits. Undo puts the files back. Keep the follow-up only after you have read the files, the terminal approval, the ruff failure, and the green rerun.
 
 Lesson 34 is about staying in control: tool approvals, permissions, checkpoints, and undo.
+
+## Lesson 34 — Staying in Control: Tool Approvals, Permissions, Checkpoints and Undo
+
+**Folder:** `rebuild-2027/stage-07/lesson-34-staying-in-control-tool-approvals-permissions-checkpoints-and-undo/`
+
+### 1. Continue from the Reviewed Lesson 33 Project
+Lesson 33 left TeamLunch in the reviewed state. The focused billing tests report **19 passed**, and `teamlunch/billing.py` does not contain a Lesson 34 comment.
+
+Lesson 34 stays with that project and records the controls that decide what Agent may do, and how to step back when a change should not stay.
+
+Open the project in Visual Studio Code so the Explorer, the editor, and the integrated terminal are visible together. The integrated terminal prompt is `corels@ecacademy-lab`, with the virtual environment active.
+
+### 2. Read the Permission Settings
+In the chat footer, the control reads **Manual permissions**. Opening it shows **Agent mode Interactive**, then **Permissions**.
+
+- **Manual permissions** says it asks when approval settings do not apply.
+- **Assisted permissions** says it evaluates risk before running tools, and it is marked Recommended.
+- **Allow all** says it runs tool calls without asking.
+- **Sandbox** is a separate toggle, and it is off in the recording.
+
+The recording keeps **Manual permissions** and closes the menu without changing it.
+
+### 3. Leave Global Auto Approve Off
+The settings page has a separate always-allow control: **Chat › Tools: Global: Auto Approve**, marked Experimental.
+
+Its description says global auto approve, also known as YOLO mode, disables manual approval completely for all tools in all workspaces. It also says the feature disables critical security protections.
+
+The checkbox is empty. Leave it off. This checkbox is separate from the footer menu, so check both places before you assume approvals are required.
+
+### 4. Read the Approval Prompt
+Ask Agent to run the focused billing tests and not to edit files. The live prompt says **Run in terminal: Check Python and pytest module availability**. The command is:
+
+```bash
+python --version && python -m pytest --version
+```
+
+The menu beside **Allow Once** shows:
+
+- **Allow Exact Command in this Session**
+- **Always Allow Exact Command**
+
+**Allow Once** lets that one request proceed. It does not turn later requests into automatic approvals. **Always Allow Exact Command** is the always-allow choice for that command. The recording does not choose it. It chooses **Allow Once**.
+
+The approved command reports `python: command not found`. A second prompt asks to check Python 3 and pytest:
+
+```bash
+python3 --version && python3 -m pytest --version
+```
+
+The recording chooses **Allow Once** again. Agent then reports that pytest could not run: `pytest: command not found`, and `python3 -m pytest` reports that the pytest module is not installed. That report is about the shell Agent used. It is not the result of the activated project environment.
+
+### 5. Check the Activated Environment
+In the integrated terminal, run the focused tests yourself:
+
+```bash
+python -m pytest -q tests/test_billing.py
+```
+
+The recorded result is **19 passed in 0.01 seconds**.
+
+### 6. Keep and Undo Stay Visible
+Ask Agent to add one comment line to `teamlunch/billing.py` that says `Lesson 34 checkpoint demo`, and not to change any code. Agent adds the comment at the end of the file, not at the top:
+
+```python
+# Lesson 34 checkpoint demo.
+```
+
+The editor shows **Keep** and **Undo** beside that change. The chat footer also shows **1 file changed**, with **Keep** and **Undo**. Keep would accept the edit. Undo would reverse it. The recording leaves both buttons visible and does not click them, because the next step restores the checkpoint.
+
+### 7. Restore the Last Checkpoint
+Open the Command Palette and run **Chat: Restore to Last Checkpoint**.
+
+The dialog says: **This will remove your last request and undo the edits made to billing.py. Do you want to proceed?** The choices are **Cancel** and **Yes**. The recording chooses **Yes**.
+
+The comment is gone from the end of `billing.py`. The last request text is back in the chat input. Chat shows **Checkpoint Restored**.
+
+Run the focused tests again:
+
+```bash
+python -m pytest -q tests/test_billing.py
+```
+
+The recorded result is **19 passed in 0.02 seconds**. The project is back in the reviewed state.
+
+### 8. Control Order
+1. Keep **Manual permissions**, and leave **Global Auto Approve** off.
+2. Read the command on the approval prompt.
+3. Compare **Allow Once** with **Always Allow Exact Command**, and choose **Allow Once** when the next command should still be reviewed.
+4. When Agent edits a file, look at **Keep** and **Undo** before you accept the change.
+5. Restore the last checkpoint when that edit should not stay, then confirm the file and rerun the focused tests.
+
+Lesson 35 is the Stage 7 practice finale: build a feature end to end with Plan and Agent mode.
