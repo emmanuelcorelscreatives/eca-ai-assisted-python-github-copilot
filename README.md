@@ -4,7 +4,7 @@
 
 Emmanuel Corels Academy
 
-Build and test **TeamLunch**, a Python lunch-ordering application, with GitHub Copilot in Visual Studio Code. The course has 65 lessons across 13 stages. Lessons 1–49 (Stages 1–9 and Stage 10 Lessons 1–4) are available now; the remaining stages will be added as they are published.
+Build and test **TeamLunch**, a Python lunch-ordering application, with GitHub Copilot in Visual Studio Code. The course has 65 lessons across 13 stages. Lessons 1–51 (Stages 1–10 and Stage 11 Lesson 1) are available now; the remaining stages will be added as they are published.
 
 ## How to use this repository
 
@@ -113,7 +113,7 @@ Coming soon.
 
 ### Stage 11 — Copilot CLI, the Copilot App and GitHub.com
 
-Coming soon.
+- [Lesson 51 — Installing GitHub Copilot CLI and Your First Terminal Session](rebuild-2027/stage-11/lesson-51-installing-github-copilot-cli-and-your-first-terminal-session/README.md)
 
 ### Stage 12 — Security and Code Quality with Copilot
 

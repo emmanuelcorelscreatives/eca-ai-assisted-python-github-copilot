@@ -6078,3 +6078,55 @@ git status -s
 
 See `rebuild-2027/stage-10/lesson-49-custom-agents-agent-skills-and-hooks/` for templates, the 1-page `resources/customization-cheat-sheet.pdf`, challenge, and verified solution.
 
+
+
+---
+
+## Lesson 51 — Installing GitHub Copilot CLI and Your First Terminal Session (Stage 11, Lesson 1)
+
+### 1. Installing the Standalone Binary (Linux / macOS / npm / WinGet)
+
+```bash
+# Official Linux/macOS install script (validates checksum, installs to ~/.local/bin/copilot)
+curl -fsSL https://gh.io/copilot-install | PREFIX="$HOME/.local" bash
+export PATH="$HOME/.local/bin:$PATH"
+which copilot && copilot --version
+
+# Cross-platform alternatives
+npm install -g @github/copilot          # Node.js 22+
+brew install --cask copilot-cli         # Homebrew
+winget install GitHub.Copilot           # Windows WinGet
+```
+
+### 2. Authentication & BYOK Options (2027)
+
+```bash
+copilot login                           # OAuth browser flow (desktop) or --device-code (SSH/CI)
+# Headless env token precedence: COPILOT_GITHUB_TOKEN > GH_TOKEN > GITHUB_TOKEN
+# BYOK (OpenAI-compatible / Ollama): COPILOT_PROVIDER_BASE_URL + COPILOT_PROVIDER_API_KEY
+```
+
+### 3. Read-Only Repo Orientation & Small Scoped Edit (`copilot -p`)
+
+```bash
+# Step 1: Orient read-only first (+0 -0 lines changed, prints --resume=<id>)
+copilot -p "Explain the architecture of this TeamLunch repository in 5 concise bullets, citing main modules in teamlunch/ and how tests are run." --allow-all-paths --no-auto-update
+
+# Step 2: Scoped edit + focused pytest tests
+copilot -p "Add format_item_count(count: int) -> str to teamlunch/formatter.py returning '1 item' for 1 and '<count> items' otherwise, raising ValueError if count < 0, plus 3 focused pytest tests in tests/test_formatter_cli.py." --allow-all-tools --no-auto-update
+```
+
+### 4. Local Diff Review & Pytest Verification (VS Code Integrated Terminal)
+
+```bash
+git diff teamlunch/formatter.py
+.venv/bin/pytest tests/test_formatter_cli.py -v
+TZ=UTC .venv/bin/pytest -q
+git status -s
+```
+
+- **Focused tests:** `5 passed in 0.06s` (with parametrized `[zero]`, `[two]`, `[ten]` IDs loaded automatically from `.github/instructions/tests.instructions.md`)
+- **Full TeamLunch regression suite:** `276 passed in 0.49s`
+- **Clean diff:** `git status -s` showed only `M teamlunch/formatter.py` and `?? tests/test_formatter_cli.py`.
+
+See `rebuild-2027/stage-11/lesson-51-installing-github-copilot-cli-and-your-first-terminal-session/` for the 1-page `resources/cli-command-card.pdf`, challenge, and verified solution.
