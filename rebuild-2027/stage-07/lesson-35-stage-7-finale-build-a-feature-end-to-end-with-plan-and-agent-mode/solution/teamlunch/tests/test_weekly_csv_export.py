@@ -14,10 +14,19 @@ def test_export_weekly_orders_csv_groups_days_in_first_seen_order():
         "Tue,2354,$23.54\n"
         "Mon,2000,$20.00\n"
     )
+    assert export_weekly_orders_csv(rows, include_total_row=True) == (
+        "day,total_cents,formatted_total\n"
+        "Tue,2354,$23.54\n"
+        "Mon,2000,$20.00\n"
+        "TOTAL,4354,$43.54\n"
+    )
 
 
 def test_export_weekly_orders_csv_empty_input():
     assert export_weekly_orders_csv([]) == "day,total_cents,formatted_total\n"
+    assert export_weekly_orders_csv([], include_total_row=True) == (
+        "day,total_cents,formatted_total\n"
+    )
 
 
 def test_export_weekly_orders_csv_skips_empty_and_missing_items():

@@ -9,11 +9,19 @@ from teamlunch.reporting_core import ReportRow
 from teamlunch.weekly_reports import weekly_summary
 
 
-def export_weekly_orders_csv(rows: Sequence[ReportRow]) -> str:
+def export_weekly_orders_csv(
+    rows: Sequence[ReportRow],
+    *,
+    include_total_row: bool = False,
+) -> str:
     """Return daily weekly order totals as CSV."""
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(("day", "total_cents", "formatted_total"))
-    for day, cents in weekly_summary(rows)["by_day"].items():
+    summary = weekly_summary(rows)
+    for day, cents in summary["by_day"].items():
         writer.writerow((day, cents, format_price(cents)))
+    if include_total_row and summary["by_day"]:
+        total_cents = summary["total_cents"]
+        writer.writerow(("TOTAL", total_cents, format_price(total_cents)))
     return output.getvalue()
