@@ -6243,3 +6243,55 @@ git status -s && PYTHONPATH=. .venv/bin/python scripts/check_menu_invariants.py 
 - **Full TeamLunch regression suite:** `276 passed in 0.43s`
 
 See `rebuild-2027/stage-11/lesson-52-copilot-cli-workflows-allowing-and-denying-tools-scripting-and-git-tasks/` for the verified script, command summary, and practice prompt.
+
+## Lesson 57 — Finding and Fixing Vulnerabilities: Injection, Secrets and Unsafe Input (Stage 12, Lesson 2)
+
+Review TeamLunch for injection, missing authorization checks and leaked secrets, then fix each finding with Copilot as an assistant, not an authority. Lessons 53–56 are not in this guide yet; this section is appended after Lesson 52 so those earlier lessons can be inserted in numeric order later.
+
+### 1. Review the three files before editing
+
+In signed-in VS Code, keep the project tree, the editor and the integrated terminal visible. Open teamlunch/menu_search.py, teamlunch/admin_orders.py and teamlunch/notify_config.py, then ask Copilot Chat to inspect them for injection, missing authorization checks and leaked secrets, without editing yet.
+
+- The search query joined the person name into SQL.
+- The admin export ignored the caller role.
+- notify_config.py stored an obviously fake demo key in source. Copilot said that labeled fake value was not a usable secret. Treat Copilot as an assistant and still remove the hardcoded value.
+
+### 2. Fix the injection with a bound parameter
+
+```python
+query = "SELECT order_id, person FROM orders WHERE person = ?"
+return list(conn.execute(query, (person,)).fetchall())
+```
+
+- The person name is passed separately, so a quote in the name stays data.
+
+### 3. Add the missing authorization check
+
+```python
+if user.get("role") != "kitchen_admin":
+    raise PermissionError("Kitchen administrator access required")
+return store.list_orders()
+```
+
+- A caller whose role is not kitchen_admin is denied before orders are listed.
+
+### 4. Remove the fake secret and verify locally
+
+```python
+import os
+
+NOTIFY_SENDER = "teamlunch-demo@example.invalid"
+
+def payment_api_key() -> str:
+    return os.environ["TEAMLUNCH_PAYMENT_API_KEY"]
+```
+
+```bash
+TZ=UTC .venv/bin/pytest -q tests/test_security_review_l57.py
+TZ=UTC .venv/bin/pytest -q
+```
+
+- Focused security tests: 3 passed
+- Full TeamLunch suite: 279 passed
+
+See rebuild-2027/stage-12/lesson-57-finding-and-fixing-vulnerabilities-injection-secrets-and-unsafe-input/ for the fixed files, local tests and practice prompt.

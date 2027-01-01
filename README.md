@@ -119,7 +119,7 @@ Coming soon.
 
 ### Stage 12 — Security and Code Quality with Copilot
 
-Coming soon.
+- [Lesson 57 — Finding and Fixing Vulnerabilities: Injection, Secrets and Unsafe Input](rebuild-2027/stage-12/lesson-57-finding-and-fixing-vulnerabilities-injection-secrets-and-unsafe-input/README.md)
 
 ### Stage 13 — Teams, Governance, Capstone and Next Steps
 
