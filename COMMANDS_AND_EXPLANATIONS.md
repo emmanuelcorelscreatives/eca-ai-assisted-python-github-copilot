@@ -6082,6 +6082,62 @@ See `rebuild-2027/stage-10/lesson-49-custom-agents-agent-skills-and-hooks/` for 
 
 ---
 
+## Lesson 50 — Stage 10 Finale: MCP Servers — GitHub MCP, Playwright MCP and the MCP Registry (Stage 10, Lesson 5)
+
+Connect GitHub Copilot in VS Code to live external tools using Model Context Protocol (MCP) servers configured in `.vscode/mcp.json`, tying together the complete Stage 10 customization stack (Lessons 46–50).
+
+### 1. Discover Servers in the 2027 VS Code MCP Registry
+
+1. Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run **`Chat: Open Customizations`**.
+2. Select **Browse** and filter with `@type:mcp` to inspect verified connectors and community MCP servers.
+3. Switch to **MCP Servers** to inspect **Built-in** (`github-mcp-server`), **User**, and **Workspace** servers.
+
+### 2. Workspace MCP Configuration (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless",
+        "--executable-path",
+        "/usr/bin/google-chrome",
+        "--no-sandbox",
+        "--isolated"
+      ]
+    }
+  }
+}
+```
+
+- **Remote HTTP MCP (`github`):** Uses your signed-in GitHub OAuth session inside VS Code — never paste personal access tokens into `.vscode/mcp.json`.
+- **Local stdio MCP (`playwright`):** Launches isolated headless Chrome on demand. Always inspect the JSON arguments on every **Allow Once** approval dialog before approving browser clicks or writes.
+
+### 3. Live TeamLunch Web UI & Local Verification Commands
+
+```bash
+.venv/bin/python -m teamlunch.web_ui
+git status -s
+.venv/bin/pytest tests/test_web_ui.py -v
+TZ=UTC .venv/bin/pytest -q
+```
+
+- **Live GitHub MCP result:** Listed open issues (#10, #8) and recent pull requests (#12 merged, #11/#9 draft) directly in Copilot Chat (5 steps in 13s, 0 files edited).
+- **Live Playwright MCP result:** Navigated to `http://127.0.0.1:8765`, confirmed *Lentil & Avocado Salad* is **Sold Out**, submitted 4x *Jollof Rice & Grilled Chicken*, and verified `$54.00` subtotal, `-$5.40` (10% group discount), and `$48.60` final total (13 steps in 20s).
+- **Local pytest verification:** `5 passed in 0.03s` (`tests/test_web_ui.py`) and `276 passed in 0.24s` (full TeamLunch regression suite).
+
+See `rebuild-2027/stage-10/lesson-50-stage-10-finale-mcp-servers-github-mcp-playwright-mcp-and-the-mcp-registry/` for templates, the 1-page `resources/stage-10-mcp-cheat-sheet.pdf`, Stage 10 challenge, and verified solution.
+
+---
+
 ## Lesson 51 — Installing GitHub Copilot CLI and Your First Terminal Session (Stage 11, Lesson 1)
 
 ### 1. Installing the Standalone Binary (Linux / macOS / npm / WinGet)
