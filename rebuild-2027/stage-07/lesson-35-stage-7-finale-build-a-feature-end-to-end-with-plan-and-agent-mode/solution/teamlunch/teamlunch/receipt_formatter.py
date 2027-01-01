@@ -42,5 +42,4 @@ def format_receipt_summary(order_id: str, total_usd: float) -> str:
         >>> format_receipt_summary("ORD-104", 18.5)
         'Order ORD-104 | Total (USD): $18.50'
     """
-    currency_label = "USD"
     return f"Order {order_id} | Total (USD): ${total_usd:.2f}"

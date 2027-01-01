@@ -54,8 +54,8 @@ def apply_team_discount(
         raise ValueError("num_people must be at least 1")
     if min_people <= 0:
         raise ValueError("min_people must be at least 1")
-    if discount_percent < 0:
-        raise ValueError("discount_percent must be non-negative")
+    if discount_percent < 0 or discount_percent > 100:
+        raise ValueError("discount_percent must be between 0 and 100")
     if num_people < min_people:
         return subtotal_cents
     discount_cents = percent_of_cents(subtotal_cents, discount_percent)
