@@ -1,0 +1,69 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2887 >>
+stream
+BT /F2 18 Tf 54 738.0 Td (Stage 8 - Lesson 37: Copilot Code Review on a Pull) Tj ET
+BT /F2 18 Tf 54 713.7 Td (Request \(2027\)) Tj ET
+BT /F1 12 Tf 54 683.4 Td (Quick Reference Checklist - Emmanuel Corels Academy) Tj ET
+BT /F1 11 Tf 54 659.2 Td (GOAL: Request, read, and apply Copilot review comments on a Pull Request.) Tj ET
+BT /F1 11 Tf 54 644.4 Td (PRACTICE: Open a PR with a seeded bug, request a Copilot review, apply the fix, and) Tj ET
+BT /F1 11 Tf 54 629.5 Td (verify with pytest.) Tj ET
+BT /F1 11 Tf 54 614.6 Td () Tj ET
+BT /F1 11 Tf 54 599.8 Td (1. PREPARE & OPEN A FOCUSED PULL REQUEST) Tj ET
+BT /F1 11 Tf 54 584.9 Td (   - Inspect your branch commit: git log -1 --stat) Tj ET
+BT /F1 11 Tf 54 570.1 Td (   - Run focused tests locally: python -m pytest -q tests/test_order_history.py) Tj ET
+BT /F1 11 Tf 54 555.2 Td (     \(Green happy-path tests can still miss edge cases such as an empty database!\)) Tj ET
+BT /F1 11 Tf 54 540.4 Td (   - Push your feature branch: git push -u origin feat/lesson-37-pr-review-demo) Tj ET
+BT /F1 11 Tf 54 525.5 Td (   - In VS Code -> GitHub Pull Requests panel -> Create Pull Request targeting main.) Tj ET
+BT /F1 11 Tf 54 510.7 Td () Tj ET
+BT /F1 11 Tf 54 495.8 Td (2. REQUEST COPILOT CODE REVIEW ON THE PR) Tj ET
+BT /F1 11 Tf 54 481.0 Td (   - Open the Pull Request tab in VS Code \(or on GitHub.com\).) Tj ET
+BT /F1 11 Tf 54 466.1 Td (   - Under Reviewers, click the Copilot icon \('Request review from Copilot'\).) Tj ET
+BT /F1 11 Tf 54 451.3 Td (- Confirm the timeline records '<user> requested a review from Copilot' and wait for) Tj ET
+BT /F1 11 Tf 54 436.4 Td (completion.) Tj ET
+BT /F1 11 Tf 54 421.6 Td () Tj ET
+BT /F1 11 Tf 54 406.7 Td (3. READ BOTH LAYERS OF COPILOT'S FEEDBACK) Tj ET
+BT /F1 11 Tf 54 391.9 Td (- Top-level summary: verdict \(Changes recommended\), open issue count \(1\), severity) Tj ET
+BT /F1 11 Tf 54 377.0 Td (\(Medium\),) Tj ET
+BT /F1 11 Tf 54 362.2 Td (     and Review effort \(Balanced\).) Tj ET
+BT /F1 11 Tf 54 347.3 Td (- Inline comment: open the Comments panel in VS Code to jump straight to the flagged) Tj ET
+BT /F1 11 Tf 54 332.5 Td (line) Tj ET
+BT /F1 11 Tf 54 317.6 Td (     \(order_history.py line 16 -> ZeroDivisionError when orders is empty\).) Tj ET
+BT /F1 11 Tf 54 302.8 Td () Tj ET
+BT /F1 11 Tf 54 287.9 Td (4. APPLY THE FIX, ADD A REGRESSION TEST & PUSH) Tj ET
+BT /F1 11 Tf 54 273.1 Td (   - Verify the finding against the docstring and surrounding code.) Tj ET
+BT /F1 11 Tf 54 258.2 Td (   - Add the empty-orders guard \(if not orders: return 0\) in order_history.py.) Tj ET
+BT /F1 11 Tf 54 243.4 Td (   - Add an empty-store regression test in tests/test_order_history.py.) Tj ET
+BT /F1 11 Tf 54 228.5 Td (   - Check git diff --stat and rerun pytest \(all 5 tests pass\).) Tj ET
+BT /F1 11 Tf 54 213.7 Td (   - Commit and push the fix to the same PR branch \(do not merge prematurely\).) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3335
+%%EOF
