@@ -33,5 +33,5 @@ def split_by_weights(total_cents: int, weights: list[int]) -> list[int]:
     leftover = total_cents - sum(shares)
     order = sorted(range(len(weights)), key=lambda i: (-remainders[i], i))
     for i in order[:leftover]:
-        shares[i] += 1
+            shares[i] += 1
     return shares
