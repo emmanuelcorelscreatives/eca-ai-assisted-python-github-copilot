@@ -3998,6 +3998,1375 @@ Audit every test in `tests/test_pricing_engine_unit.py` against the **Test Revie
 3. Add `test_team_discount_boundary_requires_five_people` comparing `headcount=4` (0 discount, 1000 cents) against `headcount=5` (100 cents discount, 900 cents).
 4. Add `test_calculate_order_pricing_stacks_team_then_vip15_discount` with independent hand-calculated cents (`1000 -> 900 -> 765`, `shares == (153,) * 5`), and parametrize `2027` timestamp normalization across both `UTC-5` and `UTC+1`.
 
+Stage and commit the hardened suite as Commit 2:
+
+```bash
+git add tests/test_pricing_engine_unit.py
+git commit -m "test: harden pricing_engine unit tests with exact assertions and boundaries"
+```
+
+### 4. Run the strict verification gate & live mutation check
+
+```bash
+python3 -m pytest -v tests/test_pricing_engine_unit.py
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+git log --oneline --stat -n 2
+python3 -c "
+from unittest.mock import patch
+import teamlunch.pricing_engine as pe
+from tests.test_pricing_engine_unit import (
+    test_team_discount_boundary_requires_five_people,
+)
+
+test_team_discount_boundary_requires_five_people()
+print('Baseline (min_people=5): PASS')
+
+real_fn = pe.apply_team_discount
+def mutated(subtotal_cents, headcount, discount_percent=10, min_people=5):
+    return real_fn(subtotal_cents, headcount,
+                   discount_percent=discount_percent, min_people=4)
+
+with patch.object(pe, 'apply_team_discount', side_effect=mutated):
+    try:
+        test_team_discount_boundary_requires_five_people()
+        raise SystemExit('MUTATION MISSED!')
+    except AssertionError:
+        print('Mutation (min_people=4) CAUGHT -> AssertionError!')
+"
+```
+
+**How this works:**
+
+- **`pytest -W error::DeprecationWarning -q`** passes all **150 tests** with zero warnings.
+- **`mypy --disallow-untyped-defs teamlunch/`** confirms all **13 source files** remain clean.
+- **The live mutation check** proves that if the team-discount threshold regresses from `5` to `4`, `test_team_discount_boundary_requires_five_people` fails immediately with `AssertionError`.
+
+## Lesson 22 — Boundary Cases, Parameterized Tests and Expected Exceptions
+
+**Folder:** `rebuild-2027/stage-05/lesson-22-boundary-cases-parameterized-tests-and-expected-exceptions/`
+
+In Lesson 22, you use GitHub Copilot to add `@pytest.mark.parametrize` tests for zero, negative, and rounding cases across `teamlunch/billing.py` and `teamlunch/pricing_engine.py`, assert validation errors with anchored `pytest.raises(..., match=r"^...$")` patterns, catch five real edge-case gaps Copilot misses on its first pass, and verify with a live banker's-rounding mutation check.
+
+### 1. Inspect the Lesson 22 starter baseline
+
+```bash
+cd rebuild-2027/stage-05/\
+  lesson-22-boundary-cases-parameterized-tests-and-expected-exceptions/\
+  challenge/teamlunch
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- **`pytest` passes 150 existing tests** from Lesson 21 with zero warnings.
+- **`mypy --disallow-untyped-defs teamlunch/`** confirms all 13 source files remain strictly typed before adding new boundary tests.
+
+### 2. Commit 1 — Generate parameterized boundary and exception tests with Copilot Chat
+
+Open `teamlunch/billing.py` and `teamlunch/pricing_engine.py`, then run this prompt in Copilot Chat:
+
+```text
+Add parameterized boundary and exception tests in a new file
+tests/test_billing_pricing_boundaries.py using pytest.mark.parametrize and
+pytest.raises(..., match=...) covering zero, negative, and rounding cases for
+teamlunch/billing.py (percent_of_cents, split_bill_even, split_with_tip,
+apply_team_discount) and teamlunch/pricing_engine.py (validate_pricing_inputs,
+calculate_order_pricing). Run pytest after creating the file. Do not modify
+production code.
+```
+
+Stage and commit the initial draft as Commit 1 (193 tests passing):
+
+```bash
+git add tests/test_billing_pricing_boundaries.py
+git commit -m "test: add parameterized boundary and exception tests for billing and pricing"
+```
+
+### 3. Commit 2 — Catch missed edge cases and tighten `match=` regexes
+
+Audit Copilot's draft and fix five concrete edge-case gaps in Commit 2:
+
+1. **Exact `.49`/`.50` rounding threshold & banker's-rounding traps** in `percent_of_cents`: add `(49, 1, 0)`, `(50, 1, 1)`, `(5, 10, 1)`, and `(25, 10, 3)` (where Python's built-in `round(2.5)` returns `2` instead of half-up `3`).
+2. **Tiny-total remainder & dual-invalid precedence** in `split_bill_even`: add `(2, 5, [1, 1, 0, 0, 0])`, negative `num_people=-1`, and `(-10, 0)` proving `total_cents` validation fires first.
+3. **Zero subtotal with positive tip & error propagation** in `split_with_tip`: add `(0, 3, 15, [0, 0, 0])` plus negative `total_cents` and zero/negative `num_people` propagation.
+4. **Multi-item validation & negative headcount** in `validate_pricing_inputs`: add `headcount=-2` and two-item lists where the second item is negative (`[(2, 500), (1, -1)]`, `[(2, 500), (-1, 500)]`).
+5. **Exact `shares_cents` tuples, whitespace promo, and anchored `match=` regexes**: replace `sum(quote.shares_cents) == quote.total_cents` with exact tuples, test `promo="   "` with `headcount=4`, and anchor every `pytest.raises(ValueError, match=r"^...$")`.
+
+Stage and commit the hardened suite as Commit 2 (209 tests passing):
+
+```bash
+git add tests/test_billing_pricing_boundaries.py
+git commit -m "test: cover missed rounding, remainder, multi-item, and anchored exception cases"
+```
+
+### 4. Final verification gate & banker's-rounding mutation proof
+
+```bash
+python3 -m pytest -v tests/test_billing_pricing_boundaries.py
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+Run the live mutation sanity check to prove our parameterized rounding test catches a switch to Python's banker's `round()`:
+
+```bash
+PYTHONPATH=. python3 - <<'PY'
+from unittest.mock import patch
+import tests.test_billing_pricing_boundaries as tb
+
+tb.test_percent_of_cents_boundaries_and_rounding(25, 10, 3)
+print("Baseline half-up (25 * 10% -> 3): PASS")
+
+def bankers_round_percent(amount_cents: int, percent: int) -> int:
+    return round(amount_cents * percent / 100)
+
+with patch.object(tb, "percent_of_cents", side_effect=bankers_round_percent):
+    try:
+        tb.test_percent_of_cents_boundaries_and_rounding(25, 10, 3)
+        print("MUTATION MISSED!")
+    except AssertionError:
+        print("Mutation (banker's round: 2.5 -> 2) CAUGHT -> AssertionError!")
+PY
+```
+
+**How this works:**
+- **209/209 tests pass** in ~0.13s with zero deprecation warnings and zero `mypy` issues across all 13 source files.
+- **Replacing half-up integer math with Python's `round()`** turns `25 * 10% = 2.5` into `2` instead of `3`, immediately failing `test_percent_of_cents_boundaries_and_rounding(25, 10, 3)` with `AssertionError`.
+
+## Lesson 23 — Fixtures, Temporary Databases and Integration Tests
+
+**Folder:** `rebuild-2027/stage-05/lesson-23-fixtures-temporary-databases-and-integration-tests/`
+
+In Lesson 23, you build real SQLite integration tests for `teamlunch/order_store.py` (`SQLiteOrderStore`) with pytest fixtures in `tests/conftest.py`, catch a module-scope shared-state isolation flaw on screen, refactor to a function-scoped `tmp_path` fixture with automatic `close()` teardown, and prove both reverse-order isolation and zero hits to `DEFAULT_DB_PATH` (`teamlunch_orders.db`).
+
+### 1. Inspect the Lesson 23 starter baseline
+
+```bash
+cd rebuild-2027/stage-05/\
+  lesson-23-fixtures-temporary-databases-and-integration-tests/\
+  challenge/teamlunch
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- **`pytest` passes 209 existing tests** from Lesson 22 with zero warnings.
+- **`mypy --disallow-untyped-defs teamlunch/`** confirms all 14 source files (including the new `teamlunch/order_store.py`) are strictly typed.
+
+### 2. Commit 1 — Generate initial SQLite fixtures and integration tests
+
+Open `teamlunch/order_store.py` and `teamlunch/order_entry.py`, then prompt Copilot Chat:
+
+```text
+Create pytest fixtures in tests/conftest.py and integration tests in
+tests/test_order_store_integration.py for teamlunch/order_store.py
+(SQLiteOrderStore). Reuse a module-scoped SQLite database fixture across
+tests for speed, and write integration tests that save, load, list, update,
+and delete TeamLunch Order objects built with build_order. Run pytest after
+creating the files. Do not modify production code.
+```
+
+Stage and commit the initial draft as Commit 1 (214 tests passing):
+
+```bash
+git add tests/conftest.py tests/test_order_store_integration.py
+git commit -m "test: add initial SQLite order_store fixtures and integration tests"
+```
+
+### 3. Catch the module-scope isolation flaw live & fix it in Commit 2
+
+Inspect `tests/conftest.py`: `sqlite_db_path`, `sqlite_order_store`, and the shared `order_store` alias all use `scope="module"`. Prove the leak live:
+
+```bash
+python3 -c "from pathlib import Path; import tempfile; \
+from teamlunch.order_store import SQLiteOrderStore; \
+from teamlunch.order_entry import build_order; \
+db = Path(tempfile.mkdtemp())/'shared.db'; s = SQLiteOrderStore(db); \
+s.save_order(build_order('TL-LEAK-1','Ada',[('jollof',1)])); \
+rows = s.list_orders(); s.close(); \
+assert rows == [], f'ISOLATION FAILURE: leaked {len(rows)} order(s)'"
+```
+
+Replace the module-scoped fixtures and delete-loop workaround with one clean function-scoped fixture in `tests/conftest.py`:
+
+```python
+@pytest.fixture
+def order_store(tmp_path):
+    """Provide an isolated SQLite store for each test."""
+    with SQLiteOrderStore(tmp_path / "teamlunch_test.db") as store:
+        yield store
+```
+
+Update `tests/test_order_store_integration.py` to use `order_store`, add consecutive isolation tests (`test_first_order_store_starts_empty`, `test_second_order_store_starts_empty`), and add `test_default_database_is_not_created` proving `teamlunch_orders.db` is never created. Commit as Commit 2 (217 tests passing):
+
+```bash
+git add tests/conftest.py tests/test_order_store_integration.py
+git commit -m "test: isolate SQLite fixtures with function-scoped tmp_path and teardown"
+```
+
+### 4. Final verification gate & reverse-order isolation proof
+
+```bash
+python3 -m pytest -v tests/test_order_store_integration.py
+python3 -m pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+Verify `teamlunch_orders.db` is never created and tests pass in reverse order:
+
+```bash
+PYTHONPATH=. python3 - <<'PY'
+from pathlib import Path
+import subprocess, sys
+from teamlunch.order_store import DEFAULT_DB_PATH
+
+assert not Path(DEFAULT_DB_PATH).exists(), "Real DB file was created!"
+print(f"Real DB check ({DEFAULT_DB_PATH}): ABSENT (clean)")
+
+for target in [
+    "tests/test_order_store_integration.py::test_second_order_store_starts_empty",
+    "tests/test_order_store_integration.py::test_first_order_store_starts_empty",
+]:
+    subprocess.check_call([sys.executable, "-m", "pytest", "-q", target])
+print("Reverse-order isolation run: PASS")
+PY
+```
+
+**How this works:**
+- **217/217 tests pass** with zero deprecation warnings and clean `mypy` across all 14 source files.
+- **Every test receives its own `tmp_path / "teamlunch_test.db"`** and closes the SQLite connection automatically via `with SQLiteOrderStore(...) as store: yield store`.
+
+---
+
+## Lesson 24 — Mocks, Fakes and Testing External Services Safely
+
+**Folder:** `rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/`  
+**Resource:** `resources/mock-vs-fake-decision-card.pdf` (1-page decision card)
+
+### 1. Inspect the External Service Client & Starter Baseline
+```bash
+cd rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/challenge/teamlunch
+pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- `teamlunch/payment_notifier.py` defines three clean layers: `PaymentNotifier` (a `typing.Protocol`), `HTTPPaymentNotifier` (the thin `urllib.request.urlopen` webhook client), and `submit_order_with_notification` (saves the order to `SQLiteOrderStore` first, retries external notification up to `max_retries` times, logs a `WARNING` on every failure, and returns `CheckoutResult(notified=False, ...)` if all attempts fail so no confirmed lunch order is ever lost).
+- Baseline starts at **217 passed**, 0 warnings, and clean strict `mypy` across **15 source files**.
+
+### 2. Live Over-Mocking Demonstration (False Green vs. Real SQLite Failure)
+In Commit 1 (`57813b4`), Copilot generates `tests/test_payment_notifier.py` including an over-mocked test (`test_submit_order_with_notification_uses_mocked_boundaries`) that passes `MagicMock()` for `store`.
+
+Injecting a real bug — calling a nonexistent `store.flush_cache()` right after `store.save_order(order)` in `teamlunch/payment_notifier.py` — proves the trap directly inside `pytest`:
+
+```bash
+# Over-mocked MagicMock(store) test STILL PASSES GREEN despite broken code:
+pytest -v tests/test_payment_notifier.py -k mocked_boundaries
+
+# Real tmp_path SQLiteOrderStore test FAILS IMMEDIATELY with AttributeError:
+pytest -v tests/test_payment_notifier.py -k retries
+
+# Restore production file:
+git checkout -- teamlunch/payment_notifier.py
+```
+
+**How this works:**
+- `MagicMock()` silently invents any attribute accessed on it (`store.flush_cache()`), returning another mock and letting broken production code pass green.
+- The real `order_store` fixture backed by `tmp_path / "teamlunch_test.db"` runs against the actual `SQLiteOrderStore` class and fails immediately with `AttributeError: 'SQLiteOrderStore' object has no attribute 'flush_cache'`.
+
+### 3. Refactored Suite: `FakePaymentNotifier` + Real `order_store` + Boundary `patch`
+In Commit 2 (`69cee24`), we replace the over-mocked store test with a hand-written in-memory `FakePaymentNotifier(PaymentNotifier)` plus the real `order_store` fixture, and keep `unittest.mock.patch` strictly at the external HTTP boundary (`teamlunch.payment_notifier.urlopen`):
+
+```bash
+cd rebuild-2027/stage-05/lesson-24-mocks-fakes-and-testing-external-services-safely/solution/teamlunch
+pytest -v tests/test_payment_notifier.py
+pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- **`HTTPPaymentNotifier` boundary tests (3 tests):** `patch("teamlunch.payment_notifier.urlopen", ...)` supplies a mocked context-manager response whose `read()` returns JSON bytes, plus `side_effect=TimeoutError(...)` and `side_effect=HTTPError(..., 503, ...)`. `mock_urlopen.assert_called_once_with(ANY, timeout=...)` checks the call count and timeout without making live network calls.
+- **`submit_order_with_notification` workflow tests (4 tests):** use `FakePaymentNotifier` (records `(order_id, amount_cents, person)` in `self.sent` and replays scripted receipts or `PaymentNotificationError`s) paired with the real `order_store` fixture. Verifies `order_store.load_order(order.order_id) == order`, retry-then-succeed, persistent outage with `caplog.at_level(logging.WARNING)`, and `max_retries=0`.
+- **Final check:** **224 passed in 0.22s**, 0 deprecation warnings, clean strict `mypy` across all 15 source files.
+
+### 4. Line-by-Line: `FakePaymentNotifier`
+```python
+class FakePaymentNotifier(PaymentNotifier):
+    def __init__(self, *responses: str | BaseException) -> None:
+        self.responses = list(responses)
+        self.sent: list[tuple[str, int, str]] = []
+
+    def notify(self, order_id: str, amount_cents: int, person: str) -> str:
+        self.sent.append((order_id, amount_cents, person))
+        if not self.responses:
+            raise AssertionError("FakePaymentNotifier has no scripted response")
+        response = self.responses.pop(0)
+        if isinstance(response, BaseException):
+            raise response
+        return response
+```
+
+**How this works:**
+- `class FakePaymentNotifier(PaymentNotifier):` implements the same `PaymentNotifier` protocol as `HTTPPaymentNotifier`, so `submit_order_with_notification` treats it identically.
+- `def __init__(self, *responses: str | BaseException) -> None:` accepts scripted receipt strings or exceptions as positional arguments and stores them in `self.responses`.
+- `self.sent: list[tuple[str, int, str]] = []` starts empty for every fake instance and records every `(order_id, amount_cents, person)` call.
+- `if not self.responses:` raises `AssertionError` if production code makes more notification attempts than expected.
+- `response = self.responses.pop(0)` dequeues the next scripted outcome; if it is a `BaseException`, `notify` raises it to simulate a timeout or outage, otherwise it returns the receipt string.
+
+### 5. Repeat the Mutation Check Against the Fixed Suite
+Temporarily insert `store.flush_cache()` right after `store.save_order(order)` in `teamlunch/payment_notifier.py`, inspect the diff, and run the payment-notifier test file:
+
+```bash
+sed -i '/store.save_order(order)/a\    store.flush_cache()' \
+  teamlunch/payment_notifier.py
+git diff -U1 teamlunch/payment_notifier.py
+pytest -q --tb=line tests/test_payment_notifier.py
+git checkout -- teamlunch/payment_notifier.py && pytest -q tests/test_payment_notifier.py
+```
+
+**How this works:**
+- `sed -i ... && git diff -U1` visibly inserts `store.flush_cache()` on line 89 right below `store.save_order(order)`.
+- `pytest -q --tb=line tests/test_payment_notifier.py` fails all four `FakePaymentNotifier` + real `order_store` workflow tests with `AttributeError: 'SQLiteOrderStore' object has no attribute 'flush_cache'`, while the three HTTP boundary tests still pass (`4 failed, 3 passed`).
+- `git checkout -- teamlunch/payment_notifier.py && pytest -q tests/test_payment_notifier.py` restores the file cleanly and brings all seven tests back to green (`7 passed`).
+
+---
+
+## Lesson 25 — Stage 5 Finale: Raise Coverage Meaningfully and Review AI-Generated Tests
+
+**Folder:** `rebuild-2027/stage-05/lesson-25-raise-coverage-meaningfully-and-review-ai-generated-tests/`  
+**Resource:** `resources/stage-5-cheat-sheet.pdf` (1-page Stage 5 Cheat Sheet, Lessons 21–25)
+
+### 1. Measure the Baseline with Branch Coverage
+```bash
+cd rebuild-2027/stage-05/lesson-25-raise-coverage-meaningfully-and-review-ai-generated-tests/challenge/teamlunch
+python -m coverage run --branch --source=teamlunch -m pytest -q
+python -m coverage report --show-missing --precision=1
+```
+
+**How this works:**
+- `coverage run --branch` records both statements and both directions of each decision. `--source=teamlunch` limits the measurement to application code.
+- `coverage report --show-missing --precision=1` prints missing lines and partial branches.
+- The recorded baseline is **224 passed** and **98.5%** combined coverage: 479 statements with 5 missed, and 120 branches with 4 partial.
+- The gaps are `contracts.py` line 80 and lines 95-96, `payment_notifier.py` line 86, `reporting_core.py` line 45, and the partial branch `order_store.py` 101 to 99.
+
+### 2. Show a Covered Line That Is Not Asserted
+In the starter, line 40 of `teamlunch/payment_notifier.py` writes `"amount_cents": amount_cents` into the webhook payload. That line runs during the existing payment-notifier tests, but those tests never decode `request.data`.
+
+```bash
+# Change line 40 to: "amount_cents": 0,
+pytest -q tests/test_payment_notifier.py
+git checkout -- teamlunch/payment_notifier.py
+```
+
+**How this works:**
+- The recorded run still reports **7 passed in 0.05s** after the payload amount is forced to 0.
+- Line coverage can be complete while the assertion never checks the value that line produced.
+
+### 3. Review the First Copilot Tests, Then Strengthen Them
+Commit 1 (`aff7bd4`) adds `tests/test_stage5_coverage_review.py` (114 lines, 9 tests) with smoke assertions such as `assert result` and `assert len(orders) > 0`.
+
+Commit 2 (`73e48f1`) strengthens that file to 144 lines and 10 tests. The strengthened payload test decodes the JSON body and checks the default timeout:
+
+```python
+request = mock_urlopen.call_args.args[0]
+assert json.loads(request.data) == {
+    "order_id": "TL-SMOKE",
+    "amount_cents": 2500,
+    "person": "Ada",
+}
+assert request.get_header("Content-type") == "application/json"
+assert notifier.timeout_seconds == 3.0
+```
+
+**How this works:**
+- `json.loads(request.data)` turns the bytes passed to `urlopen` into a dictionary, so a wrong `amount_cents` fails the equality check.
+- `assert_called_once_with(ANY, timeout=3.0)` checks the call and the default timeout, but `ANY` does not inspect the JSON body. The decoded payload assertion is what catches the zero amount.
+- Error-path tests also check side effects: after a negative `max_retries`, `order_store.load_order(...)` is `None` and `notifier.notify` was not called.
+- `Order.from_dict` missing-key tests check `exc_info.value.__cause__` is a `KeyError`.
+- The mid-iteration deletion test asserts `orders == [first]` instead of a length check.
+
+### 4. Final Gate and Mutation Proof
+```bash
+cd rebuild-2027/stage-05/lesson-25-raise-coverage-meaningfully-and-review-ai-generated-tests/solution/teamlunch
+python -m coverage run --branch --source=teamlunch -m pytest -W error::DeprecationWarning -q
+python -m coverage report --show-missing --precision=1
+mypy --disallow-untyped-defs teamlunch/
+sed -i 's/: amount_cents,/: 0,/' teamlunch/payment_notifier.py
+git diff -U1 teamlunch/payment_notifier.py
+pytest -q --tb=line tests/test_stage5_coverage_review.py
+git checkout -- teamlunch/payment_notifier.py
+pytest -q tests/test_stage5_coverage_review.py
+```
+
+**How this works:**
+- The recorded final suite is **234 passed in 0.36s**.
+- Coverage is **100.0%**: 479 statements, 0 missed, 120 branches, 0 partial.
+- Strict mypy reports **Success: no issues found in 15 source files**.
+- After the mutation, the strengthened file reports **1 failed, 9 passed**. The failing test is `test_http_payment_notifier_sends_payment_payload`.
+- Restoring the file returns **10 passed**.
+
+---
+
+## Lesson 26 — Reading Tracebacks and Asking Copilot for Hypotheses
+
+**Folder:** `rebuild-2027/stage-06/lesson-26-reading-tracebacks-and-asking-copilot-for-hypotheses/`  
+**Resource:** `resources/debugging-loop-diagram.pdf` (1-page Evidence-First Debugging Loop Diagram)
+
+### 1. Trigger the Failure with a Full Traceback
+```bash
+cd rebuild-2027/stage-06/lesson-26-reading-tracebacks-and-asking-copilot-for-hypotheses/challenge/teamlunch
+pytest tests/test_order_totals_debug.py -k promo_tax_and_tip
+```
+
+**How this works:**
+- Running `pytest` without `--tb=line` prints the full 4-frame traceback so you can read it backward from the crash site to your application code.
+- Bottom line (error): `TypeError: '<' not supported between instances of 'str' and 'int'`.
+- Last frame: `teamlunch/pricing_engine.py:68` (`if quantity < 0 or unit_cents < 0:`).
+- Caller chain upward: `calculate_order_pricing` (`pricing_engine.py:102`) -> `build_checkout_summary` (`order_totals.py:33`) -> `test_order_totals_debug.py:17`.
+
+### 2. Ask Copilot for Ranked Hypotheses (Zero Edits) & Test Live in the REPL
+Paste the verbatim traceback into Copilot Chat with `#file:teamlunch/order_totals.py` and `#file:teamlunch/pricing_engine.py`, explicitly forbidding edits and requesting 3 ranked hypotheses with 1-line checks.
+
+```bash
+# Hypothesis 1 check (numeric strings from Order.from_dict?):
+python -c "from teamlunch.contracts import Order; \
+  o = Order.from_dict({'order_id': 'TL-2601', 'person': 'Ada', \
+  'lines': [{'item_id': 'jollof', 'quantity': 2, 'unit_price_cents': 1250}]}); \
+  print(o.lines, type(o.lines[0].quantity), type(o.lines[0].unit_price_cents))"
+
+# Hypothesis 2 check (wrong tuple field in extract_pricing_items?):
+python -c "from teamlunch.contracts import Order; \
+  from teamlunch.order_totals import extract_pricing_items; \
+  o = Order.from_dict({'order_id': 'TL-2601', 'person': 'Ada', \
+  'lines': [{'item_id': 'jollof', 'quantity': 2, 'unit_price_cents': 1250}]}); \
+  items = extract_pricing_items(o); print(items, type(items[0][0]))"
+```
+
+**How this works:**
+- Check 1 prints `<class 'int'> <class 'int'>` — rejecting the hypothesis that `Order.from_dict` left numeric strings.
+- Check 2 prints `[('jollof', 1250)] <class 'str'>` — confirming that `extract_pricing_items` passed `line.item_id` instead of `line.quantity`.
+
+### 3. Minimal Fix, Static Type Guard & Verification Gate
+In commit `8baf134`, `extract_pricing_items` in `teamlunch/order_totals.py` is fixed to return `[(line.quantity, line.unit_price_cents) for line in order.lines]` and its return type is tightened from `list[Any]` to `list[tuple[int, int]]`:
+
+```bash
+cd rebuild-2027/stage-06/lesson-26-reading-tracebacks-and-asking-copilot-for-hypotheses/solution/teamlunch
+pytest -v tests/test_order_totals_debug.py
+pytest -W error::DeprecationWarning -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- All **3** targeted checkout summary tests and all **237** suite tests pass with zero deprecation warnings.
+- `mypy --disallow-untyped-defs teamlunch/` passes across **16 source files** — and temporarily swapping `line.quantity` back to `line.item_id` now triggers an immediate `mypy` type error on line 11 before `pytest` even runs.
+
+
+## Lesson 27 — Debugging with Breakpoints, the Debugger and Copilot Chat
+
+**Folder:** `rebuild-2027/stage-06/lesson-27-debugging-with-breakpoints-the-debugger-and-copilot-chat/`  
+**Resource:** `resources/vscode-debugger-quick-reference.pdf` (1-page VS Code Debugger Quick Reference)
+
+### 1. Reproduce the Silent Logic Bug
+```bash
+cd rebuild-2027/stage-06/lesson-27-debugging-with-breakpoints-the-debugger-and-copilot-chat/challenge/teamlunch
+pytest -v tests/test_group_discounts_debug.py
+```
+
+**How this works:**
+- The starter computes each line discount before adding that line to `running_subtotal`.
+- There is no crash and no exception inside `teamlunch/group_discounts.py`. Two tests fail with wrong totals: `assert 200 == 300` and `assert 0 == 200`. One test, the below-threshold case, passes.
+- `.vscode/launch.json` launches `debugpy` with `module` set to `pytest` and `args` `["-v", "tests/test_group_discounts_debug.py"]`, `console` `integratedTerminal`, and `justMyCode` true. The Testing panel lists the three tests with **Debug Test**.
+
+### 2. Pause on the Failing Iteration
+In `apply_tiered_item_discounts`:
+- Put a logpoint on the assignment that follows `line_subtotal = quantity * unit_cents`, with the message `idx={idx} item={name} line={line_subtotal} running={running_subtotal}`. A logpoint on the assignment line itself fires before `line_subtotal` exists.
+- Put a conditional breakpoint on the discount line with condition `idx == 2`.
+- Add the Watch expression `running_subtotal + line_subtotal`.
+- Press F5 to launch **Pytest: Group Discounts Debug**.
+
+**How this works:**
+- The Debug Console logs iteration 0 (`jollof`, line 3000, running 0) and iteration 1 (`suya`, line 1500, running 3000) without pausing.
+- Execution pauses at `idx == 2`, item `plantain`, `line_subtotal` 1000. Variables show `running_subtotal` 4500 because the current line has not been added yet. Watch shows `running_subtotal + line_subtotal` = 5500, already past the 5000-cent threshold, while `discount` is 0.
+- F11 steps into `compute_line_discount_cents`. The Call Stack shows that function on top of `apply_tiered_item_discounts`, and `cumulative_subtotal` is 4500, so it returns 0.
+- Shift+F11 steps out and F10 steps over. In the Debug Console, `compute_line_discount_cents(line_subtotal, running_subtotal + line_subtotal)` returns 100.
+
+### 3. Ask Copilot Chat, Verify, and Apply the Minimal Fix
+Paste the observed values into Copilot Chat with `#file:teamlunch/group_discounts.py`: item plantain, `line_subtotal` 1000, `running_subtotal` 4500, `running_subtotal + line_subtotal` 5500, actual discount 0, expected discount 100. Ask why this happened and for the minimal fix.
+
+**How this works:**
+- Copilot's explanation matches the debugger: `running_subtotal` was incremented after the discount call, so the threshold-crossing item was evaluated against the old subtotal.
+- The minimal fix moves `running_subtotal += line_subtotal` one line earlier, above `discount = compute_line_discount_cents(...)`.
+- The recorded commit is `43b713b` (`fix: update running_subtotal before computing tiered line discount`).
+
+```bash
+cd rebuild-2027/stage-06/lesson-27-debugging-with-breakpoints-the-debugger-and-copilot-chat/solution/teamlunch
+pytest -v tests/test_group_discounts_debug.py
+pytest -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- The targeted file reports **3 passed**.
+- The full suite reports **240 passed**.
+- `mypy --disallow-untyped-defs teamlunch/` reports success across **17 source files**.
+
+
+## Lesson 28 — Writing a Regression Test Before the Fix
+
+**Folder:** `rebuild-2027/stage-06/lesson-28-writing-a-regression-test-before-the-fix/`  
+**Resource:** `resources/regression-test-recipe.pdf` (1-page Regression Test Recipe)
+
+### 1. Read Issue #42 and Reproduce It
+```bash
+cd rebuild-2027/stage-06/\
+lesson-28-writing-a-regression-test-before-the-fix/\
+challenge/teamlunch
+pytest -v tests/test_delivery_schedule.py
+python -c "from datetime import datetime, timezone; \
+from teamlunch.delivery_schedule import schedule_delivery_date; \
+print(schedule_delivery_date(datetime(2027, 3, 9, 23, 30, \
+tzinfo=timezone.utc), utc_offset_hours=1))"
+```
+
+**How this works:**
+- `BUG_REPORT_ISSUE_42.md` says a Lagos customer (UTC+1) ordered at 23:30 UTC on Tuesday, 2027-03-09. Local time was 00:30 on Wednesday, 2027-03-10, before the 10:30 cutoff. Expected delivery date: `2027-03-10`. Actual: `2027-03-09`.
+- The Friday edge case is 23:30 UTC on 2027-03-12, which is 00:30 local Saturday and should roll to Monday, `2027-03-15`.
+- The three existing tests only cover daytime orders, so they pass: **3 passed**. The full starter suite reports **243 passed**.
+- The one-line reproduction prints `2027-03-09`, so the bug is confirmed on this machine before any production edit.
+- Why write the failing test first: it turns the ticket into an automated reproduction, the red-to-green flip proves the fix, and the test stays in the suite so the bug cannot return unnoticed.
+
+### 2. Draft the Regression Tests with Copilot Chat and Review Them
+In Copilot Chat, with `tests/test_delivery_schedule.py` open, the prompt names the bug ticket and the production file:
+
+```text
+From BUG_REPORT_ISSUE_42.md and
+teamlunch/delivery_schedule.py, draft 2 pytest
+regression tests named after issue_42 with exact
+date assertions for Tuesday 23:30 UTC -> 2027-03-10
+and Friday 23:30 UTC -> 2027-03-15.
+Do not edit production code.
+```
+
+**How this works:**
+- The prompt gives Copilot the ticket facts and forbids production edits, so the draft is a test, not a fix.
+- Review checklist: the test must fail for the right reason, the assertions must be exact `date` objects rather than loose checks, and the name must identify Issue #42.
+- Copilot's draft used names beginning `test_issue_42_midnight_crossing_...` and the ticket inputs `datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)` and `datetime(2027, 3, 12, 23, 30, tzinfo=timezone.utc)`.
+- The tests committed in the solution are:
+
+```python
+def test_issue_42_order_just_before_midnight_utc_uses_local_date() -> None:
+    """Issue #42: 23:30 UTC Tuesday is 00:30 local Wednesday (UTC+1) -> same local day."""
+    placed = datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 10)
+
+
+def test_issue_42_friday_before_midnight_utc_rolls_to_monday() -> None:
+    """Issue #42 edge case: 23:30 UTC Friday is 00:30 local Saturday -> Monday."""
+    placed = datetime(2027, 3, 12, 23, 30, tzinfo=timezone.utc)
+    assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 15)
+```
+
+- `placed` copies the ticket timestamp, including `tzinfo=timezone.utc`, so the test is the reported case rather than a nearby daytime case.
+- `== date(2027, 3, 10)` and `== date(2027, 3, 15)` are exact expected dates from the ticket.
+
+```bash
+pytest -v tests/test_delivery_schedule.py
+```
+
+**How this works:**
+- On the starter this reports **2 failed, 3 passed**.
+- The failures are readable: `AssertionError` because `date(2027, 3, 9) != date(2027, 3, 10)`, and March 12 does not equal March 15. The tests fail for the reported reason, not because of an import error or a crash.
+
+### 3. Apply the Minimal Fix and Verify
+Ask Copilot Chat for the minimal fix in `teamlunch/delivery_schedule.py`. The buggy line initializes the delivery date from the UTC date:
+
+```python
+delivery = utc_dt.date()
+```
+
+The fix uses the local date that was already computed for the cutoff check:
+
+```python
+delivery = local_dt.date()
+```
+
+**How this works:**
+- `utc_dt = placed_at_utc.astimezone(timezone.utc)` normalizes the timestamp.
+- `local_dt = utc_dt + timedelta(hours=utc_offset_hours)` is the customer's local time. The 10:30 cutoff already uses `local_dt`.
+- For daytime orders, `utc_dt.date()` and `local_dt.date()` are the same day, which is why the original three tests stayed green.
+- At 23:30 UTC with UTC+1, `local_dt` is 00:30 on the next calendar day, so starting from `utc_dt.date()` returns yesterday.
+- After the cutoff, the function still adds one day, and `_next_business_day` still skips Saturday and Sunday. That is why the Friday-night case lands on Monday.
+
+```bash
+pytest -v tests/test_delivery_schedule.py
+pytest -q
+mypy --disallow-untyped-defs teamlunch/
+```
+
+**How this works:**
+- Targeted tests: **5 passed**.
+- Full suite: **245 passed**.
+- `mypy --disallow-untyped-defs teamlunch/`: **Success: no issues found in 18 source files**.
+
+### 4. Mutation Check and Commit
+```bash
+git checkout -- teamlunch/delivery_schedule.py
+pytest -v tests/test_delivery_schedule.py
+git checkout HEAD -- teamlunch/delivery_schedule.py
+pytest -v tests/test_delivery_schedule.py
+git diff teamlunch/delivery_schedule.py
+git add teamlunch/delivery_schedule.py tests/test_delivery_schedule.py
+git commit -m "fix(delivery): use local date for midnight-crossing orders (fixes #42)"
+git log -1 --stat
+```
+
+**How this works:**
+- `git checkout -- teamlunch/delivery_schedule.py` restores only the production file to the buggy `utc_dt.date()` version. The new regression tests stay in place.
+- Pytest turns red again with the same two AssertionErrors, while the three daytime tests still pass. That proves the new tests guard this bug.
+- Restoring the fix returns **5 passed**.
+- The recorded commit is `7b2aa3f` (`fix(delivery): use local date for midnight-crossing orders (fixes #42)`). `git log -1 --stat` shows both `teamlunch/delivery_schedule.py` and `tests/test_delivery_schedule.py`.
+
+## Lesson 29 — Fixing Failing Tests and CI Errors with Copilot
+
+**Folder:** `rebuild-2027/stage-06/lesson-29-fixing-failing-tests-and-ci-errors-with-copilot/`  
+**Resource:** `resources/ci-debugging-checklist.pdf` (1-page CI Debugging Checklist)
+
+### 1. See the Local Pass, Then Push the Feature Branch
+```bash
+cd rebuild-2027/stage-06/\
+lesson-29-fixing-failing-tests-and-ci-errors-with-copilot/\
+challenge/teamlunch
+pytest -v tests/test_receipt_formatter.py
+git push -u origin feat/lesson-29-receipt-ci
+```
+
+**How this works:**
+- `.github/workflows/ci.yml` runs on pushes to branches named `feat/**`. The job uses `ubuntu-latest` and Python 3.13, then runs `pytest -v`, `mypy --disallow-untyped-defs teamlunch/`, and `ruff check --select F teamlunch/`.
+- `format_receipt_time` calls `placed_at_utc.astimezone()` with no timezone argument. That converts to the host operating system's timezone.
+- On a UTC+1 machine the three receipt tests pass. On the GitHub Actions runner the clock is UTC, so the same tests fail. This is an environment difference, not a random CI failure.
+- Other common causes of "passes locally, fails in CI" are a missing dependency in requirements, a Python-version difference in a matrix, and a test-order dependency.
+
+### 2. Read the First Real CI Error and Reproduce It Locally
+Open the failed TeamLunch CI run on GitHub. The run summary shows `Status: Failure`. The job log itself asks you to sign in, so the public annotations are the readable failure record. They include `pytest failure (ubuntu-latest UTC+0000)` and the assertion text.
+
+```text
+AssertionError: assert '2027-03-09 23:30' == '2027-03-10 00:30'
+AssertionError: assert '2027-03-09 10:15' == '2027-03-09 11:15'
+```
+
+```bash
+TZ=UTC pytest -v tests/test_receipt_formatter.py
+```
+
+**How this works:**
+- Start at the first real error, not the final exit code.
+- Both failures are shifted backward by exactly one hour. CI formatted the timestamp in UTC, while the local machine formatted it in UTC+1.
+- `TZ=UTC` makes the local process use the runner timezone, so the same two tests fail locally: **2 failed, 1 passed**.
+
+### 3. Ask Copilot Chat, Verify the Hypothesis, and Fix the Root Cause
+Paste the CI failure into Copilot Chat and ask for root-cause hypotheses and a minimal fix that does not skip the test.
+
+```text
+This test passes locally and fails in GitHub Actions
+on ubuntu-latest, where the timezone is UTC.
+Here is the failure log. Give root-cause hypotheses
+and a minimal fix. Do not skip the test.
+```
+
+The buggy line is:
+
+```python
+local_dt = placed_at_utc.astimezone()
+```
+
+The recorded fix is:
+
+```python
+from datetime import datetime, timedelta, timezone
+
+def format_receipt_time(placed_at_utc: datetime, utc_offset_hours: int = 1) -> str:
+    """Format an order timestamp for the kitchen receipt header."""
+    if placed_at_utc.tzinfo is None:
+        raise ValueError("placed_at_utc must be timezone-aware")
+    local_dt = placed_at_utc.astimezone(timezone(timedelta(hours=utc_offset_hours)))
+    return local_dt.strftime("%Y-%m-%d %H:%M")
+```
+
+**How this works:**
+- Copilot's useful hypothesis is that `astimezone()` with no argument uses the host timezone. Check that line yourself before accepting it.
+- `timezone(timedelta(hours=utc_offset_hours))` is an explicit UTC+1 zone, so the conversion no longer depends on the machine clock.
+- `utc_offset_hours: int = 1` keeps the kitchen timezone visible in the function signature.
+- Do not mark the test skipped. The test is correctly describing the receipt contract.
+
+```bash
+TZ=UTC pytest -v tests/test_receipt_formatter.py
+```
+
+**How this works:**
+- After the timezone fix, the three receipt tests pass under UTC: **3 passed**.
+
+### 4. Update the Test Only When the Spec Changed on Purpose
+`RECEIPT_SPEC_CHANGE.md` says Operations intentionally changed the summary line from `Total: $` to `Total (USD): $`.
+
+```python
+return f"Order {order_id} | Total (USD): ${total_usd:.2f}"
+```
+
+```bash
+TZ=UTC pytest -v tests/test_receipt_formatter.py
+```
+
+**How this works:**
+- After the production label changes, `test_format_receipt_summary_currency_label` fails because it still expects `Order ORD-104 | Total: $18.50`.
+- Decision rule: if the behavior contract did not change, fix the production code. If a written spec changed the contract on purpose, update the production code to match the spec, then update the test so it locks in the new contract.
+- Here the spec changed, so the assertion becomes:
+
+```python
+assert format_receipt_summary("ORD-104", 18.5) == "Order ORD-104 | Total (USD): $18.50"
+```
+
+### 5. Run the Three CI Gates, Push, and Confirm Green
+```bash
+TZ=UTC pytest -q
+mypy --disallow-untyped-defs teamlunch/
+ruff check --select F teamlunch/
+git add teamlunch/receipt_formatter.py tests/test_receipt_formatter.py
+git commit -m "fix(receipt): use explicit timezone and USD summary label"
+git push
+```
+
+**How this works:**
+- `TZ=UTC pytest -q` runs the full suite in the CI timezone. The recorded solution reports **248 passed**.
+- `mypy --disallow-untyped-defs teamlunch/` reports **Success: no issues found in 19 source files**.
+- `ruff check --select F teamlunch/` reports **All checks passed!**.
+- The recorded commit is `6c87201`. The following TeamLunch CI run on `feat/lesson-29-receipt-ci` finished with `Status: Success`, and the annotations show pytest passed under `ubuntu-latest UTC+0000`, mypy clean, and ruff clean.
+
+## Lesson 30 — Stage 6 Finale: Documentation, Docstrings, README and API Docs
+
+**Folder:** `rebuild-2027/stage-06/lesson-30-stage-6-finale-documentation-docstrings-readme-and-api-docs/`  
+**Resource:** `resources/stage-6-cheat-sheet.pdf` (1-page Stage 6 Cheat Sheet, Lessons 26–30)
+
+### 1. Review Copilot Docstrings Against the Real Code
+Ask Copilot Chat for Google-style docstrings with Args, Returns, Raises, and runnable doctest Examples. Then check three defects before you keep a line:
+
+- Wrong types: TeamLunch discount and pricing helpers use integer cents, while `format_receipt_summary` takes a float total in US dollars.
+- Invented behavior: delete claims about rounding, caching, or defaults that the function body does not perform.
+- Missing Raises: `format_receipt_time` and `schedule_delivery_date` raise `ValueError` when `placed_at_utc` is naive, and `build_checkout_summary` raises `ValueError` when the order payload fails validation.
+
+A verified Google-style docstring looks like this:
+
+```python
+def format_receipt_time(placed_at_utc: datetime, utc_offset_hours: int = 1) -> str:
+    """Format an order timestamp for the kitchen receipt header.
+
+    Args:
+        placed_at_utc: Timezone-aware UTC datetime when placed.
+        utc_offset_hours: Fixed kitchen offset from UTC in hours.
+
+    Returns:
+        Formatted timestamp string in YYYY-MM-DD HH:MM format.
+
+    Raises:
+        ValueError: If placed_at_utc has no timezone info.
+
+    Examples:
+        >>> from datetime import datetime, timezone
+        >>> dt = datetime(2027, 3, 9, 23, 30, tzinfo=timezone.utc)
+        >>> format_receipt_time(dt)
+        '2027-03-10 00:30'
+    """
+```
+
+**How this works:**
+- The summary line states what the function does, not how a caller might wish it worked.
+- `Args` names each parameter and its real type. `placed_at_utc` must be timezone-aware, and `utc_offset_hours` is an integer hour offset.
+- `Raises` records the contract callers can hit. The example uses `2027-03-09 23:30` UTC, which becomes `2027-03-10 00:30` at UTC+1, matching the Lesson 29 timezone fix.
+- The `>>>` lines are doctest examples. They are documentation only if they actually run.
+
+### 2. Run the Two Documentation Truth Gates
+```bash
+cd rebuild-2027/stage-06/lesson-30-stage-6-finale-documentation-docstrings-readme-and-api-docs/solution/teamlunch
+ruff check --select D --config 'lint.pydocstyle.convention = "google"' \
+  teamlunch/order_totals.py teamlunch/group_discounts.py \
+  teamlunch/receipt_formatter.py
+TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
+```
+
+**How this works:**
+- `ruff check --select D` enables pydocstyle docstring rules. `lint.pydocstyle.convention = "google"` checks Google-style section names and layout.
+- `--doctest-modules` makes pytest execute the examples inside module docstrings, then run the normal test suite.
+- `TZ=UTC` keeps the process in the same timezone used by the Lesson 29 CI checks.
+
+### 3. Upgrade the README and Run Every Command
+The old TeamLunch README still described the Stage 2, Lesson 9 solution and 55 passing tests. The recorded 2027 README lists setup, testing, typing, docstring lint, and local API docs.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest mypy ruff pdoc
+TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
+mypy --disallow-untyped-defs teamlunch/
+ruff check --select F,D --config 'lint.pydocstyle.convention = "google"' \
+  teamlunch/order_totals.py teamlunch/group_discounts.py \
+  teamlunch/receipt_formatter.py
+```
+
+**How this works:**
+- Never publish a README command you have not executed.
+- The recorded lesson run reports the full suite plus doctests passing, strict mypy clean across 19 source files, and ruff clean on the three documented modules.
+- The README CI badge points at the TeamLunch workflow. A badge is only useful when the commands it represents still pass.
+
+### 4. Generate Local HTML API Docs and Commit
+```bash
+python -m pdoc teamlunch.order_totals \
+  teamlunch.group_discounts teamlunch.receipt_formatter \
+  -o docs/api
+git add teamlunch/order_totals.py teamlunch/group_discounts.py teamlunch/receipt_formatter.py README.md
+git commit -m "docs(stage-06): add verified Google docstrings, doctests, and 2027 README"
+```
+
+**How this works:**
+- `pdoc` reads the source and writes HTML under `docs/api`. Open `docs/api/index.html` locally. The pages show the Google-style Args, Returns, Raises, and Examples from the verified docstrings.
+- `docs/api/` is listed in `.gitignore`, so the generated HTML stays a local artifact. The commit records the source docstrings and the README.
+- The recorded documentation commit in the lesson lab is `b2e66d3`.
+
+### 5. Stage 6 Challenge
+In `challenge/teamlunch/`, add verified Google-style docstrings with Raises and runnable doctests to `teamlunch/delivery_schedule.py`, pass the ruff D rules and `pytest --doctest-modules`, and regenerate the pdoc HTML. Compare your file with `solution/teamlunch/teamlunch/delivery_schedule.py`.
+
+```bash
+cd ../solution/teamlunch
+ruff check --select F,D --config 'lint.pydocstyle.convention = "google"' \
+  teamlunch/delivery_schedule.py teamlunch/order_totals.py \
+  teamlunch/group_discounts.py teamlunch/receipt_formatter.py
+TZ=UTC pytest --doctest-modules teamlunch/ tests/ -q
+```
+
+**How this works:**
+- The solution documents `_next_business_day` and `schedule_delivery_date`, including `Raises: ValueError` for a naive timestamp.
+- The solution suite plus doctests reports **257 passed**.
+
+
+## Lesson 31 — Agent Mode Explained: Ask, Plan and Agent in VS Code
+
+**Folder:** `rebuild-2027/stage-07/lesson-31-agent-mode-explained-ask-plan-and-agent-in-vs-code/`  
+**Resource:** `resources/ask-vs-plan-vs-agent-card.pdf` (1-page Ask vs Plan vs Agent card)
+
+### 1. Pick the Mode Before You Press Enter
+The same TeamLunch task is used for all three modes: add `format_kitchen_note(order_id, delivery_date)` to `teamlunch/receipt_formatter.py`.
+
+- **Ask** answers. It can explain the change and propose code in chat, and it does not edit the project.
+- **Plan** designs. It writes a reviewable plan and waits. It does not edit files until you choose **Implement Plan**.
+- **Agent** changes the project. It edits files, can run commands, and leaves a checkpoint you can restore.
+
+On the Copilot harness, the mode picker lists **Agent**, **Ask**, and **Configure Custom Agents**. **Plan** is not in that picker. Plan is an Agent mode, in the menu under the chat input that starts on **Interactive**, next to **Autopilot**.
+
+### 2. Ask Mode Explains Without Editing
+Focus the chat input and press `Ctrl+.` to open the mode picker, then choose **Ask**. Send:
+
+```text
+Explain how to add format_kitchen_note(order_id, delivery_date) to teamlunch/receipt_formatter.py. Do not edit any files.
+```
+
+Then check the workspace:
+
+```bash
+git status
+```
+
+**How this works:**
+- Ask is a conversation. The answer can include the function, but the editor and the working tree stay unchanged.
+- In the Lesson 31 recording, `git status` reported a clean working tree after the Ask reply.
+
+### 3. Plan Mode Writes a Plan and Waits
+Switch the mode picker back to **Agent**. Open the Agent mode control under the chat input and choose **Plan**. Send the same kitchen-note task. Review the plan, and open **Open Full Plan** if you want the whole design.
+
+```bash
+git status
+```
+
+**How this works:**
+- Plan may ask a clarifying question before it writes the plan.
+- The review panel offers **Review Plan**, **Open Full Plan**, **Approve Plan Only**, and **Reject**.
+- **Approve Plan Only** accepts the design without starting the edits.
+- In the Lesson 31 recording, `git status` was still clean while the plan was waiting for approval.
+
+### 4. Implement the Plan with Agent
+On the review panel, open the dropdown beside **Approve Plan Only** and choose **Implement Plan**. Agent then edits the project.
+
+The recorded implementation adds this function:
+
+```python
+def format_kitchen_note(order_id: str, delivery_date: date) -> str:
+    """Format a kitchen note with the order ID and delivery date."""
+    return f"Kitchen: {order_id} | Delivery: {delivery_date.isoformat()}"
+```
+
+It also adds `test_format_kitchen_note` to `tests/test_receipt_formatter.py`. Verify the result yourself:
+
+```bash
+cd rebuild-2027/stage-07/lesson-31-agent-mode-explained-ask-plan-and-agent-in-vs-code/solution/teamlunch
+TZ=UTC pytest tests/test_receipt_formatter.py --doctest-modules teamlunch/receipt_formatter.py -q
+git diff --stat
+```
+
+**How this works:**
+- `delivery_date.isoformat()` formats the date as `YYYY-MM-DD`, so the example returns `Kitchen: ORD-104 | Delivery: 2027-03-10`.
+- The recorded Agent change touched 2 files, with 28 insertions and 2 deletions.
+- The focused receipt formatter tests plus the module doctests report **7 passed**.
+
+### 5. Keep the Edit or Restore the Checkpoint
+After Agent edits, the changed files show **Keep** and **Undo**. Keep accepts the edits. Undo discards them.
+
+To roll the workspace back to the checkpoint from before the request, open the Command Palette and run **Chat: Restore Last Checkpoint**. Confirm the dialog, then check:
+
+```bash
+git status
+```
+
+**How this works:**
+- Restore Last Checkpoint removes the last request and undoes the edits Agent made to the working set.
+- In the Lesson 31 recording, the kitchen-note function disappeared and `git status` was clean again.
+
+### 6. Practice
+In `challenge/teamlunch/`, repeat the same task in Ask, then in Plan, then with Implement Plan. Compare `git status` after each mode. Use the Ask vs Plan vs Agent card to decide which mode fits the next task. Compare your files with `solution/teamlunch/`.
+
+
+## Lesson 32 — Plan First: Designing a Feature with the Plan Agent
+
+**Folder:** `rebuild-2027/stage-07/lesson-32-plan-first-designing-a-feature-with-the-plan-agent/`  
+**Resource:** `resources/plan-template.pdf` (1-page Plan template)
+
+### 1. Plan Before Any File Changes
+Lesson 31 showed that Ask answers, Plan designs, and Agent changes the project. Lesson 32 stays with Plan long enough to review and refine the design.
+
+A useful plan names:
+- the problem in one sentence
+- the files it expects to touch
+- the steps in order, including the helper to reuse
+- the checks that prove the work is done
+- the behavior that must not change
+
+If a step is vague, refine the plan while the files are still untouched.
+
+### 2. The Group-Order Feature
+TeamLunch already has `split_bill_even` in `teamlunch/billing.py`. It splits an integer cent total across a number of people and gives leftover cents to the first people.
+
+The new helper should return one share per named person:
+
+```python
+def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
+    """Split a total evenly and pair each person with their share in input order."""
+    shares = split_bill_even(total_cents, len(people))
+    return list(zip(people, shares))
+```
+
+The plan should reuse `split_bill_even`, keep the names in input order, reject an empty list and a negative total, add focused tests, and leave `split_bill_even` and `split_with_tip` unchanged. One remainder check is 1000 cents across three people, expecting 334, 333, and 333.
+
+### 3. Switch Agent to Plan and Send the Request
+Keep **Agent** selected. Open the Agent mode control under the chat input and change **Interactive** to **Plan**. Then send a request such as:
+
+```text
+Design split_group_order(total_cents, people) for a TeamLunch
+group order. Reuse split_bill_even, pair each name with its
+share, and include focused tests. Do not edit any files yet.
+```
+
+**How this works:**
+- Plan is an Agent mode, in the menu under the chat input, next to Interactive.
+- Plan may ask a clarifying question before it writes the plan.
+- Do not approve implementation yet.
+
+### 4. Read the Full Plan
+When the review panel appears, choose **Open Full Plan** and read the plan line by line. Look for the function name, the inputs, the return value, the remainder rule, and the tests. Also look for anything the plan invented, or any existing function it wants to rewrite.
+
+```bash
+git status
+```
+
+**How this works:**
+- In the Lesson 32 recording, `git status` stayed clean while the plan was open, because Plan designs and does not edit.
+- The refined plan reused `split_bill_even` without another remainder algorithm, kept the original name order, and named `teamlunch/billing.py` and `tests/test_billing.py`.
+
+### 5. Refine the Plan with Feedback
+Use the feedback box on the review panel, then **Submit Feedback**. Ask for the missing corrections:
+
+- Reuse `split_bill_even` instead of writing a second remainder algorithm.
+- Keep each name paired with its share in the original order.
+- Add a focused test for 1000 cents across three people, expecting 334, 333, and 333.
+- Leave `split_bill_even` and `split_with_tip` unchanged.
+- Raise `ValueError` for an empty list of people.
+
+Read the updated plan again and compare it with those requests. The files should still be unchanged.
+
+### 6. Hand the Refined Plan to Agent
+On the review panel, the main button is **Implement Plan**. The dropdown beside it offers **Implement with Autopilot** and **Approve Plan Only**. **Approve Plan Only** accepts the design without starting the edits.
+
+Choose **Implement Plan** so Agent receives the refined design. Watch which files Agent opens. Do not treat the handoff as the finished feature. Lesson 33 follows the implementation through multi-file edits, terminal commands, and self-correction.
+
+The recorded Agent result, after the handoff, adds `split_group_order` and focused tests. Verify that result yourself:
+
+```bash
+cd rebuild-2027/stage-07/lesson-32-plan-first-designing-a-feature-with-the-plan-agent/solution
+TZ=UTC pytest -q tests/test_billing.py
+git diff --stat
+```
+
+**How this works:**
+- The recorded change touched 2 files, with 34 insertions and 1 deletion.
+- The focused billing tests in the solution report **16 passed**.
+- The challenge starter still reports **12 passed**, and it does not contain `split_group_order`.
+
+### 7. Practice
+In `challenge/teamlunch/`, switch to Plan, ask for the group-order design, read the full plan, refine it, and confirm `git status` is clean before you choose **Implement Plan**. Fill in the Plan template from the lesson resources. Compare your files with `solution/`.
+
+
+## Lesson 33 — Agent Mode in Action: Multi-File Edits, Terminal Commands and Self-Correction
+
+**Folder:** `rebuild-2027/stage-07/lesson-33-agent-mode-in-action-multi-file-edits-terminal-commands-and-self-correction/`
+
+### 1. Continue from the Lesson 32 Handoff
+Lesson 32 stopped when the refined group-order plan was handed to Agent with **Implement Plan**. In that recording, Agent edited `teamlunch/billing.py` and `tests/test_billing.py`, then reported focused billing tests: **16 passed**, with 2 files changed (+34, −1).
+
+Lesson 33 reviews that result, then records a live Agent follow-up. The follow-up is a real multi-file task. It is not a staged test failure.
+
+### 2. Review Each Changed File
+A multi-file change is useful only if each file still matches the plan. The refined plan named two files: `teamlunch/billing.py` and `tests/test_billing.py`.
+
+```bash
+git diff --stat
+```
+
+**How this works:**
+- After the Lesson 32 handoff, the recorded diff is `billing.py` +6 and `tests/test_billing.py` +29/−1.
+- The summary is 2 files changed, 34 insertions, 1 deletion.
+- `split_bill_even` and `split_with_tip` are not rewritten.
+
+### 3. Read split_group_order Line by Line
+
+```python
+def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
+    """Split a total evenly and pair each person with their share in input order."""
+    shares = split_bill_even(total_cents, len(people))
+    return list(zip(people, shares))
+```
+
+**How this works:**
+- The function asks `split_bill_even` for one share per person.
+- `zip` pairs each name with its share in input order.
+- For 1000 cents across Ada, Ben, and Cleo, the shares are 334, 333, and 333.
+
+### 4. Read the Focused Tests
+- Remainder: 1000 cents across Ada, Ben, and Cleo gives 334, 333, and 333, and the shares sum to 1000.
+- Exact and zero: 600 across Ada and Ben gives 300 and 300; a zero total gives 0 and 0.
+- Duplicate names: 3 cents across `["Ada", "Ada"]` gives 2 and 1, and both names stay.
+- Invalid inputs: an empty list and a negative total raise `ValueError`.
+
+### 5. Live Agent Follow-up
+In Agent mode, the recorded follow-up asks Agent to make a blank or whitespace-only name raise `ValueError` mentioning name, update the docstring, add focused tests in `tests/test_billing.py`, reject duplicate names with `ValueError`, leave `split_bill_even` and `split_with_tip` unchanged, and run pytest, strict mypy, and ruff in the integrated terminal before finishing.
+
+The duplicate-name request is an honest conflict, because the earlier focused test kept duplicate names. In the recording, Agent noted that conflict and replaced the retaining test before the first check. Pytest therefore did not fail on duplicate names.
+
+Agent edited both `teamlunch/billing.py` and `tests/test_billing.py`. The follow-up helper is:
+
+```python
+def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
+    """Split a total in input order; reject blank or duplicate names with ValueError."""
+    shares = split_bill_even(total_cents, len(people))
+    if any(not name.strip() for name in people):
+        raise ValueError("name must not be blank")
+    if len(set(people)) != len(people):
+        raise ValueError("duplicate names are not allowed")
+    return list(zip(people, shares))
+```
+
+### 6. Terminal Approval, Ruff Failure, and Self-Correction
+Agent asks to create and run a terminal task. The approval prompt says **Allow task creation and execution?** and shows a command that uses the project virtual environment and pytest. The recording chooses **Allow Once**.
+
+The approved task runs:
+
+```bash
+pytest -q tests/test_billing.py
+python -m mypy --strict teamlunch/billing.py
+python -m ruff check teamlunch/billing.py tests/test_billing.py
+```
+
+**How this works:**
+- The first run reports **19 passed**, and mypy reports **Success: no issues found in 1 source file**.
+- Ruff then fails with **I001**: the import block in `tests/test_billing.py` is un-sorted or un-formatted, and the blank line after `import pytest` is missing.
+- The task ends with exit code 1, and chat records that failure.
+- Agent reads the ruff error and adds the blank line in `tests/test_billing.py`.
+- The rerun reports **19 passed**, mypy success, and **All checks passed!**.
+
+The failure Agent corrected was this ruff import-formatting error, not a pytest failure.
+
+### 7. Decide What to Keep
+Keep accepts the edits. Undo puts the files back. Keep the follow-up only after you have read the files, the terminal approval, the ruff failure, and the green rerun.
+
+Lesson 34 is about staying in control: tool approvals, permissions, checkpoints, and undo.
+
+## Lesson 34 — Staying in Control: Tool Approvals, Permissions, Checkpoints and Undo
+
+**Folder:** `rebuild-2027/stage-07/lesson-34-staying-in-control-tool-approvals-permissions-checkpoints-and-undo/`
+
+### 1. Continue from the Reviewed Lesson 33 Project
+Lesson 33 left TeamLunch in the reviewed state. The focused billing tests report **19 passed**, and `teamlunch/billing.py` does not contain a Lesson 34 comment.
+
+Lesson 34 stays with that project and records the controls that decide what Agent may do, and how to step back when a change should not stay.
+
+Open the project in Visual Studio Code so the Explorer, the editor, and the integrated terminal are visible together. The integrated terminal prompt is `corels@ecacademy-lab`, with the virtual environment active.
+
+### 2. Read the Permission Settings
+In the chat footer, the control reads **Manual permissions**. Opening it shows **Agent mode Interactive**, then **Permissions**.
+
+- **Manual permissions** says it asks when approval settings do not apply.
+- **Assisted permissions** says it evaluates risk before running tools, and it is marked Recommended.
+- **Allow all** says it runs tool calls without asking.
+- **Sandbox** is a separate toggle, and it is off in the recording.
+
+The recording keeps **Manual permissions** and closes the menu without changing it.
+
+### 3. Leave Global Auto Approve Off
+The settings page has a separate always-allow control: **Chat › Tools: Global: Auto Approve**, marked Experimental.
+
+Its description says global auto approve, also known as YOLO mode, disables manual approval completely for all tools in all workspaces. It also says the feature disables critical security protections.
+
+The checkbox is empty. Leave it off. This checkbox is separate from the footer menu, so check both places before you assume approvals are required.
+
+### 4. Read the Approval Prompt
+Ask Agent to run the focused billing tests and not to edit files. The live prompt says **Run in terminal: Check Python and pytest module availability**. The command is:
+
+```bash
+python --version && python -m pytest --version
+```
+
+The menu beside **Allow Once** shows:
+
+- **Allow Exact Command in this Session**
+- **Always Allow Exact Command**
+
+**Allow Once** lets that one request proceed. It does not turn later requests into automatic approvals. **Always Allow Exact Command** is the always-allow choice for that command. The recording does not choose it. It chooses **Allow Once**.
+
+The approved command reports `python: command not found`. A second prompt asks to check Python 3 and pytest:
+
+```bash
+python3 --version && python3 -m pytest --version
+```
+
+The recording chooses **Allow Once** again. Agent then reports that pytest could not run: `pytest: command not found`, and `python3 -m pytest` reports that the pytest module is not installed. That report is about the shell Agent used. It is not the result of the activated project environment.
+
+### 5. Check the Activated Environment
+In the integrated terminal, run the focused tests yourself:
+
+```bash
+python -m pytest -q tests/test_billing.py
+```
+
+The recorded result is **19 passed in 0.01 seconds**.
+
+### 6. Keep and Undo Stay Visible
+Ask Agent to add one comment line to `teamlunch/billing.py` that says `Lesson 34 checkpoint demo`, and not to change any code. Agent adds the comment at the end of the file, not at the top:
+
+```python
+# Lesson 34 checkpoint demo.
+```
+
+The editor shows **Keep** and **Undo** beside that change. The chat footer also shows **1 file changed**, with **Keep** and **Undo**. Keep would accept the edit. Undo would reverse it. The recording leaves both buttons visible and does not click them, because the next step restores the checkpoint.
+
+### 7. Restore the Last Checkpoint
+Open the Command Palette and run **Chat: Restore to Last Checkpoint**.
+
+The dialog says: **This will remove your last request and undo the edits made to billing.py. Do you want to proceed?** The choices are **Cancel** and **Yes**. The recording chooses **Yes**.
+
+The comment is gone from the end of `billing.py`. The last request text is back in the chat input. Chat shows **Checkpoint Restored**.
+
+Run the focused tests again:
+
+```bash
+python -m pytest -q tests/test_billing.py
+```
+
+The recorded result is **19 passed in 0.02 seconds**. The project is back in the reviewed state.
+
+### 8. Control Order
+1. Keep **Manual permissions**, and leave **Global Auto Approve** off.
+2. Read the command on the approval prompt.
+3. Compare **Allow Once** with **Always Allow Exact Command**, and choose **Allow Once** when the next command should still be reviewed.
+4. When Agent edits a file, look at **Keep** and **Undo** before you accept the change.
+5. Restore the last checkpoint when that edit should not stay, then confirm the file and rerun the focused tests.
+
+Lesson 35 is the Stage 7 practice finale: build a feature end to end with Plan and Agent mode.
+
+## Lesson 35 — Stage 7 Finale: Build a Feature End to End with Plan and Agent Mode
+
+**Folder:** `rebuild-2027/stage-07/lesson-35-stage-7-finale-build-a-feature-end-to-end-with-plan-and-agent-mode/`
+
+### 1. Start from the Lesson 33 Solution
+The finale starts from the Lesson 33 solution, where orders already live in SQLite. The full suite at that point is **255 passed**.
+
+The feature is order history and receipts. Plan designs it. Agent implements only the planned files. You then review the code and the diff and run the full test suite yourself.
+
+### 2. Choose Plan
+In Copilot Chat, open the mode menu from the **Interactive** chip. The menu lists **Interactive**, **Plan**, **Autopilot**, and **Permissions**. Choose **Plan**, described as **Plan first, execute when ready**.
+
+Type a request that asks for a plan and says not to edit files until you approve it:
+
+```text
+Plan a TeamLunch feature: order history and receipts. Add a new module
+    teamlunch/order_history.py with order_history(store) that returns the stored orders
+    from SQLiteOrderStore.list_orders(), sorted by order_id, and
+    format_order_receipt(order) that returns a multi-line receipt with the order id, the
+    person, one line per OrderLine, and the total from format_receipt_summary. Add
+    focused tests in tests/test_order_history.py using a temporary SQLite database. Do
+    not change existing modules. Do not edit any files until I approve the plan.
+```
+
+### 3. Answer the Format Questions
+Plan asks about the order line format. The recorded answer is:
+
+```text
+item_id: quantity × unit price $x.xx
+```
+
+The second question is the header format. The recorded answer keeps the order id and the person on separate lines:
+
+```text
+Order ID: {order_id}
+Person: {person}
+```
+
+The answers are recorded in chat, and the **Review Plan** card appears. No implementation has started yet.
+
+### 4. Read the Full Plan
+Choose **Open Full Plan** and read `plan.md` in the editor.
+
+The problem says TeamLunch needs a small history module that retrieves persisted orders and renders a complete text receipt without changing existing modules.
+
+The approach names `order_history(store)`, which returns the stored orders sorted by `order_id`, and `format_order_receipt(order)`, which writes the receipt.
+
+Scope stays strict:
+
+- Create only `teamlunch/order_history.py`.
+- Create only `tests/test_order_history.py`.
+- Do not modify existing TeamLunch modules or tests.
+
+Chat also says: **Plan ready for your approval. No files in the repository have been changed.**
+
+### 5. Ask Agent to Implement the Plan
+The recording continues by asking Agent in chat:
+
+```text
+Implement the plan in plan.md now. Create only teamlunch/order_history.py and
+    tests/test_order_history.py exactly as planned. Do not change existing modules.
+```
+
+Agent creates the two files. It asks before running the focused tests:
+
+```bash
+pytest -q tests/test_order_history.py
+```
+
+It also asks before the type check:
+
+```bash
+mypy --disallow-untyped-defs teamlunch/order_history.py
+```
+
+Choose **Allow Once** when you want that command to run. The finished report says the two files were added, **3 focused tests passed**, **Mypy passed**, and **Ruff passed**. The change summary is **2 files changed +81 −0**. **Keep** and **Undo** stay available.
+
+### 6. Read the Module and the Tests
+`order_history` returns stored orders sorted by order id:
+
+```python
+def order_history(store: SQLiteOrderStore) -> list[Order]:
+    """Return stored orders sorted by order_id."""
+    return sorted(store.list_orders(), key=lambda order: order.order_id)
+```
+
+`format_order_receipt` writes the order id, the person, one line per order line, and the existing receipt summary.
+
+The focused tests use a temporary SQLite database. They cover an empty history, sorting by order id, and a receipt that includes the headers, the jollof and suya lines, and `Order ORD-104 | Total (USD): $39.50`.
+
+### 7. Review the Diff and Run the Full Suite
+Source Control lists the two new files as untracked.
+
+```bash
+git status --short
+git diff --no-index -- /dev/null teamlunch/order_history.py
+```
+
+The diff shows additions only, which matches a new file.
+
+Then run the full suite yourself:
+
+```bash
+python -m pytest -q
+```
+
+The recorded result is **258 passed in 6.27s**. The Lesson 33 baseline was 255 passed, so the three new focused tests account for the increase.
+
+### 8. Stage 7 Challenge
+Use `challenge/teamlunch/`. Plan one more small feature: `order_count(store)` in `teamlunch/order_count.py`, with focused tests in `tests/test_order_count.py`. Implement it with Agent, review the diff, and run the full suite. Compare your result with `solution/teamlunch/`. The one-page Stage 7 cheat sheet is `resources/stage-7-cheat-sheet.pdf`.
+
+## Lesson 36 — Reviewing Local Changes Before You Commit
+
+**Folder:** `rebuild-2027/stage-08/lesson-36-reviewing-local-changes-before-you-commit/`
+
+### 1. Catch the Change While It Is Still Local
+Lesson 36 opens Stage 8, Code Review with GitHub Copilot. The goal is to catch problems before code leaves your machine. The practice is to run a local review with `/review` on uncommitted TeamLunch changes in Visual Studio Code.
+
+The local change is in `teamlunch/billing.py`. The committed line is `if num_people < min_people:`. The working tree changes it to `if num_people <= min_people:`, so an order with exactly the minimum headcount skips the team discount.
+
+### 2. Confirm the Change Is Uncommitted
+Open the project so the project tree, the editor, and the integrated terminal are visible together. The prompt is `corels@ecacademy-lab`.
+
+```bash
+git status
+git diff -- teamlunch/billing.py
+```
+
+The recorded `git status` says changes not staged for commit, and the modified file is `teamlunch/billing.py`. The recorded diff removes `if num_people < min_people:` and adds `if num_people <= min_people:`.
+
+Source Control marks `billing.py` with an **M**, and Changes has a count of one. The Commit button is visible. Do not use it.
+
+### 3. Run /review
+In Copilot Chat, type `/review`. The menu says **Run code review agent to analyze changes**. `/security-review` is listed separately and scans uncommitted changes for security issues. This lesson uses `/review`.
+
+The command can appear as a chip. The first Return can select it, and the next Return submits it.
+
+Copilot asks to run billing tests. Read each command, then choose **Allow Once** when it matches the review. The recording has three prompts: **Run billing-focused tests**, **Run billing tests using Python**, and **Check virtual environment and run billing tests**.
+
+### 4. Read the Finding and the Line
+The chat title is **Team discount condition error**. It says **Completed 2 steps in 35s**. Under **Findings**, the severity is **Medium**:
+
+> Medium: Team discount is skipped at the minimum threshold in teamlunch/billing.py. The condition incorrectly requires num_people < min_people; it should apply when num_people >= min_people, or the discount is skipped for exact-threshold orders.
+
+Open the `teamlunch/billing.py` link. The editor opens line 59, and that line reads `if num_people <= min_people:`. Compare the line with the finding and with the diff.
+
+### 5. Check the Tests and Confirm It Is Still Local
+```bash
+python -m pytest -q
+git status --short
+git log -1 --oneline
+```
+
+The recorded summary is **21 failed, 234 passed**. `git status --short` prints `M teamlunch/billing.py`. The latest commit is the reviewed Stage 7 state before this local review. Source Control still shows `billing.py` modified, and Commit is still unused.
+
+### 6. Local Review Order
+1. Confirm the change is uncommitted with `git status` and `git diff`.
+2. Open Source Control and see the modified file, without pressing Commit.
+3. Run `/review` in Copilot Chat on those uncommitted changes.
+4. Read any approval prompt, and choose **Allow Once** when the test command matches the review.
+5. Read the finding, including its severity and the file it names.
+6. Open the file link and compare the editor line with the diff.
+7. Rerun the tests, then check `git status` again. If the file is still modified, the review happened before the commit.
+
+Do not treat the finding as a commit message, and do not press Commit just because the review finished.
+
+The one-page local review checklist is `resources/local-review-checklist.pdf`.
+
+Lesson 37 is Requesting Copilot Code Review on a Pull Request.
+
 ---
 
 ## Lesson 37 — Requesting Copilot Code Review on a Pull Request
