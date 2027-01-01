@@ -5601,3 +5601,49 @@ def loyalty_tier_discount_cents(subtotal_cents: int, team_size: int) -> int:
 ```
 
 Solution result: **7 passed** in the focused file and **267 passed** across the full suite. See `resources/stage-8-code-review-cheat-sheet.pdf`.
+## Lesson 41 — Copilot in the Cloud Explained (Formerly the Copilot Coding Agent)
+
+**Stage 9 — Copilot in the Cloud: Delegating Issues to Pull Requests**
+
+### 1. Concept Summary & Official Runtime Modes (2027)
+**Copilot in the Cloud** (formerly the **Copilot coding agent**) runs asynchronously inside an isolated GitHub-hosted cloud sandbox while your local IDE stays free.
+
+- **Local Agent mode (VS Code):** Interactive exploration and rapid pairing in your local workspace.
+- **Cloud Sandbox (default async runtime):** Zero-setup isolated Linux container for scoped GitHub issues, Draft PRs, and cross-client handoff.
+- **GitHub Actions runtime:** Use when a repository requires custom `copilot-setup-steps.yml`, self-hosted runners, or Windows environments.
+
+Built-in GitHub security guardrails on every cloud delegation:
+1. Copilot only pushes to `copilot/`-prefixed branches.
+2. Copilot always opens a **Draft Pull Request** linked to the originating issue.
+3. **GitHub Actions workflows do not run automatically** until a maintainer explicitly approves them (`2 workflows awaiting approval`).
+4. Human review and approval are always required before merge.
+
+### 2. Live Workflow Trace (Issue #8 -> Draft PR #9)
+- **GitHub Issue #8:** `feat(teamlunch): add format_weekly_csv_row helper with unit tests (Lesson 41)`
+  - Assigned live from VS Code's GitHub Issues sidebar via **Right-click -> Assign to Coding Agent** (assignees: `emmanuelcorelscreatives`, `Copilot`).
+- **Draft Pull Request #9:** `Add weekly CSV row formatter` on branch `copilot/feat-teamlunch-add-format-weekly-csv-row-helper` (linked `Fixes #8`).
+- **Cryptographically Signed Commits:**
+  - `1c40f2a` — `Initial plan` (`Verified`)
+  - `4f1de93` — `Add weekly CSV row formatter and tests` (`Verified`)
+- **Live `@copilot` PR Iteration Comment:**
+  `@copilot Please add a docstring note confirming integer-cent arithmetic with no float rounding, and add a unit test for zero cents (0 -> 0.00).`
+
+### 3. Local Checkout & Deterministic Verification Commands
+Click **Checkout** on PR #9 in VS Code (or run `gh pr checkout 9`), then verify Copilot's branch in the integrated terminal:
+
+```bash
+git status -sb && git log -3 --oneline
+cd rebuild-2027/stage-07/lesson-35-stage-7-finale-build-a-feature-end-to-end-with-plan-and-agent-mode/solution/teamlunch
+pytest -v tests/test_receipt_formatter.py
+pytest -q
+ruff check teamlunch/receipt_formatter.py tests/test_receipt_formatter.py
+mypy teamlunch/receipt_formatter.py
+```
+
+Verified live results on PR #9:
+- `pytest -v tests/test_receipt_formatter.py`: **11 passed in 0.04s**
+- `pytest -q`: **268 passed in 0.71s** (zero regressions)
+- `ruff check`: Copilot's new `format_weekly_csv_row` implementation in `receipt_formatter.py` is lint-clean; `ruff` flagged 2 pre-existing `UP017` (`datetime.UTC`) lines in older tests
+- `mypy teamlunch/receipt_formatter.py`: **Success: no issues found in 1 source file**
+
+See `rebuild-2027/stage-09/lesson-41-copilot-in-the-cloud-explained/resources/copilot-in-the-cloud-architecture-guide.pdf`.
