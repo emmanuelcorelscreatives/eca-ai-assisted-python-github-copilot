@@ -5799,3 +5799,44 @@ pytest -q
 - **Bidirectional sync & local checks:** Turn 2 synced back to the Agents window; PR #11's cloud session log opened inside signed-in VS Code; local workspace remained clean (`CLEAN_WORKSPACE`, **260 passed in 0.47s**).
 
 See `rebuild-2027/stage-09/lesson-44-continuing-cloud-sessions-across-vs-code-the-copilot-app-and-mobile/resources/cross-client-cloud-sessions-guide.pdf`.
+
+## Lesson 45 — Stage 9 Finale: Agent Merge — Getting a Pull Request Ready to Merge
+
+GitHub Copilot **Agent Merge** keeps a pull request ready to merge by watching for blockers and delegating fixes automatically inside a GitHub Actions-based development environment — without enabling Auto-merge or replacing human review.
+
+### Agent Merge: Five Watch-and-Fix Actions
+
+In a pull request's merge box, click **Watch and fix** and select any combination of:
+
+1. **Fix failed Actions workflows** — investigates failing CI runs and pushes targeted fixes.
+2. **Resolve merge conflicts** — updates the branch cleanly when base-branch changes conflict.
+3. **Address review feedback** — acts on review comments from users with write access.
+4. **Address Copilot code review feedback** — applies verified fixes from Copilot's own review.
+5. **Address code scanning alerts** — resolves GitHub Advanced Security alerts introduced on the PR.
+
+### Environment, Governance, Billing & Boundaries
+
+- **Actions-based environment:** Agent Merge runs inside a GitHub Actions-based development environment (honoring `.github/workflows/copilot-setup-steps.yml`, custom instructions, and agent skills).
+- **Prerequisites & limits:** Requires a paid Copilot plan and the repository **Enable automations** policy. Not supported for forked pull requests or stacked pull requests.
+- **Auto-enrollment:** Individuals can opt in at `Settings → Copilot → Cloud → Enable Agent Merge automatically for pull requests I create`; repo/org admins can configure `Settings → Pull requests → Policies → Automatically enroll pull requests in Copilot Agent Merge`.
+- **Billing & opt-out:** AI credits bill to the **PR author** even if another teammate enables Agent Merge. Disable anytime with **Unassign Copilot**.
+- **Human boundary:** Agent Merge never turns on Auto-merge and never replaces human review or maintainer approval of pending Actions workflows.
+
+### Verified Stage 9 Finale Live Run (PR #12 — `teamlunch/daily_digest.py`)
+
+```bash
+cd rebuild-2027/stage-09/\
+lesson-45-stage-9-finale-agent-merge-getting-a-pull-request-ready-to-merge/\
+solution/teamlunch
+git log -n 3 --oneline
+git diff --stat origin/main...HEAD
+python -m pytest -q tests/test_daily_digest.py
+python -m pytest -q
+python -m mypy --disallow-untyped-defs teamlunch/daily_digest.py
+```
+
+- **Baseline (`58bbb3a` on `feat/stage9-finale-daily-digest`):** Real GitHub Actions `Python tests` failed on PR #12 (3 failing tests in `tests/test_daily_digest.py`).
+- **Scoped `@copilot` fix → Verified commit `830fa45`:** Copilot pushed *"Fix daily digest header and empty total"* (`2 files changed, 24 insertions(+), 2 deletions(-)`), added 2 edge-case tests, and paused at the real maintainer gate (`2 workflows awaiting approval`).
+- **Local verification in VS Code:** `5 passed in 0.02s` (focused), `265 passed in 0.47s` (full TeamLunch suite), and `mypy --disallow-untyped-defs` reported `Success: no issues found in 1 source file`.
+
+See `rebuild-2027/stage-09/lesson-45-stage-9-finale-agent-merge-getting-a-pull-request-ready-to-merge/resources/stage-9-cloud-agent-cheat-sheet.pdf` and `templates/agent-merge-checklist.md`.
