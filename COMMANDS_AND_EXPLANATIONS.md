@@ -5702,3 +5702,63 @@ Verified live results on PR #11:
 The draft pull request was left unmerged, and workflows awaiting approval were not approved.
 
 See `rebuild-2027/stage-09/lesson-42-writing-good-issues-and-assigning-them-to-copilot/resources/copilot-issue-template.pdf`.
+
+## Lesson 43 — Steering a Cloud Session and Reviewing the Pull Request It Opens
+
+**Stage 9 — Copilot in the Cloud: Delegating Issues to Pull Requests**
+
+### 1. Follow the Cloud Session and Steer Without Starting Over
+A Cloud Session log shows Copilot's steps, the tools it used, and the tests and checks it ran. You can steer the session by typing a follow-up in the prompt box under the session log. Copilot applies that instruction after its current tool call and keeps commits already pushed to the branch.
+
+Live steering prompt used on draft pull request #11:
+
+```text
+Add an optional keyword-only parameter include_total_row: bool = False
+to export_weekly_orders_csv so callers can append a final
+TOTAL,<total_cents>,<formatted_total> row when there is at least one
+valid day (omit TOTAL on empty input). Add unit tests in
+tests/test_weekly_csv_export.py for include_total_row=True on multi-day
+and empty input. Touch only weekly_csv_export.py and
+test_weekly_csv_export.py.
+```
+
+After the follow-up, the session showed **Completed 9 steps in 3m 6s**. Copilot's response said the exporter appends a formatted TOTAL row only when valid day totals exist, focused tests passed, CodeQL found no alerts, and the changes were committed as `53c9b30`.
+
+### 2. Review the Pull Request the Session Updates
+- Draft pull request #11 gained Verified commit `53c9b30` — `Add optional weekly CSV total row`.
+- **2 workflows awaiting approval** stayed paused. Do not approve workflows until the diff has been inspected, especially files under `.github/workflows/`.
+- A focused review comment was posted on the pull request:
+
+```text
+@copilot Nice scoped diff for include_total_row. Please add a one-line
+docstring on export_weekly_orders_csv noting that include_total_row=True
+appends a TOTAL row only when valid day totals exist.
+```
+
+If the repository requires pull request approvals, the requester's own approval of a Copilot pull request does not count toward the required number. Another reviewer must approve.
+
+### 3. What the Steered Commit Changed
+- `teamlunch/weekly_csv_export.py` — `include_total_row: bool = False` is keyword-only. When it is true and `summary["by_day"]` is not empty, the function appends `TOTAL`, the total cents, and `format_price(total_cents)`.
+- `tests/test_weekly_csv_export.py` — the multi-day test expects `TOTAL,4354,$43.54`, and the empty-input test confirms that `include_total_row=True` does not add a TOTAL row.
+
+### 4. Local Verification Commands
+From the checked-out branch, in the TeamLunch solution folder:
+
+```bash
+git log -n 4 --oneline
+git diff --stat origin/main...HEAD
+python -m pytest -q tests/test_weekly_csv_export.py
+python -m pytest -q
+python -m mypy --disallow-untyped-defs teamlunch/weekly_csv_export.py
+```
+
+Verified live results at `53c9b30`:
+- `git log`: `53c9b30 Add optional weekly CSV total row`, `618063a Add weekly orders CSV export`, `82693a5 Initial plan`
+- `git diff --stat origin/main...HEAD`: **2 files changed, 89 insertions**
+- focused pytest: **5 passed**
+- full suite: **265 passed**
+- strict mypy: **Success: no issues found in 1 source file**
+
+The draft pull request was left unmerged, and workflows awaiting approval were not approved.
+
+See `rebuild-2027/stage-09/lesson-43-steering-a-cloud-session-and-reviewing-the-pull-request-it-opens/resources/copilot-pr-review-checklist.pdf`.
