@@ -44,3 +44,8 @@ def test_delivery_fee_cents_base_and_distance() -> None:
 def test_delivery_fee_cents_rejects_non_positive_orders() -> None:
     with pytest.raises(ValueError):
         delivery_fee_cents(0, 2.5)
+
+
+def test_delivery_fee_cents_rejects_negative_distance() -> None:
+    with pytest.raises(ValueError):
+        delivery_fee_cents(1, -5.0)
