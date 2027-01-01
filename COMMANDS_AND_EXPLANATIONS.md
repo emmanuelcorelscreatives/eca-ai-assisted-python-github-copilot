@@ -5840,3 +5840,47 @@ python -m mypy --disallow-untyped-defs teamlunch/daily_digest.py
 - **Local verification in VS Code:** `5 passed in 0.02s` (focused), `265 passed in 0.47s` (full TeamLunch suite), and `mypy --disallow-untyped-defs` reported `Success: no issues found in 1 source file`.
 
 See `rebuild-2027/stage-09/lesson-45-stage-9-finale-agent-merge-getting-a-pull-request-ready-to-merge/resources/stage-9-cloud-agent-cheat-sheet.pdf` and `templates/agent-merge-checklist.md`.
+
+
+## Lesson 46 — Repository Custom Instructions with `.github/copilot-instructions.md` (Stage 10, Lesson 1)
+
+**What you learn:** Stop repeating team conventions in every Copilot prompt by putting concise, repository-wide rules in `.github/copilot-instructions.md`. Compare live Copilot Agent output in VS Code **before and after** adding TeamLunch's conventions, then verify locally with `pytest` and strict `mypy`.
+
+### GitHub Copilot 2027 Custom Instructions Hierarchy
+
+1. **`.github/copilot-instructions.md`** — Repository-wide, always-on instructions loaded automatically for every Copilot chat and agent session in the repo. Keep under 2 pages; never put one-off task instructions here.
+2. **`.github/instructions/<NAME>.instructions.md`** — Path-specific instructions with YAML frontmatter `applyTo` globs (e.g., `applyTo: "tests/**"`) covered in Lesson 47.
+3. **`AGENTS.md`** (and root `CLAUDE.md` / `GEMINI.md`) — Agent-specific instructions where the nearest `AGENTS.md` in the directory tree takes precedence.
+
+### Four Pillars of a High-Signal `.github/copilot-instructions.md`
+
+- **Stack & Project Layout** — Python version, package layout (`teamlunch/`), and mirrored test layout (`tests/test_<module>.py`).
+- **Domain & Coding Conventions** — `from __future__ import annotations`, integer cents (`*_cents: int`, zero floats), helper reuse (`format_price`, `percent_of_cents`, `split_bill_even`), immutable `@dataclass(frozen=True, slots=True)` result types, single-line pipe-delimited summaries, explicit `ValueError` guards, and strict typing.
+- **Testing Style** — Function-based `pytest` tests with Arrange / Act / Assert sections and boundary cases (zero tip, uneven remainders, invalid inputs).
+- **Verification Commands** — Exact commands developers and agents run locally.
+
+### Verified Live Before vs After Experiment (VS Code Copilot Agent)
+
+**Same one-sentence prompt used in both runs:**
+
+```text
+Create teamlunch/tip_split.py with a calculate_tip_split function that calculates the tip, total, per-person share, and a formatted summary string for a group lunch order, plus unit tests in tests/test_tip_split.py.
+```
+
+- **BEFORE (no `.github/copilot-instructions.md`):** Copilot guessed a mutable `TypedDict` (`TipSplitSummary`) with `list[int]`, omitted `from __future__ import annotations`, skipped an explicit `num_people <= 0` entry guard, emitted a 4-line multiline summary, and omitted Arrange / Act / Assert test structure.
+- **AFTER (23-line `.github/copilot-instructions.md` active):** Copilot automatically loaded the instructions file (without it being open as the active tab) and generated `from __future__ import annotations`, an immutable `@dataclass(frozen=True, slots=True)` `TipSplit` with `tuple[int, ...]` shares, explicit integer/range `ValueError` guards for all inputs, our exact single-line pipe-delimited `format_price()` summary, and Arrange / Act / Assert `pytest` tests including `FrozenInstanceError` immutability checks.
+
+### Local Verification Commands (VS Code Integrated Terminal)
+
+```bash
+.venv/bin/pytest tests/test_tip_split.py -v
+TZ=UTC .venv/bin/pytest -q
+.venv/bin/mypy --disallow-untyped-defs teamlunch/tip_split.py
+git status -s
+```
+
+- **Focused tests:** `11 passed in 0.04s`
+- **Full TeamLunch regression suite:** `271 passed in 0.45s`
+- **Strict typing (`mypy --disallow-untyped-defs`):** `Success: no issues found in 1 source file`
+
+See `rebuild-2027/stage-10/lesson-46-repository-custom-instructions-with-copilot-instructions-md/resources/copilot-instructions-starter-template.pdf` and `templates/copilot-instructions.md`.
