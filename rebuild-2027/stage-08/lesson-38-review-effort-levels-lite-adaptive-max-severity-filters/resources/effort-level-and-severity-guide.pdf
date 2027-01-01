@@ -1,0 +1,111 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1823 >>
+stream
+BT /F2 18 Tf 54 738.0 Td (GitHub Copilot Code Review: Effort Levels &) Tj ET
+BT /F2 18 Tf 54 713.7 Td (Severity Filters \(2027\)) Tj ET
+BT /F1 12 Tf 54 683.4 Td (Stage 8, Lesson 38 ? Emmanuel Corels Academy | Effort-Level & Severity Filter) Tj ET
+BT /F1 12 Tf 54 667.2 Td (Guide) Tj ET
+BT /F1 11 Tf 54 643.0 Td (1. Review Effort Levels \(GA as of December 15, 2026\)) Tj ET
+BT /F1 11 Tf 54 628.1 Td (Every review labels which effort level ran in both the PR timeline and overview) Tj ET
+BT /F1 11 Tf 54 613.3 Td (comment.) Tj ET
+BT /F2 9 Tf 57.0 586.4 Td (Effort Level) Tj ET
+BT /F2 9 Tf 183.0 586.4 Td (Avg AI Credits \(Range\)) Tj ET
+BT /F2 9 Tf 309.0 586.4 Td (Best Fit) Tj ET
+BT /F2 9 Tf 435.0 586.4 Td (Default / Notes) Tj ET
+0.85 G 54 580.4 m 558 580.4 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 568.4 Td (Lite \(was Low\)) Tj ET
+BT /F1 9 Tf 183.0 568.4 Td (~$0.25 \($0.05 - $1.00\)) Tj ET
+BT /F1 9 Tf 309.0 568.4 Td (Docs, typos, small cle) Tj ET
+BT /F1 9 Tf 435.0 568.4 Td (Fastest, lowest cost) Tj ET
+0.85 G 54 562.4 m 558 562.4 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 550.4 Td (Balanced \(was Medium\)) Tj ET
+BT /F1 9 Tf 183.0 550.4 Td (~$1.50 \($0.25 - $5.00\)) Tj ET
+BT /F1 9 Tf 309.0 550.4 Td (Everyday features & bu) Tj ET
+BT /F1 9 Tf 435.0 550.4 Td (Default until Jan 14, ) Tj ET
+0.85 G 54 544.4 m 558 544.4 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 532.4 Td (Max) Tj ET
+BT /F1 9 Tf 183.0 532.4 Td (~$10.00 \($1.50 - $25.0) Tj ET
+BT /F1 9 Tf 309.0 532.4 Td (Billing, auth, securit) Tj ET
+BT /F1 9 Tf 435.0 532.4 Td (Deepest reasoning) Tj ET
+0.85 G 54 526.4 m 558 526.4 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 514.4 Td (Adaptive) Tj ET
+BT /F1 9 Tf 183.0 514.4 Td (Bills at chosen level) Tj ET
+BT /F1 9 Tf 309.0 514.4 Td (Automatic PR risk rout) Tj ET
+BT /F1 9 Tf 435.0 514.4 Td (Default Jan 14, 2027; ) Tj ET
+0.85 G 54 508.4 m 558 508.4 l 0.5 w S 0 G
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2356 >>
+stream
+BT /F2 18 Tf 54 738.0 Td (Severity Filters, Configuration Hierarchy &) Tj ET
+BT /F2 18 Tf 54 713.7 Td (TeamLunch Lab) Tj ET
+BT /F1 12 Tf 54 683.4 Td (Repository Settings -> Copilot -> Code review -> Filter comments by severity) Tj ET
+BT /F1 12 Tf 54 667.2 Td (\(GA Dec 9, 2026\)) Tj ET
+BT /F1 11 Tf 54 643.0 Td (Applies to both automatic and manual PR reviews. Filtered comments are never posted) Tj ET
+BT /F1 11 Tf 54 628.1 Td (to the PR timeline.) Tj ET
+BT /F1 11 Tf 54 613.3 Td (Hierarchy: Enterprise/Org \(default + Max Effort Cap\) -> Repository override ->) Tj ET
+BT /F1 11 Tf 54 598.4 Td (Per-PR Reviewers bar.) Tj ET
+BT /F1 11 Tf 54 583.6 Td (Guardrail: Adaptive NEVER picks an effort level above the configured Maximum Review) Tj ET
+BT /F1 11 Tf 54 568.7 Td (Effort Cap.) Tj ET
+BT /F1 11 Tf 54 553.9 Td () Tj ET
+BT /F1 11 Tf 54 539.0 Td (TeamLunch PR Lab \(branch: feature/pr-38-settlement-discount-and-receipts\):) Tj ET
+BT /F1 11 Tf 54 524.2 Td (- High \(teamlunch/settlement.py\): off-by-one leftover cent loop drops 1 cent on) Tj ET
+BT /F1 11 Tf 54 509.3 Td (uneven splits.) Tj ET
+BT /F1 11 Tf 54 494.5 Td (  - Medium \(teamlunch/billing.py\): missing discount_percent > 100 upper-bound check.) Tj ET
+BT /F1 11 Tf 54 479.6 Td (- Low \(teamlunch/receipt_formatter.py\): unused local variable currency_label \(Ruff) Tj ET
+BT /F1 11 Tf 54 464.8 Td (F841\).) Tj ET
+BT /F1 11 Tf 54 449.9 Td (Verification: python -m pytest -q | ruff check <3 files> | mypy teamlunch/) Tj ET
+BT /F2 9 Tf 57.0 423.1 Td (Severity Filter Option) Tj ET
+BT /F2 9 Tf 225.0 423.1 Td (Severities Posted) Tj ET
+BT /F2 9 Tf 393.0 423.1 Td (Recommended For) Tj ET
+0.85 G 54 417.1 m 558 417.1 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 405.1 Td (Show all comments \(default\)) Tj ET
+BT /F1 9 Tf 225.0 405.1 Td (Low, Medium, High) Tj ET
+BT /F1 9 Tf 393.0 405.1 Td (Learning projects & onboarding) Tj ET
+0.85 G 54 399.1 m 558 399.1 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 387.1 Td (Show medium and high) Tj ET
+BT /F1 9 Tf 225.0 387.1 Td (Medium, High \(drops Low\)) Tj ET
+BT /F1 9 Tf 393.0 387.1 Td (Mature Python repos running Ru) Tj ET
+0.85 G 54 381.1 m 558 381.1 l 0.5 w S 0 G
+BT /F1 9 Tf 57.0 369.1 Td (Show high only) Tj ET
+BT /F1 9 Tf 225.0 369.1 Td (High only \(drops Low & Med\)) Tj ET
+BT /F1 9 Tf 393.0 369.1 Td (High-traffic repos preventing ) Tj ET
+0.85 G 54 363.1 m 558 363.1 l 0.5 w S 0 G
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000002277 00000 n 
+0000002413 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+4821
+%%EOF

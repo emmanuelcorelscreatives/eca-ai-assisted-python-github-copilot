@@ -4053,3 +4053,60 @@ All **5 passed in 0.06s**, and commit `20a9269` updates Pull Request #4 without 
 The one-page PR review checklist is `resources/lesson37_pr_review_checklist.pdf`.
 
 Lesson 38 is Review Effort Levels: Lite, Adaptive and Max, Plus Severity Filters.
+
+---
+
+## Lesson 38 — Review Effort Levels: Lite, Adaptive and Max, Plus Severity Filters
+
+**Folder:** `rebuild-2027/stage-08/lesson-38-review-effort-levels-lite-adaptive-max-severity-filters/`
+
+### 1. Match Review Effort to Pull Request Risk
+GitHub Copilot code review provides four generally available effort levels (GitHub Docs & Changelog, Aug–Dec 2026):
+
+| Effort Level | Approximate Average (Typical Range) | Best Fit | Notes |
+| --- | --- | --- | --- |
+| **Lite** (formerly Low) | ~$0.25 USD ($0.05 – $1.00) | Docs, typos, small cleanups | Fastest pass; lowest AI credit cost |
+| **Balanced** (formerly Medium) | ~$1.50 USD ($0.25 – $5.00) | Everyday feature & bugfix PRs | Higher-reasoning model; built-in default until January 14, 2027 |
+| **Max** | ~$10.00 USD ($1.50 – $25.00) | Billing, settlement, auth, migrations, cross-service PRs | Deepest multi-model reasoning |
+| **Adaptive** | Bills at the selected level | Teams wanting automatic risk-based routing | Picks Lite, Balanced, or Max; built-in default January 14, 2027; never exceeds the configured maximum review effort cap |
+
+Every review labels which effort level ran in both the pull request timeline and the overview comment.
+
+### 2. Configure Repository Severity Filters
+Every Copilot code review comment carries a severity of **Low**, **Medium**, or **High**. Repository administrators configure **Repository Settings -> Copilot -> Code review -> Filter comments by severity** (GA December 9, 2026):
+
+- **Show all comments** (default): posts Low, Medium, and High — ideal for learning projects and onboarding.
+- **Show medium and high**: drops Low-severity comments — ideal for mature Python repositories already running Ruff and Mypy.
+- **Show high only**: posts only High-severity defects — keeps signal tight on high-traffic repositories to prevent review fatigue.
+
+Filtered comments are never posted to the PR timeline, and the setting applies consistently to both automatic and manual reviews.
+
+### 3. Live TeamLunch PR Lab Commands
+Branch: `feature/pr-38-settlement-discount-and-receipts` (3 files changed, 6 insertions, 4 deletions):
+- **High** (`teamlunch/settlement.py`): off-by-one leftover cent loop (`if leftover > 1: for i in order[: leftover - 1]:`) silently drops 1 cent on uneven splits.
+- **Medium** (`teamlunch/billing.py`): `apply_team_discount` dropped the `discount_percent > 100` upper-bound guard.
+- **Low** (`teamlunch/receipt_formatter.py`): unused local variable `currency_label = "USD"` (caught by Ruff `F841`).
+
+```bash
+git branch --show-current
+git log -n 2 --oneline
+git diff master..HEAD --stat
+git diff master..HEAD
+python -m pytest -q --tb=short
+ruff check teamlunch/settlement.py teamlunch/billing.py teamlunch/receipt_formatter.py
+mypy teamlunch/
+```
+
+Before fixes: `pytest` reports **5 failed, 250 passed**, `ruff check` reports **1 error (F841)**, and `mypy teamlunch/` reports **Success: no issues found in 19 source files**.
+
+### 4. Apply Fixes and Re-Verify
+Restore the full leftover-cent loop in `teamlunch/settlement.py`, restore the `discount_percent > 100` guard in `teamlunch/billing.py`, and remove the unused `currency_label` variable in `teamlunch/receipt_formatter.py`:
+
+```bash
+python -m pytest -q
+ruff check teamlunch/settlement.py teamlunch/billing.py teamlunch/receipt_formatter.py
+mypy teamlunch/
+git diff --stat
+```
+
+After fixes: **255 passed**, **All checks passed!** in Ruff, and **Success: no issues found in 19 source files** in Mypy. See `resources/effort-level-and-severity-guide.pdf` for the downloadable team reference sheet.
