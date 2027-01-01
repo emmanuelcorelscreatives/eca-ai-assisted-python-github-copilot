@@ -50,6 +50,8 @@ def format_receipt_summary(order_id: str, total_usd: float) -> str:
 def format_weekly_csv_row(order_id: str, diner_name: str, total_cents: int) -> str:
     """Format an order ID, diner name, and USD total as a CSV row.
 
+    The total uses integer-cent arithmetic, avoiding floating-point rounding.
+
     Raises:
         ValueError: If total_cents is negative.
     """
