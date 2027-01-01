@@ -108,7 +108,7 @@ Coming soon.
 
 - Lesson 46 — Repository Custom Instructions with `.github/copilot-instructions.md`
 - Lesson 47 — Path-Specific Instructions and `AGENTS.md`
-- Lesson 48 — Reusable Prompt Files for Tests, Reviews and Docs
+- [Lesson 48 — Reusable Prompt Files for Tests, Reviews and Docs](rebuild-2027/stage-10/lesson-48-reusable-prompt-files-for-tests-reviews-and-docs/README.md)
 - [Lesson 49 — Custom Agents, Agent Skills and Hooks](rebuild-2027/stage-10/lesson-49-custom-agents-agent-skills-and-hooks/README.md)
 
 ### Stage 11 — Copilot CLI, the Copilot App and GitHub.com

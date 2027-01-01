@@ -6002,3 +6002,79 @@ git status -s
 - **Hook audit log:** recorded `postToolUse | tool=apply_patch | formatted=teamlunch/format_hook_demo.py`
 
 See `rebuild-2027/stage-10/lesson-49-custom-agents-agent-skills-and-hooks/` for templates, the 1-page `resources/customization-cheat-sheet.pdf`, challenge, and verified solution.
+
+
+---
+
+## Lesson 48 — Reusable Prompt Files for Tests, Reviews and Docs (Stage 10)
+
+Store repeatable, on-demand Copilot workflows as version-controlled Markdown files under `.github/prompts/*.prompt.md`. Unlike always-on repository instructions (`.github/copilot-instructions.md`) or glob-matched path instructions (`.github/instructions/*.instructions.md`), prompt files only run when you invoke them via `/<name>` in VS Code Chat (Local harness), the Editor Play button, or `Chat: Run Prompt`.
+
+### 1. Test Generation Prompt (`.github/prompts/generate-tests.prompt.md`)
+
+```markdown
+---
+name: generate-tests
+description: Generate focused pytest boundary tests for a TeamLunch module
+agent: agent
+argument-hint: "[module path, e.g. teamlunch/group_discounts.py]"
+---
+Generate a focused unit test file for `${input:modulePath:teamlunch/group_discounts.py}`.
+
+Follow [TeamLunch repository instructions](../copilot-instructions.md) and [pytest file conventions](../instructions/tests.instructions.md).
+
+Requirements:
+- Create a new test file named `tests/test_<module_stem>_prompt.py` without modifying any file inside `teamlunch/`.
+- Include a `@pytest.fixture` for sample order items, at least one `@pytest.mark.parametrize(..., ids=[...])` boundary table, and a descriptive failure message on every `assert`.
+- Run `.venv/bin/pytest tests/test_<module_stem>_prompt.py -v` to verify all generated tests pass.
+```
+
+### 2. Strictly Read-Only Review Prompt (`.github/prompts/review-checklist.prompt.md`)
+
+```markdown
+---
+name: review-checklist
+description: Run a read-only TeamLunch code review checklist on a Python module
+agent: agent
+argument-hint: "[module path, e.g. teamlunch/group_discounts.py]"
+---
+Perform a **read-only** code review of `${input:targetFile:teamlunch/group_discounts.py}` against [TeamLunch repository instructions](../copilot-instructions.md).
+
+Do **not** edit, create, or delete any files. Read the file and check:
+1. Integer-cent currency math and rounding/truncation behavior
+2. Explicit `ValueError` guards for negative or invalid inputs
+3. Return-type conventions (`@dataclass(frozen=True, slots=True)` vs untyped `dict`)
+4. Strict typing readiness (`from __future__ import annotations`, full annotations)
+
+Return a concise Markdown table with columns: **Priority (High/Medium/Low)** | **Line** | **Finding** | **Recommended Fix**. Cite real line numbers from the file.
+```
+
+### 3. Module Documentation Prompt (`.github/prompts/document-module.prompt.md`)
+
+```markdown
+---
+name: document-module
+description: Generate concise Markdown API documentation for a TeamLunch module
+agent: agent
+argument-hint: "[module path, e.g. teamlunch/group_discounts.py]"
+---
+Generate concise Markdown API documentation for `${input:modulePath:teamlunch/group_discounts.py}` and save it to `docs/<module_stem>.md`.
+
+Requirements:
+- Do **not** modify any Python file inside `teamlunch/` or `tests/`.
+- Document module constants, every public function signature with exact parameter and return types, behavior summary, edge cases, and one copy-pasteable Python usage example verified against the real implementation.
+```
+
+### Local Verification Commands (VS Code Integrated Terminal)
+
+```bash
+git status -s
+.venv/bin/pytest tests/test_group_discounts_prompt.py -v
+TZ=UTC .venv/bin/pytest -q
+```
+
+- **Targeted prompt-generated tests:** `6 passed in 0.03s` (`tests/test_group_discounts_prompt.py`)
+- **Full TeamLunch regression suite:** `271 passed in 0.41s`
+- **Read-only guardrails verified:** `git status -s` shows only `.github/prompts/`, `docs/group_discounts.md`, and `tests/test_group_discounts_prompt.py` (0 edits to `teamlunch/`)
+
+See `rebuild-2027/stage-10/lesson-48-reusable-prompt-files-for-tests-reviews-and-docs/` for templates, the 1-page `resources/stage-10-prompt-file-pack.pdf`, challenge, and verified solution.
