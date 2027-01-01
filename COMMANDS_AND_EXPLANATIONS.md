@@ -5028,7 +5028,7 @@ In `challenge/teamlunch/`, switch to Plan, ask for the group-order design, read 
 ### 1. Continue from the Lesson 32 Handoff
 Lesson 32 stopped when the refined group-order plan was handed to Agent with **Implement Plan**. In that recording, Agent edited `teamlunch/billing.py` and `tests/test_billing.py`, then reported focused billing tests: **16 passed**, with 2 files changed (+34, −1).
 
-Lesson 33 reviews that result. It does not restart the plan, and it does not invent an install or a test failure.
+Lesson 33 reviews that result, then records a live Agent follow-up. The follow-up is a real multi-file task. It is not a staged test failure.
 
 ### 2. Review Each Changed File
 A multi-file change is useful only if each file still matches the plan. The refined plan named two files: `teamlunch/billing.py` and `tests/test_billing.py`.
@@ -5038,7 +5038,7 @@ git diff --stat
 ```
 
 **How this works:**
-- The recorded diff is `billing.py` +6 and `tests/test_billing.py` +29/−1.
+- After the Lesson 32 handoff, the recorded diff is `billing.py` +6 and `tests/test_billing.py` +29/−1.
 - The summary is 2 files changed, 34 insertions, 1 deletion.
 - `split_bill_even` and `split_with_tip` are not rewritten.
 
@@ -5062,25 +5062,45 @@ def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, in
 - Duplicate names: 3 cents across `["Ada", "Ada"]` gives 2 and 1, and both names stay.
 - Invalid inputs: an empty list and a negative total raise `ValueError`.
 
-### 5. Rerun the Tests Yourself
-In the integrated terminal:
+### 5. Live Agent Follow-up
+In Agent mode, the recorded follow-up asks Agent to make a blank or whitespace-only name raise `ValueError` mentioning name, update the docstring, add focused tests in `tests/test_billing.py`, reject duplicate names with `ValueError`, leave `split_bill_even` and `split_with_tip` unchanged, and run pytest, strict mypy, and ruff in the integrated terminal before finishing.
+
+The duplicate-name request is an honest conflict, because the earlier focused test kept duplicate names. In the recording, Agent noted that conflict and replaced the retaining test before the first check. Pytest therefore did not fail on duplicate names.
+
+Agent edited both `teamlunch/billing.py` and `tests/test_billing.py`. The follow-up helper is:
+
+```python
+def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
+    """Split a total in input order; reject blank or duplicate names with ValueError."""
+    shares = split_bill_even(total_cents, len(people))
+    if any(not name.strip() for name in people):
+        raise ValueError("name must not be blank")
+    if len(set(people)) != len(people):
+        raise ValueError("duplicate names are not allowed")
+    return list(zip(people, shares))
+```
+
+### 6. Terminal Approval, Ruff Failure, and Self-Correction
+Agent asks to create and run a terminal task. The approval prompt says **Allow task creation and execution?** and shows a command that uses the project virtual environment and pytest. The recording chooses **Allow Once**.
+
+The approved task runs:
 
 ```bash
 pytest -q tests/test_billing.py
+python -m mypy --strict teamlunch/billing.py
+python -m ruff check teamlunch/billing.py tests/test_billing.py
 ```
 
 **How this works:**
-- The recorded rerun reports **16 passed in 0.03s**.
-- Compare that result with the count Agent reported.
-- Dependencies were already installed, so the lesson does not show an install.
+- The first run reports **19 passed**, and mypy reports **Success: no issues found in 1 source file**.
+- Ruff then fails with **I001**: the import block in `tests/test_billing.py` is un-sorted or un-formatted, and the blank line after `import pytest` is missing.
+- The task ends with exit code 1, and chat records that failure.
+- Agent reads the ruff error and adds the blank line in `tests/test_billing.py`.
+- The rerun reports **19 passed**, mypy success, and **All checks passed!**.
 
-### 6. Self-Correction Without a Staged Failure
-If a real failure appears, read the failure, let Agent correct it, and rerun the same command. The recorded billing tests already pass, so this lesson explains that loop without staging a failure.
+The failure Agent corrected was this ruff import-formatting error, not a pytest failure.
 
 ### 7. Decide What to Keep
-Keep accepts the edits. Undo puts the files back. Keep the implementation only if three things agree:
-- the diff matches the refined plan
-- `split_group_order` reuses `split_bill_even` and preserves name order
-- your own test run agrees with the behavior you approved
+Keep accepts the edits. Undo puts the files back. Keep the follow-up only after you have read the files, the terminal approval, the ruff failure, and the green rerun.
 
 Lesson 34 is about staying in control: tool approvals, permissions, checkpoints, and undo.

@@ -1,5 +1,6 @@
 """Tests for TeamLunch bill-splitting helpers."""
 import pytest
+
 from teamlunch.billing import (
     apply_team_discount,
     split_bill_even,
@@ -36,8 +37,15 @@ def test_split_group_order_exact_and_zero_total():
     assert split_group_order(0, ["Ada", "Ben"]) == [("Ada", 0), ("Ben", 0)]
 
 
-def test_split_group_order_retains_duplicate_names():
-    assert split_group_order(3, ["Ada", "Ada"]) == [("Ada", 2), ("Ada", 1)]
+@pytest.mark.parametrize("name", ["", " ", "\t\n"])
+def test_split_group_order_rejects_blank_names(name):
+    with pytest.raises(ValueError, match="name"):
+        split_group_order(1000, ["Ada", name])
+
+
+def test_split_group_order_rejects_duplicate_names():
+    with pytest.raises(ValueError, match="name"):
+        split_group_order(3, ["Ada", "Ben", "Ada"])
 
 
 def test_split_group_order_rejects_invalid_inputs():

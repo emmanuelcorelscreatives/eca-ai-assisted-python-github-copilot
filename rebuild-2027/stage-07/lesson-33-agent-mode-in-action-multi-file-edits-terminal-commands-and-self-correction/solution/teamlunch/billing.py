@@ -20,8 +20,12 @@ def split_bill_even(total_cents: int, num_people: int) -> list[int]:
 
 
 def split_group_order(total_cents: int, people: list[str]) -> list[tuple[str, int]]:
-    """Split a total evenly and pair each person with their share in input order."""
+    """Split a total in input order; reject blank or duplicate names with ValueError."""
     shares = split_bill_even(total_cents, len(people))
+    if any(not name.strip() for name in people):
+        raise ValueError("name must not be blank")
+    if len(set(people)) != len(people):
+        raise ValueError("duplicate names are not allowed")
     return list(zip(people, shares))
 
 
