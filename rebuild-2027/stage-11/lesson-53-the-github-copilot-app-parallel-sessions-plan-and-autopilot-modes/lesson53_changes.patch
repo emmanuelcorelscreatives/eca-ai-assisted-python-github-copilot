@@ -1,0 +1,188 @@
+diff --git a/teamlunch/daily_digest.py b/teamlunch/daily_digest.py
+index 1d9fc61..2e1a7a3 100644
+--- a/teamlunch/daily_digest.py
++++ b/teamlunch/daily_digest.py
+@@ -18,3 +18,13 @@ def format_daily_digest(rows: Sequence[ReportRow], *, include_grand_total: bool
+     if include_grand_total and rows:
+         lines.append(f"TOTAL: {format_price(summary['total_cents'])}")
+     return "\n".join(lines)
++
++
++def format_digest_header(team_name: str, order_count: int) -> str:
++    """Return a one-line digest header such as ``Team Alpha Digest: 1 order``."""
++    if not team_name.strip():
++        raise ValueError("team_name must not be empty")
++    if order_count < 0:
++        raise ValueError("order_count must be >= 0")
++    order_label = "order" if order_count == 1 else "orders"
++    return f"{team_name.strip()} Digest: {order_count} {order_label}"
+diff --git a/teamlunch/order_count.py b/teamlunch/order_count.py
+index 7d82cb6..23e449f 100644
+--- a/teamlunch/order_count.py
++++ b/teamlunch/order_count.py
+@@ -6,3 +6,12 @@ from teamlunch.order_store import SQLiteOrderStore
+ def order_count(store: SQLiteOrderStore) -> int:
+     """Return how many orders are stored."""
+     return len(store.list_orders())
++
++
++def summarize_order_counts(counts: list[int]) -> dict[str, int]:
++    """Summarize daily order counts; an empty list yields all zeros."""
++    return {
++        "total_orders": sum(counts),
++        "non_zero_days": sum(1 for c in counts if c != 0),
++        "peak_orders": max(counts, default=0),
++    }
+diff --git a/teamlunch/receipt_formatter.py b/teamlunch/receipt_formatter.py
+index 016d190..dc19692 100644
+--- a/teamlunch/receipt_formatter.py
++++ b/teamlunch/receipt_formatter.py
+@@ -43,3 +43,26 @@ def format_receipt_summary(order_id: str, total_usd: float) -> str:
+         'Order ORD-104 | Total (USD): $18.50'
+     """
+     return f"Order {order_id} | Total (USD): ${total_usd:.2f}"
++
++
++def format_receipt_footer(item_count: int, currency: str = "USD") -> str:
++    """Format the receipt footer with item count and currency.
++
++    Args:
++        item_count: Number of items on the receipt.
++        currency: Currency code shown on the receipt.
++
++    Returns:
++        Footer string such as '3 items | Currency: USD'.
++
++    Raises:
++        ValueError: If item_count is negative.
++
++    Examples:
++        >>> format_receipt_footer(1)
++        '1 item | Currency: USD'
++    """
++    if item_count < 0:
++        raise ValueError("item_count must be >= 0")
++    noun = "item" if item_count == 1 else "items"
++    return f"{item_count} {noun} | Currency: {currency}"
+diff --git a/tests/test_daily_digest.py b/tests/test_daily_digest.py
+index 26902bb..302ca59 100644
+--- a/tests/test_daily_digest.py
++++ b/tests/test_daily_digest.py
+@@ -1,6 +1,35 @@
+-"""Tests for TeamLunch daily digest formatting."""
++"""Unit tests for TeamLunch daily digest formatting."""
+ 
+-from teamlunch.daily_digest import format_daily_digest
++import pytest
++
++from teamlunch.daily_digest import format_daily_digest, format_digest_header
++
++
++@pytest.mark.parametrize(
++    ("count", "expected"),
++    [
++        (0, "Team Alpha Digest: 0 orders"),
++        (1, "Team Alpha Digest: 1 order"),
++        (2, "Team Alpha Digest: 2 orders"),
++    ],
++    ids=["zero-plural", "one-singular", "many-plural"],
++)
++def test_format_digest_header_count_uses_correct_label(count, expected):
++    # Arrange / Act
++    result = format_digest_header("Team Alpha", count)
++    # Assert
++    assert result == expected, "order label should be singular only for 1"
++
++
++@pytest.mark.parametrize(
++    ("team", "count"),
++    [("Team Alpha", -1), ("  ", 1)],
++    ids=["negative-count", "blank-team"],
++)
++def test_format_digest_header_invalid_input_raises_value_error(team, count):
++    # Arrange / Act / Assert
++    with pytest.raises(ValueError):
++        format_digest_header(team, count)
+ 
+ 
+ def test_format_daily_digest_multi_day_with_total():
+diff --git a/tests/test_order_count.py b/tests/test_order_count.py
+index f3e2886..bb6613d 100644
+--- a/tests/test_order_count.py
++++ b/tests/test_order_count.py
+@@ -1,9 +1,9 @@
+-"""Tests for counting persisted TeamLunch orders."""
++"""Unit tests for counting persisted TeamLunch orders and summarizing daily counts."""
+ 
+ import pytest
+ 
+ from teamlunch.contracts import Order, OrderLine
+-from teamlunch.order_count import order_count
++from teamlunch.order_count import order_count, summarize_order_counts
+ from teamlunch.order_store import SQLiteOrderStore
+ 
+ 
+@@ -21,3 +21,17 @@ def test_order_count_returns_number_of_saved_orders(sqlite_store) -> None:
+     sqlite_store.save_order(Order(order_id="ORD-001", person="Ada", lines=(OrderLine("jollof", 1, 1250),)))
+     sqlite_store.save_order(Order(order_id="ORD-002", person="Bola", lines=(OrderLine("suya", 1, 1450),)))
+     assert order_count(sqlite_store) == 2
++
++
++@pytest.mark.parametrize(
++    ("counts", "expected"),
++    [
++        ([], {"total_orders": 0, "non_zero_days": 0, "peak_orders": 0}),
++        ([0, 0, 0], {"total_orders": 0, "non_zero_days": 0, "peak_orders": 0}),
++        ([5], {"total_orders": 5, "non_zero_days": 1, "peak_orders": 5}),
++        ([3, 0, 7, 2], {"total_orders": 12, "non_zero_days": 3, "peak_orders": 7}),
++    ],
++    ids=["empty list", "all zero days", "single day", "mixed days"],
++)
++def test_summarize_order_counts_given_counts_returns_summary(counts, expected) -> None:
++    assert summarize_order_counts(counts) == expected, "summary should match expected totals"
+diff --git a/tests/test_receipt_formatter.py b/tests/test_receipt_formatter.py
+index 1f49758..2265237 100644
+--- a/tests/test_receipt_formatter.py
++++ b/tests/test_receipt_formatter.py
+@@ -2,7 +2,10 @@
+ 
+ from datetime import datetime, timezone
+ 
++import pytest
++
+ from teamlunch.receipt_formatter import (
++    format_receipt_footer,
+     format_receipt_summary,
+     format_receipt_time,
+ )
+@@ -23,3 +26,30 @@ def test_format_receipt_time_daytime() -> None:
+ def test_format_receipt_summary_currency_label() -> None:
+     """Receipt summary line formats order ID and dollar total."""
+     assert format_receipt_summary("ORD-104", 18.5) == "Order ORD-104 | Total (USD): $18.50"
++
++
++@pytest.mark.parametrize(
++    ("count", "currency", "expected"),
++    [
++        (0, "USD", "0 items | Currency: USD"),
++        (1, "USD", "1 item | Currency: USD"),
++        (5, "EUR", "5 items | Currency: EUR"),
++    ],
++    ids=["zero-plural", "one-singular", "many-custom-currency"],
++)
++def test_format_receipt_footer_counts_returns_expected(
++    count: int, currency: str, expected: str
++) -> None:
++    """Footer pluralizes the noun and shows the currency."""
++    assert format_receipt_footer(count, currency) == expected, "unexpected footer"
++
++
++def test_format_receipt_footer_default_currency_returns_usd() -> None:
++    """Currency defaults to USD."""
++    assert format_receipt_footer(2) == "2 items | Currency: USD", "default should be USD"
++
++
++def test_format_receipt_footer_negative_count_raises_value_error() -> None:
++    """Negative counts are rejected."""
++    with pytest.raises(ValueError, match="item_count"):
++        format_receipt_footer(-1)

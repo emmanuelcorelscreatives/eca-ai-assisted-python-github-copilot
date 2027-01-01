@@ -1,0 +1,383 @@
+1
+00:00:00,000 --> 00:00:07,620
+Welcome to Lesson 53, the third lesson of Stage 11, Copilot CLI, the Copilot App, and
+
+2
+00:00:07,620 --> 00:00:15,780
+GitHub.com. I'm Emmanuel Corels. In Lessons 51 and 52, you ran GitHub Copilot directly in the
+
+3
+00:00:15,780 --> 00:00:23,200
+terminal with Copilot CLI. Today in 2027, we step into the standalone GitHub Copilot desktop app,
+
+4
+00:00:23,600 --> 00:00:27,780
+which acts as a dedicated workspace for managing multiple coding agents at once.
+
+5
+00:00:27,780 --> 00:00:33,460
+Instead of waiting on one prompt to finish before starting the next, the Copilot app lets
+
+6
+00:00:33,460 --> 00:00:38,660
+you launch parallel sessions in isolated git worktrees, choose between Interactive, Plan,
+
+7
+00:00:39,200 --> 00:00:43,660
+and Autopilot modes, and review every diff before it ever touches your main branch.
+
+8
+00:00:44,500 --> 00:00:49,140
+We will run real parallel sessions on our TeamLunch repository and then inspect and verify
+
+9
+00:00:49,140 --> 00:00:51,080
+every worktree inside VS Code.
+
+10
+00:00:51,540 --> 00:00:56,140
+Before we open the app, let's understand why parallel sessions are safe in the GitHub
+
+11
+00:00:56,140 --> 00:01:00,700
+Copilot desktop app. When you connect a local git repository like
+
+12
+00:01:00,700 --> 00:01:05,420
+TeamLunch, each new session gives you a clear choice: work in your current checkout,
+
+13
+00:01:05,420 --> 00:01:11,000
+or toggle on New worktree. With New worktree enabled, Git creates an isolated
+
+14
+00:01:11,000 --> 00:01:15,040
+working directory on its own branch, backed by the same repository history.
+
+15
+00:01:15,920 --> 00:01:20,360
+That means Session One can edit order counting logic while Session Two plans
+
+16
+00:01:20,360 --> 00:01:25,620
+changes to the daily digest at the exact same time, without file conflicts or
+
+17
+00:01:25,620 --> 00:01:31,060
+half-finished edits colliding in your working tree. In the left sidebar, the app groups all of your
+
+18
+00:01:31,060 --> 00:01:36,220
+sessions under the repository name, so you can monitor progress, switch between active tasks,
+
+19
+00:01:36,900 --> 00:01:40,980
+and run either local Computer sessions or remote Cloud sessions from one place.
+
+20
+00:01:41,600 --> 00:01:46,200
+Every session in the Copilot app gives you two critical controls right beside the prompt bar:
+
+21
+00:01:46,880 --> 00:01:55,600
+the execution mode and the tool permission level. First, Interactive mode is built for step-by-step collaboration. You guide the agent
+
+22
+00:01:55,600 --> 00:02:01,600
+turn by turn, inspect each edit, and steer the design as you go. Second, Plan
+
+23
+00:02:01,600 --> 00:02:05,340
+mode tells Copilot to analyze the codebase and present a structured
+
+24
+00:02:05,340 --> 00:02:10,940
+implementation plan before modifying any files. You read the plan, adjust anything
+
+25
+00:02:10,940 --> 00:02:16,220
+that looks off, and approve it when you are ready for execution. Third, Autopilot
+
+26
+00:02:16,220 --> 00:02:20,740
+mode runs end-to-end without pausing for manual confirmations, editing files,
+
+27
+00:02:20,740 --> 00:02:24,160
+running tests, and iterating until the task is complete.
+
+28
+00:02:24,980 --> 00:02:26,120
+Alongside those three modes,
+
+29
+00:02:26,660 --> 00:02:31,320
+tool permissions let you choose Ask every time, Assisted, or Approve all.
+
+30
+00:02:31,860 --> 00:02:34,640
+Use tighter permissions when exploring unfamiliar code,
+
+31
+00:02:34,640 --> 00:02:38,800
+and reserve Autopilot with Approve all for well-tested local worktrees
+
+32
+00:02:38,800 --> 00:02:40,760
+where you still review the final diff.
+
+33
+00:02:41,120 --> 00:02:44,520
+Let's see this live in the signed-in GitHub Copilot desktop app.
+
+34
+00:02:45,080 --> 00:02:48,960
+On the left sidebar, our TeamLunch repository is connected,
+
+35
+00:02:49,400 --> 00:02:53,860
+and at the bottom bar you can see Worktree master with New worktree enabled, alongside
+
+36
+00:02:53,860 --> 00:02:54,960
+Interactive mode.
+
+37
+00:02:55,680 --> 00:03:00,860
+For Session One, we stay in Interactive mode and ask Copilot to add a helper function named
+
+38
+00:03:01,380 --> 00:03:05,220
+summarize_order_counts to teamlunch slash order_count.py.
+
+39
+00:03:05,940 --> 00:03:10,300
+It should accept a list of integer counts and return a dictionary with total_orders,
+
+40
+00:03:10,860 --> 00:03:17,100
+non_zero_days, and peak_orders, plus focused unit tests in tests slash test_order_count.py.
+
+41
+00:03:17,100 --> 00:03:23,360
+Watch how Interactive mode works: Copilot inspects the existing order_count module and test
+
+42
+00:03:23,360 --> 00:03:28,180
+suite, proposes and writes the clean Python implementation in its own isolated worktree,
+
+43
+00:03:28,180 --> 00:03:33,020
+and runs pytest to verify the new behavior while keeping our main checkout untouched.
+
+44
+00:03:33,640 --> 00:03:40,000
+Now here is where the Copilot app shines. Without closing Session One, we start a second parallel
+
+45
+00:03:40,000 --> 00:03:46,700
+session on the exact same TeamLunch repository, again with New worktree toggled on. This time,
+
+46
+00:03:47,100 --> 00:03:52,240
+we open the Mode menu and switch from Interactive to Plan mode, which displays the description:
+
+47
+00:03:53,060 --> 00:03:59,840
+Plan first, execute when ready. We ask Copilot to add a format_digest_header
+
+48
+00:03:59,840 --> 00:04:06,280
+function to teamlunch slash daily_digest.py that formats a clean banner
+
+49
+00:04:06,280 --> 00:04:12,440
+with the team name and pluralized order count, along with unit tests in tests slash
+
+50
+00:04:12,440 --> 00:04:18,160
+test_daily_digest.py. Notice the difference immediately: instead of
+
+51
+00:04:18,160 --> 00:04:24,280
+editing files right away, Copilot reads daily_digest.py and returns a
+
+52
+00:04:24,280 --> 00:04:31,120
+clear, step-by-step plan covering the signature, edge cases, and test coverage. Once we review the
+
+53
+00:04:31,120 --> 00:04:36,840
+plan and confirm it matches our conventions, we approve execution so Copilot builds the feature
+
+54
+00:04:36,840 --> 00:04:42,280
+in its own second worktree. Next, let's launch a third session to see Autopilot mode in action.
+
+55
+00:04:42,440 --> 00:04:50,820
+We open a fresh worktree session on TeamLunch, click the Mode selector, and inspect the Tool permissions control right below the three modes.
+
+56
+00:04:51,540 --> 00:04:55,960
+Then we select Autopilot, described as end-to-end execution without interruption.
+
+57
+00:04:57,080 --> 00:05:04,440
+We ask Copilot to add format_receipt_footer to teamlunch slash receipt_formatter.py,
+
+58
+00:05:04,440 --> 00:05:10,260
+accepting item_count and a default USD currency label, raising a
+
+59
+00:05:10,260 --> 00:05:14,720
+ValueError on negative counts, and adding unit tests in tests slash
+
+60
+00:05:14,720 --> 00:05:20,520
+test_receipt_formatter.py. In Autopilot mode, Copilot inspects the
+
+61
+00:05:20,520 --> 00:05:24,580
+module, writes both the implementation and tests, runs pytest
+
+62
+00:05:24,580 --> 00:05:34,420
+automatically, and reports back only when the checks pass. Looking at the left sidebar, all three TeamLunch sessions now sit side by side under one repository, each
+
+63
+00:05:34,420 --> 00:05:39,860
+isolated on its own worktree. Autonomous sessions save time only when you verify what they produced.
+
+64
+00:05:40,960 --> 00:05:46,420
+Let's switch over to VS Code with the TeamLunch project tree, code editor, and integrated
+
+65
+00:05:46,420 --> 00:05:53,940
+terminal open together. First, in the integrated terminal, we run git worktree list. Look at that
+
+66
+00:05:53,940 --> 00:06:00,240
+output: our primary TeamLunch checkout is still clean on master, and each Copilot app session
+
+67
+00:06:00,240 --> 00:06:03,060
+created its own separate worktree directory and branch.
+
+68
+00:06:03,840 --> 00:06:07,820
+Next, we inspect the diff from each worktree branch line by line.
+
+69
+00:06:08,540 --> 00:06:10,240
+In order_count.py,
+
+70
+00:06:10,920 --> 00:06:13,060
+summarize_order_counts
+
+71
+00:06:13,260 --> 00:06:16,060
+handles empty lists cleanly and computes total,
+
+72
+00:06:16,700 --> 00:06:19,780
+non-zero days, and peak counts without mutating the input.
+
+73
+00:06:20,560 --> 00:06:21,920
+In daily_digest.py,
+
+74
+00:06:22,600 --> 00:06:26,060
+format_digest_header handles singular and plural labels cleanly.
+
+75
+00:06:26,760 --> 00:06:28,180
+And in receipt_formatter.py,
+
+76
+00:06:28,180 --> 00:06:32,480
+format_receipt_footer validates negative counts with a clear ValueError.
+
+77
+00:06:33,000 --> 00:06:37,640
+Now that we have read every line of code and every new unit test across all three
+
+78
+00:06:37,640 --> 00:06:41,780
+worktrees, let's bring the reviewed changes together cleanly in our TeamLunch
+
+79
+00:06:41,780 --> 00:06:46,900
+workspace. Because each session worked on a separate module, the changes
+
+80
+00:06:46,900 --> 00:06:51,480
+integrate cleanly with zero merge conflicts. With all three updated modules
+
+81
+00:06:51,480 --> 00:06:59,560
+and their test files visible in VS Code, we run ./.venv/bin/pytest -q
+
+82
+00:06:59,560 --> 00:07:00,660
+in the integrated terminal.
+
+83
+00:07:01,520 --> 00:07:07,680
+All original TeamLunch tests plus every new test from our Interactive, Plan, and Autopilot
+
+84
+00:07:07,680 --> 00:07:10,580
+sessions run together and pass in under a second.
+
+85
+00:07:11,440 --> 00:07:16,780
+That is the complete professional workflow: parallel isolation while agents work, followed
+
+86
+00:07:16,780 --> 00:07:20,580
+by disciplined human review and a full regression check before you merge.
+
+87
+00:07:20,580 --> 00:07:23,380
+Let's recap what you mastered in Lesson 53.
+
+88
+00:07:24,180 --> 00:07:29,880
+First, the GitHub Copilot desktop app lets you run parallel agent sessions on the same
+
+89
+00:07:29,880 --> 00:07:33,920
+repository by isolating each session in its own git worktree.
+
+90
+00:07:34,640 --> 00:07:40,420
+Second, you now know when to pick Interactive mode for step-by-step collaboration, Plan
+
+91
+00:07:40,420 --> 00:07:46,100
+mode when you want an explicit design review before edits begin, and Autopilot mode for
+
+92
+00:07:46,100 --> 00:07:48,260
+end-to-end execution with verified tests.
+
+93
+00:07:48,260 --> 00:07:54,220
+Third, always pair parallel sessions with deliberate tool permissions and a final
+
+94
+00:07:54,220 --> 00:07:59,700
+code and test review in VS Code. Check the updated Commands and Explanations guide for
+
+95
+00:07:59,700 --> 00:08:06,440
+every Copilot app workflow and worktree command from this lesson. In Lesson 54, we move to
+
+96
+00:08:06,440 --> 00:08:12,560
+GitHub.com and GitHub Mobile to work with Copilot Spaces and Copilot Memory. See you there.

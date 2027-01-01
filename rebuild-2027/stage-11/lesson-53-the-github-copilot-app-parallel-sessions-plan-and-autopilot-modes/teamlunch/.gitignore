@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+.coverage
+htmlcov/
+.venv
+
+docs/api/
+.github/hooks/format-hook.log
