@@ -3,7 +3,11 @@
 import pytest
 
 from teamlunch.contracts import Order, OrderLine
-from teamlunch.order_history import format_order_receipt, order_history
+from teamlunch.order_history import (
+    average_order_cents,
+    format_order_receipt,
+    order_history,
+)
 from teamlunch.order_store import SQLiteOrderStore
 
 
@@ -34,6 +38,17 @@ def test_order_history_returns_orders_sorted_by_order_id(sqlite_store) -> None:
     sqlite_store.save_order(first)
 
     assert order_history(sqlite_store) == [first, second]
+
+
+def test_average_order_cents_returns_integer_average(sqlite_store) -> None:
+    sqlite_store.save_order(
+        Order(order_id="ORD-001", person="Ada", lines=(OrderLine("jollof", 2, 1250),))
+    )
+    sqlite_store.save_order(
+        Order(order_id="ORD-002", person="Bola", lines=(OrderLine("shawarma", 1, 1500),))
+    )
+
+    assert average_order_cents(sqlite_store) == 2000
 
 
 def test_format_order_receipt_includes_headers_lines_and_total() -> None:
