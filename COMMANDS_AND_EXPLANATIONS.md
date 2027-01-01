@@ -5527,3 +5527,17 @@ git diff master..HEAD --stat
 ```
 
 Verified result: **8 passed** in `tests/test_delivery_schedule.py` and **258 passed** across the full suite. See `resources/automatic-review-and-pr-summary-guide.pdf` for the downloadable reference sheet.
+
+
+---
+
+### Lesson 38 Addendum — Live PR #6 Copilot Review & Local Verification Commands (2027)
+- **Live PR:** `https://github.com/emmanuelcorelscreatives/eca-ai-assisted-python-github-copilot/pull/6` (`feature/pr-38-settlement-discount-and-receipts`, seeded `fe259e4`, fixed `f210fb0`).
+- **Live Copilot Review Result:** `Changes recommended`, `Review effort: Balanced`, **2 High-severity open issues** (`billing.py:58` discount > 100%, `settlement.py:37` dropped remainder cent); `receipt_formatter.py` unused `currency_label` noted in `What changed in this PR` but omitted from open issues.
+- **Push & Verification Commands Used Live:**
+  - `git log -1 --stat` — inspect seeded 3-file commit (`fe259e4`, 3 files changed, 6 insertions, 4 deletions).
+  - `git push -u origin feature/pr-38-settlement-discount-and-receipts` — publish branch and open PR #6 via the VS Code GitHub Pull Requests extension.
+  - `pytest -q --tb=no` — baseline `5 failed, 255 passed in 0.32s` -> after live fixes `260 passed in 0.28s`.
+  - `ruff check teamlunch/settlement.py teamlunch/billing.py teamlunch/receipt_formatter.py` — baseline `F841` (1 error on `receipt_formatter.py:45`) -> after live fix `All checks passed!`.
+  - `mypy teamlunch/` — `Success: no issues found in 21 source files`.
+  - `git add teamlunch/settlement.py teamlunch/billing.py teamlunch/receipt_formatter.py && git commit -m "fix(pr-38): restore remainder split, discount bound, and remove unused label" && git push` — push fix commit `f210fb0` to PR #6.
