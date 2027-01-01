@@ -10,6 +10,14 @@ def order_history(store: SQLiteOrderStore) -> list[Order]:
     return sorted(store.list_orders(), key=lambda order: order.order_id)
 
 
+def average_order_cents(store: SQLiteOrderStore) -> int:
+    """Return the integer average order total in cents, or 0 when there are no orders."""
+    orders = order_history(store)
+    if not orders:
+        return 0
+    return sum(order.total_cents() for order in orders) // len(orders)
+
+
 def format_order_receipt(order: Order) -> str:
     """Format an order as a multi-line text receipt."""
     lines = [
