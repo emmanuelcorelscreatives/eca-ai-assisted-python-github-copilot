@@ -67,3 +67,12 @@ def apply_tiered_item_discounts(
         "net_total_cents": running_subtotal - total_discount,
         "breakdown": breakdown,
     }
+
+
+def loyalty_tier_discount_cents(subtotal_cents: int, team_size: int) -> int:
+    """Return the TeamLunch loyalty discount in cents for a group order."""
+    if team_size > 10:
+        return int(round(subtotal_cents * 0.15))
+    if team_size >= 5:
+        return int(round(subtotal_cents * 0.05))
+    return 0
