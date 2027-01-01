@@ -70,12 +70,12 @@ def schedule_delivery_date(
     return _next_business_day(delivery)
 
 
-def delivery_fee_cents(order_count: int, distance_km: int) -> int:
-    """Return delivery fee in cents; waived for team orders of 10 or more."""
+def delivery_fee_cents(order_count: int, distance_km: float) -> int:
+    """Return total delivery fee in cents for a scheduled TeamLunch drop."""
     if order_count <= 0:
-        raise ValueError("order_count must be at least 1")
+        raise ValueError("order_count must be positive")
     if distance_km < 0:
         raise ValueError("distance_km must be non-negative")
-    if order_count >= 10:
-        return 0
-    return 300 + distance_km * 50
+    base_cents = 350
+    per_km_cents = int(distance_km * 120 + 0.5)
+    return base_cents + per_km_cents

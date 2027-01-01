@@ -1,3 +1,5 @@
+import pytest
+from teamlunch.delivery_schedule import delivery_fee_cents
 """Stage 6 Lesson 28 delivery schedule tests for TeamLunch."""
 
 from datetime import date, datetime, timezone
@@ -35,12 +37,10 @@ def test_issue_42_friday_before_midnight_utc_rolls_to_monday() -> None:
     assert schedule_delivery_date(placed, utc_offset_hours=1) == date(2027, 3, 15)
 
 
-from teamlunch.delivery_schedule import delivery_fee_cents
+def test_delivery_fee_cents_base_and_distance() -> None:
+    assert delivery_fee_cents(3, 5.0) == 950
 
 
-def test_delivery_fee_standard_order() -> None:
-    assert delivery_fee_cents(order_count=4, distance_km=6) == 600
-
-
-def test_delivery_fee_waived_for_large_team() -> None:
-    assert delivery_fee_cents(order_count=10, distance_km=12) == 0
+def test_delivery_fee_cents_rejects_non_positive_orders() -> None:
+    with pytest.raises(ValueError):
+        delivery_fee_cents(0, 2.5)
