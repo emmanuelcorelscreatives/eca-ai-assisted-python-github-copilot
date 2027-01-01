@@ -5541,3 +5541,63 @@ Verified result: **8 passed** in `tests/test_delivery_schedule.py` and **258 pas
   - `ruff check teamlunch/settlement.py teamlunch/billing.py teamlunch/receipt_formatter.py` — baseline `F841` (1 error on `receipt_formatter.py:45`) -> after live fix `All checks passed!`.
   - `mypy teamlunch/` — `Success: no issues found in 21 source files`.
   - `git add teamlunch/settlement.py teamlunch/billing.py teamlunch/receipt_formatter.py && git commit -m "fix(pr-38): restore remainder split, discount bound, and remove unused label" && git push` — push fix commit `f210fb0` to PR #6.
+
+
+## Lesson 40 — Stage 8 Finale: Human + Copilot Review — What AI Review Misses
+
+**Folder:** `rebuild-2027/stage-08/lesson-40-stage-8-finale-human-copilot-review-what-ai-review-misses/`
+
+### 1. Official Code Review Rules Used in the Finale
+From GitHub's Copilot code review documentation:
+
+- Copilot always leaves **comment-only** reviews. It never approves a pull request, never submits a formal request-changes block, and its review never counts toward required human approvals.
+- Every pull request review, and every manual re-review from the Reviewers panel, consumes AI credits. A re-review can sometimes repeat earlier comments on code that changed nearby.
+- Automatic reviews can be enabled in personal Copilot settings or in a repository branch ruleset, with optional **Review new pushes** and **Review draft pull requests**. GitHub deduplicates triggers so Copilot runs only once per event.
+- Copilot pull request summaries are available on paid Copilot plans, not Copilot Free. Copilot ignores text already typed in the description, so start from a blank description before **Generate with Copilot**.
+
+### 2. Live Pull Request #7
+- **Live PR:** `https://github.com/emmanuelcorelscreatives/eca-ai-assisted-python-github-copilot/pull/7`
+- **Title:** Add loyalty tier discount calculation and tests #7
+- **Branch:** `feature/pr-40-stage-8-finale-review`
+- **Starting commit:** `012c888` `feat(discounts): add loyalty_tier_discount_cents helper and initial tests`
+- **Fix commit:** `5715afb` `fix(discounts): validate inputs, fix 10-person boundary, add half-up rounding and 5 cap`
+
+The live review ran in VS Code through the signed-in GitHub Pull Requests extension.
+
+### 3. What Copilot Caught and What the Human Review Caught
+Copilot's first review landed as **Changes recommended** with one inline comment on `group_discounts.py` lines 75-77. It caught that Python's `round()` uses ties-to-even rounding instead of the half-up rule in `teamlunch/billing.py` lines 4-6: 8,150 cents for 12 people returned 1,222 instead of 1,223.
+
+On the same lines, the human review still had to catch:
+- `if team_size > 10:` instead of `team_size >= 10`, so a 10-person team received 5 percent instead of 15 percent
+- no 2,500-cent (25 dollar) maximum discount cap
+- no rejection of a negative `subtotal_cents` or a non-positive `team_size`
+
+### 4. Challenge and Solution Commands
+`challenge/teamlunch/` is commit `012c888`. `solution/teamlunch/` is commit `5715afb`.
+
+From either `teamlunch` folder:
+
+```bash
+python -m pytest -q tests/test_loyalty_tier_discount.py
+python -m pytest -q
+```
+
+Challenge baseline: **3 passed** in `tests/test_loyalty_tier_discount.py` and **263 passed** across the full suite. The happy-path tests pass even though the review bugs are still present.
+
+Fixed helper:
+
+```python
+def loyalty_tier_discount_cents(subtotal_cents: int, team_size: int) -> int:
+    """Return the TeamLunch loyalty discount in cents for a group order."""
+    if subtotal_cents < 0:
+        raise ValueError("subtotal_cents must be non-negative")
+    if team_size <= 0:
+        raise ValueError("team_size must be positive")
+    if team_size >= 10:
+        return min((subtotal_cents * 15 + 50) // 100, 2_500)
+    if team_size >= 5:
+        return (subtotal_cents * 5 + 50) // 100
+    return 0
+```
+
+Solution result: **7 passed** in the focused file and **267 passed** across the full suite. See `resources/stage-8-code-review-cheat-sheet.pdf`.
