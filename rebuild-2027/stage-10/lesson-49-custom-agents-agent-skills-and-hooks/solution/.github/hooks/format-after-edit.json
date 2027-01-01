@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/format_python.py",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}
