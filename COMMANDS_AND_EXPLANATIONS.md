@@ -6319,17 +6319,21 @@ See `rebuild-2027/stage-12/lesson-56-why-ai-generated-code-needs-security-review
 
 ## Lesson 57 — Finding and Fixing Vulnerabilities: Injection, Secrets and Unsafe Input (Stage 12, Lesson 2)
 
-Review TeamLunch for injection, missing authorization checks and leaked secrets, then fix each finding with Copilot as an assistant, not an authority. Lessons 53–56 are not in this guide yet; this section is appended after Lesson 52 so those earlier lessons can be inserted in numeric order later.
+Review TeamLunch for injection, missing authorization checks and leaked secrets, then fix each finding with Copilot as an assistant, not an authority. This section follows Lesson 56 in numeric order. Every credential in the lab is obviously fake, and every check stays local.
 
 ### 1. Review the three files before editing
 
-In signed-in VS Code, keep the project tree, the editor and the integrated terminal visible. Open teamlunch/menu_search.py, teamlunch/admin_orders.py and teamlunch/notify_config.py, then ask Copilot Chat to inspect them for injection, missing authorization checks and leaked secrets, without editing yet.
+In signed-in VS Code, keep the project tree, the editor and the integrated terminal visible. Open `teamlunch/menu_search.py`, `teamlunch/admin_orders.py` and `teamlunch/notify_config.py`, then ask Copilot Chat to inspect them for injection, missing authorization checks and leaked secrets, without editing yet.
 
 - The search query joined the person name into SQL.
 - The admin export ignored the caller role.
-- notify_config.py stored an obviously fake demo key in source. Copilot said that labeled fake value was not a usable secret. Treat Copilot as an assistant and still remove the hardcoded value.
+- `notify_config.py` stored an obviously fake demo key in source. Copilot said that labeled fake value was not a usable secret. Treat Copilot as an assistant and still remove the hardcoded value.
 
-### 2. Fix the injection with a bound parameter
+### 2. Read the unsafe search query line by line
+
+The vulnerable search builds SQL by placing the person name inside quotes in the statement, then executes that finished string. If the name contains a quote, the database can read part of the name as SQL instead of as data. That is dangerous because a search can change which rows come back, including orders that belong to someone else. The walkthrough stays local and does not run an attack.
+
+Ask Copilot to fix the SQL injection by passing the person name as a bound parameter, and to change only that file. Compare the suggestion with the code before keeping it.
 
 ```python
 query = "SELECT order_id, person FROM orders WHERE person = ?"
@@ -6337,8 +6341,13 @@ return list(conn.execute(query, (person,)).fetchall())
 ```
 
 - The person name is passed separately, so a quote in the name stays data.
+- The focused test searches for Ada with a trailing quote and expects no rows. A normal search for Ada still returns Ada's order.
 
-### 3. Add the missing authorization check
+### 3. Read the missing authorization check line by line
+
+The admin export accepts a user and a store, then assigns the user to underscore, so the role is ignored. It returns every stored order. That is dangerous because any caller who can reach the function, including a guest, can list every order. Authentication is not the same as authorization.
+
+Ask Copilot to raise `PermissionError` unless the user role is `kitchen_admin`. Review that suggestion before keeping it.
 
 ```python
 if user.get("role") != "kitchen_admin":
@@ -6346,9 +6355,12 @@ if user.get("role") != "kitchen_admin":
 return store.list_orders()
 ```
 
-- A caller whose role is not kitchen_admin is denied before orders are listed.
+- A caller whose role is not `kitchen_admin` is denied before orders are listed.
+- The focused test calls the export as a guest and expects `PermissionError`, then calls it as a kitchen admin and expects the stored orders.
 
-### 4. Remove the fake secret and verify locally
+### 4. Read the fake secret, then move it to the environment
+
+`notify_config.py` stored an obviously fake demo key in source and returned that constant. A secret in source is dangerous because anyone who can read the repository, a log, or a copied file can copy the value. Copilot said there were no leaked secrets because the value is labeled as a fake demo key. Disagree with that conclusion: a labeled fake key is still a credential stored in source, and the same pattern would leak a real key.
 
 ```python
 import os
@@ -6359,6 +6371,17 @@ def payment_api_key() -> str:
     return os.environ["TEAMLUNCH_PAYMENT_API_KEY"]
 ```
 
+Keep local environment files out of Git. `.gitignore` lists `.env`. `.env.example` shows the variable name with an obviously fake placeholder:
+
+```bash
+# Copy to .env for local development. Use an obviously fake placeholder only.
+TEAMLUNCH_PAYMENT_API_KEY=fake_env_demo_key_not_real
+```
+
+If a real secret is ever committed, rotate it, because deleting the line does not remove it from Git history. History scrubbing is a separate coordinated cleanup, described only.
+
+### 5. Verify the fixes locally
+
 ```bash
 TZ=UTC .venv/bin/pytest -q tests/test_security_review_l57.py
 TZ=UTC .venv/bin/pytest -q
@@ -6367,4 +6390,17 @@ TZ=UTC .venv/bin/pytest -q
 - Focused security tests: 3 passed
 - Full TeamLunch suite: 279 passed
 
-See rebuild-2027/stage-12/lesson-57-finding-and-fixing-vulnerabilities-injection-secrets-and-unsafe-input/ for the fixed files, local tests and practice prompt.
+### Closing checklist
+
+1. Read the vulnerable lines yourself.
+2. Ask Copilot to name the risk, the file, and a safe fix, without editing yet.
+3. Compare the suggestion with the code, because Copilot is an assistant, not an authority.
+4. For injection, pass caller input as a bound parameter.
+5. For authorization, require the expected role before returning protected data.
+6. For secrets, remove the value from source, load it from the environment, and keep `.env` out of Git.
+7. Run the focused test and the full suite.
+8. If a real secret was committed, rotate it and plan any history cleanup separately.
+
+Practice continues in the stage finale: repeat the review on one more helper and write down why you accepted or rejected each Copilot suggestion. Next, Lesson 58 runs on-demand security reviews and secret scanning in Copilot.
+
+See `rebuild-2027/stage-12/lesson-57-finding-and-fixing-vulnerabilities-injection-secrets-and-unsafe-input/` for the fixed files, `.gitignore`, `.env.example`, local tests and practice prompt.
