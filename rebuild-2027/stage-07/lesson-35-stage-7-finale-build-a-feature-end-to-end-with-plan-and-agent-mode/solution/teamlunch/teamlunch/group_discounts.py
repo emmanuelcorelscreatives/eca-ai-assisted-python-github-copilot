@@ -71,8 +71,12 @@ def apply_tiered_item_discounts(
 
 def loyalty_tier_discount_cents(subtotal_cents: int, team_size: int) -> int:
     """Return the TeamLunch loyalty discount in cents for a group order."""
-    if team_size > 10:
-        return int(round(subtotal_cents * 0.15))
+    if subtotal_cents < 0:
+        raise ValueError("subtotal_cents must be non-negative")
+    if team_size <= 0:
+        raise ValueError("team_size must be positive")
+    if team_size >= 10:
+        return min((subtotal_cents * 15 + 50) // 100, 2_500)
     if team_size >= 5:
-        return int(round(subtotal_cents * 0.05))
+        return (subtotal_cents * 5 + 50) // 100
     return 0
