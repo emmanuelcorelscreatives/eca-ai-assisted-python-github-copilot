@@ -68,3 +68,8 @@ def test_format_order_receipt_includes_headers_lines_and_total() -> None:
         "suya: 1 × unit price $14.50\n"
         "Order ORD-104 | Total (USD): $39.50"
     )
+
+
+def test_average_order_cents_returns_zero_when_store_is_empty(tmp_path) -> None:
+    store = SQLiteOrderStore(tmp_path / "orders.db")
+    assert average_order_cents(store) == 0
