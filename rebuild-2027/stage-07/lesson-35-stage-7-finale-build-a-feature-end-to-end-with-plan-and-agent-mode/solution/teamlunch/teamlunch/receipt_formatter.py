@@ -1,6 +1,8 @@
 """Stage 6 Lesson 29 receipt header and total formatting for TeamLunch."""
 
+import csv
 from datetime import datetime, timedelta, timezone
+from io import StringIO
 
 
 def format_receipt_time(placed_at_utc: datetime, utc_offset_hours: int = 1) -> str:
@@ -43,3 +45,20 @@ def format_receipt_summary(order_id: str, total_usd: float) -> str:
         'Order ORD-104 | Total (USD): $18.50'
     """
     return f"Order {order_id} | Total (USD): ${total_usd:.2f}"
+
+
+def format_weekly_csv_row(order_id: str, diner_name: str, total_cents: int) -> str:
+    """Format an order ID, diner name, and USD total as a CSV row.
+
+    The total uses integer-cent arithmetic, avoiding floating-point rounding.
+
+    Raises:
+        ValueError: If total_cents is negative.
+    """
+    if total_cents < 0:
+        raise ValueError("total_cents must be non-negative")
+    output = StringIO(newline="")
+    csv.writer(output).writerow(
+        (order_id, diner_name, f"{total_cents // 100}.{total_cents % 100:02d}")
+    )
+    return output.getvalue()[:-2]
