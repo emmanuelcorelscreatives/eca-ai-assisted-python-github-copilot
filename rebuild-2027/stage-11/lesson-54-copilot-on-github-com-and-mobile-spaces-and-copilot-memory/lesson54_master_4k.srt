@@ -1,0 +1,427 @@
+1
+00:00:00,000 --> 00:00:08,460
+Welcome to Lesson 54, Stage 11, lesson 4. I'm Emmanuel Corels. Today we use Copilot on
+
+2
+00:00:08,460 --> 00:00:15,400
+GitHub.com, look at Copilot on GitHub Mobile through the official documentation, and organize
+
+3
+00:00:15,400 --> 00:00:22,460
+shared context with Copilot Spaces and Copilot Memory. The editor is not the only place Copilot
+
+4
+00:00:22,460 --> 00:00:28,720
+can help. On the GitHub website, you can ask questions about a repository, follow up in the
+
+5
+00:00:28,720 --> 00:00:34,240
+same conversation, and keep the repository context attached. We will practice that with
+
+6
+00:00:34,240 --> 00:00:39,360
+the course repository and TeamLunch. Then we will build a TeamLunch Copilot Space
+
+7
+00:00:39,880 --> 00:00:45,160
+with specs and issues, and we will look at Copilot Memory where this account can show
+
+8
+00:00:45,160 --> 00:00:50,540
+it. If a feature is not available, we will not pretend it is. We will use the official
+
+9
+00:00:50,540 --> 00:00:56,200
+docs and say so. On GitHub.com, Copilot can answer questions about your repositories,
+
+10
+00:00:56,200 --> 00:01:02,140
+help you plan and make changes, review pull requests, and support repository tasks.
+
+11
+00:01:02,960 --> 00:01:09,860
+You can start from the Copilot home page, from the dashboard, or from a panel on a file, issue, or pull request.
+
+12
+00:01:10,480 --> 00:01:14,220
+A session can carry context: all repositories you can access,
+
+13
+00:01:15,020 --> 00:01:19,920
+one repository and branch, a file, an issue, a pull request, or a space.
+
+14
+00:01:19,920 --> 00:01:25,700
+You attach that context with the repository selector, the plus menu, or an at mention.
+
+15
+00:01:26,360 --> 00:01:31,700
+Session context is not the same thing as Copilot Memory. Session context is what this conversation
+
+16
+00:01:31,700 --> 00:01:36,480
+can see right now. Memory is a longer-term understanding that can carry across sessions
+
+17
+00:01:36,480 --> 00:01:42,080
+when it is available. Available features still depend on your plan and on organization policies.
+
+18
+00:01:43,040 --> 00:01:46,940
+Without write access, a Copilot session on that repository is read-only.
+
+19
+00:01:46,940 --> 00:01:53,100
+Here is the live practice on GitHub.com. We open the Copilot home page, click the
+
+20
+00:01:53,100 --> 00:01:58,860
+plus menu, choose Repository, and attach the course repository as context. Notice
+
+21
+00:01:58,860 --> 00:02:02,760
+the repository chip sits right inside the prompt box so every answer stays
+
+22
+00:02:02,760 --> 00:02:08,500
+grounded in this codebase. First, we ask one clear question: what is the main
+
+23
+00:02:08,500 --> 00:02:16,920
+purpose of this repository, and how is the code organized? Copilot inspects the repository files and gives a structured overview.
+
+24
+00:02:16,920 --> 00:02:22,120
+It identifies this as our 2027 course repository for learning AI-assisted Python development
+
+25
+00:02:22,840 --> 00:02:27,580
+with GitHub Copilot, built around the TeamLunch lunch-ordering and settlement app.
+
+26
+00:02:28,260 --> 00:02:33,980
+It lists the top-level README and commands guide, the thirteen stages under rebuild-2027,
+
+27
+00:02:34,400 --> 00:02:45,940
+each lesson's challenge and solution folders, the self-contained TeamLunch labs with their teamlunch modules, tests folder, requirements.txt, and pytest.ini, plus
+
+28
+00:02:45,940 --> 00:02:49,140
+the GitHub Actions workflow that tests every solution lab.
+
+29
+00:02:49,780 --> 00:02:52,400
+Next, we ask a follow-up in the exact same conversation
+
+30
+00:02:53,260 --> 00:02:54,360
+without re-attaching the repository:
+
+31
+00:02:55,300 --> 00:02:57,040
+where are the tests for the TeamLunch app
+
+32
+00:02:57,040 --> 00:02:58,420
+and how do I run them?
+
+33
+00:02:59,060 --> 00:03:01,820
+Copilot points directly to each lab's tests directory,
+
+34
+00:03:02,220 --> 00:03:04,700
+gives a concrete path from Stage 3 Lesson 11
+
+35
+00:03:05,340 --> 00:03:07,020
+and provides the exact commands to run
+
+36
+00:03:07,020 --> 00:03:08,480
+from that lab's teamlunch folder:
+
+37
+00:03:09,140 --> 00:03:13,180
+python dash m pip install dash r requirements.txt,
+
+38
+00:03:13,180 --> 00:03:19,900
+followed by python dash m pytest dash v. Always verify those paths and commands in the repo, because
+
+39
+00:03:19,900 --> 00:03:22,080
+the repository itself remains the source of truth.
+
+40
+00:03:22,400 --> 00:03:27,980
+Copilot Spaces let you organize the context Copilot uses to answer questions. A space
+
+41
+00:03:27,980 --> 00:03:35,180
+can include repositories, code, pull requests, issues, free-text notes, images, and uploaded
+
+42
+00:03:35,180 --> 00:03:40,280
+files. You can ask questions grounded in that context, and you can share the space with
+
+43
+00:03:40,280 --> 00:03:46,400
+other people. Anyone with a Copilot license, including Copilot Free, can create and use Spaces.
+
+44
+00:03:47,240 --> 00:03:50,440
+A space can belong to a personal account or to an organization.
+
+45
+00:03:51,320 --> 00:03:56,200
+Personal spaces can stay private, be shared with specific users, or be shared publicly.
+
+46
+00:03:57,160 --> 00:04:02,240
+Public spaces are view-only by default, and viewers only see sources they are allowed to access.
+
+47
+00:04:03,320 --> 00:04:06,920
+GitHub files added to a space stay in sync as the project changes,
+
+48
+00:04:07,040 --> 00:04:10,020
+so the context does not freeze at the moment you added it.
+
+49
+00:04:10,280 --> 00:04:14,360
+Now let's configure and query a Copilot Space live on GitHub.com.
+
+50
+00:04:15,140 --> 00:04:19,880
+From the Spaces page, we open our private TeamLunch specs and issues space.
+
+51
+00:04:20,740 --> 00:04:24,440
+First, we open the Instructions box and add clear guidance:
+
+52
+00:04:25,600 --> 00:04:30,900
+explain TeamLunch code for beginners, prefer pytest examples, and point to the exact file.
+
+53
+00:04:31,820 --> 00:04:35,940
+We save those instructions so every chat started from this space follows the same style.
+
+54
+00:04:35,940 --> 00:04:41,740
+Next, we click Add sources and attach our course repository. Notice the helpful
+
+55
+00:04:41,740 --> 00:04:46,700
+note right under the source row: Spaces work best with specific files added.
+
+56
+00:04:47,520 --> 00:04:52,040
+A whole repository is searched for relevant matches, while individual files you attach
+
+57
+00:04:52,040 --> 00:04:56,840
+are loaded in full for every question. With our instructions and repository source
+
+58
+00:04:56,840 --> 00:05:01,700
+in place, we click Start chat in the top right. The new cloud session opens
+
+59
+00:05:01,700 --> 00:05:04,980
+with the TeamLunch specs and issues space chip already attached.
+
+60
+00:05:05,820 --> 00:05:08,580
+We ask: which files handle the weekly order digest?
+
+61
+00:05:09,300 --> 00:05:12,480
+Copilot searches the attached space and answers concisely:
+
+62
+00:05:13,000 --> 00:05:18,880
+start with weekly_reports.py, which groups orders into a weekly summary and formats
+
+63
+00:05:18,880 --> 00:05:24,760
+the readable report, and weekly_csv_export.py, which exports that
+
+64
+00:05:24,760 --> 00:05:25,640
+summary as CSV.
+
+65
+00:05:25,640 --> 00:05:30,500
+It links straight to the Stage 9 solution files and explicitly distinguishes
+
+66
+00:05:30,500 --> 00:05:35,380
+daily_digest.py as the separate daily digest rather than the weekly summary.
+
+67
+00:05:35,900 --> 00:05:40,600
+Next, let's look at Copilot Memory and verify the live settings on this account.
+
+68
+00:05:41,480 --> 00:05:46,840
+Copilot Memory lets Copilot build a persistent understanding of your repositories and of
+
+69
+00:05:46,840 --> 00:05:48,500
+how you like to work across sessions.
+
+70
+00:05:49,440 --> 00:05:50,160
+There are two kinds.
+
+71
+00:05:50,160 --> 00:05:57,380
+Repository-level facts capture codebase conventions, architecture, and test commands, and they can
+
+72
+00:05:57,380 --> 00:06:02,680
+help collaborators on that repository. User-level preferences capture how you personally
+
+73
+00:06:02,680 --> 00:06:08,260
+want Copilot to work, such as explaining changes before applying them, and they follow you
+
+74
+00:06:08,260 --> 00:06:13,980
+from repo to repo. Let's inspect the real Copilot features settings page on GitHub.com.
+
+75
+00:06:13,980 --> 00:06:20,540
+At the top, we can confirm that GitHub Copilot Pro is active for this account, along with
+
+76
+00:06:20,540 --> 00:06:23,200
+included usage and Copilot in the cloud enabled.
+
+77
+00:06:24,120 --> 00:06:29,480
+Scrolling down to the features section, we see Copilot Memory set to User and repository
+
+78
+00:06:29,480 --> 00:06:30,320
+memories allowed.
+
+79
+00:06:31,200 --> 00:06:35,980
+GitHub notes that disabling memory does not delete existing memories, and organization
+
+80
+00:06:35,980 --> 00:06:38,880
+or repository policies can still override what is supplied.
+
+81
+00:06:38,880 --> 00:06:45,140
+Just below it, Dreaming in preview is disabled, which is the optional background process that
+
+82
+00:06:45,140 --> 00:06:46,360
+updates memories automatically.
+
+83
+00:06:47,220 --> 00:06:53,820
+Further down, Copilot Spaces, Copilot Spaces Individual Access, and Copilot Spaces Individual
+
+84
+00:06:53,820 --> 00:06:55,100
+Sharing are all enabled.
+
+85
+00:06:55,980 --> 00:07:00,400
+Checking this features page shows you exactly which memory and space capabilities are active
+
+86
+00:07:00,400 --> 00:07:00,980
+on your plan.
+
+87
+00:07:01,400 --> 00:07:03,760
+Copilot is also available in GitHub Mobile.
+
+88
+00:07:04,540 --> 00:07:06,980
+We are not using an emulator for this part.
+
+89
+00:07:06,980 --> 00:07:12,220
+We are showing the official GitHub documentation, in framed editorial plates,
+
+90
+00:07:12,220 --> 00:07:18,400
+and we will stay honest about that. In GitHub Mobile, you tap the Copilot icon,
+
+91
+00:07:18,400 --> 00:07:24,780
+often in the bottom right, and type in the Ask Copilot box. The icon is not on
+
+92
+00:07:24,780 --> 00:07:29,860
+every page, so if it is missing, you move to another page and look again. You can
+
+93
+00:07:29,860 --> 00:07:34,300
+ask a general software question, or open a repository and ask about that
+
+94
+00:07:34,300 --> 00:07:40,760
+repository. You can also open a file and ask about the whole file, or copy specific lines and paste
+
+95
+00:07:40,760 --> 00:07:46,340
+them into the chat. Follow-up questions stay in the thread. Organization policies can limit
+
+96
+00:07:46,340 --> 00:07:52,420
+Copilot Chat in GitHub Mobile. The steps are the same idea as GitHub.com: choose the context,
+
+97
+00:07:53,060 --> 00:08:00,120
+ask one clear question, and check the answer. Let's recap Lesson 54. Copilot on GitHub.com
+
+98
+00:08:00,120 --> 00:08:05,240
+can answer repository questions with the repository attached as context, and
+
+99
+00:08:05,240 --> 00:08:10,000
+follow-ups stay in the same conversation. Copilot Spaces collect repositories,
+
+100
+00:08:10,620 --> 00:08:16,560
+files, issues, and notes so answers stay grounded in that shared context. Copilot
+
+101
+00:08:16,560 --> 00:08:21,240
+Memory stores repository facts and personal preferences when the plan and
+
+102
+00:08:21,240 --> 00:08:26,480
+settings allow it. Copilot on GitHub Mobile follows the same ask-and-check
+
+103
+00:08:26,560 --> 00:08:30,420
+habit, and we showed that from the official docs rather than from a phone emulator.
+
+104
+00:08:31,580 --> 00:08:34,100
+Download the Lesson 54 guide from the course resources.
+
+105
+00:08:35,180 --> 00:08:36,820
+Next is the Stage 11 finale,
+
+106
+00:08:37,680 --> 00:08:40,120
+Copilot Automations for recurring repository tasks.
+
+107
+00:08:40,940 --> 00:08:42,140
+I'll see you in the next lesson.
