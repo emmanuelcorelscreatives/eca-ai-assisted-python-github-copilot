@@ -1,0 +1,645 @@
+1
+00:00:00,000 --> 00:00:03,260
+Welcome to Lesson 62, the
+second lesson of Stage 13,
+
+2
+00:00:03,620 --> 00:00:06,660
+Teams, Governance, Capstone and Next Steps.
+
+3
+00:00:07,380 --> 00:00:11,140
+Today we learn how to monitor
+Copilot usage and cost responsibly.
+
+4
+00:00:11,860 --> 00:00:17,340
+We cover AI credits, your own usage
+pages, budgets and alerts, and audit logs.
+
+5
+00:00:18,160 --> 00:00:20,900
+Then we walk through the team
+dashboards: usage metrics,
+
+6
+00:00:21,580 --> 00:00:24,600
+the metrics API, and Copilot
+code review insights.
+
+7
+00:00:25,400 --> 00:00:29,260
+The practice is a monthly TeamLunch
+cost and usage review in VS Code.
+
+8
+00:00:29,733 --> 00:00:30,973
+Start with the unit of cost.
+
+9
+00:00:31,773 --> 00:00:35,693
+GitHub Docs explains that Copilot
+usage is measured in AI credits.
+
+10
+00:00:36,613 --> 00:00:40,033
+An interaction consumes input,
+output, and cached tokens,
+
+11
+00:00:40,993 --> 00:00:44,173
+each priced by the model, and
+the total becomes AI credits.
+
+12
+00:00:45,193 --> 00:00:47,013
+One AI credit equals one cent.
+
+13
+00:00:47,793 --> 00:00:51,473
+A quick chat question with a lightweight
+model may cost a fraction of a credit,
+
+14
+00:00:51,953 --> 00:00:54,233
+while a long cloud agent session costs more.
+
+15
+00:00:54,633 --> 00:00:59,293
+In Lesson 55, one automation
+run used 1.3 AI credits.
+
+16
+00:00:59,973 --> 00:01:04,413
+Copilot Pro costs ten dollars a month and
+includes one thousand base credits plus
+
+17
+00:01:04,413 --> 00:01:07,753
+five hundred flex credits, one
+thousand five hundred in total.
+
+18
+00:01:08,813 --> 00:01:11,853
+Code completions and next edit
+suggestions are not billed in credits.
+
+19
+00:01:12,713 --> 00:01:15,422
+Included credits do not
+carry over, and the allowance
+
+20
+00:01:15,422 --> 00:01:18,233
+resets at midnight UTC on
+the first day of each month.
+
+21
+00:01:18,233 --> 00:01:23,513
+Since June first, 2026, AI credits
+replaced premium request billing.
+
+22
+00:01:23,800 --> 00:01:28,000
+Now let's see real usage, recorded live
+on this personal Copilot Pro account.
+
+23
+00:01:28,800 --> 00:01:33,580
+From the billing overview, the sidebar
+lists AI usage under Billing and licensing.
+
+24
+00:01:34,480 --> 00:01:37,800
+On AI usage, for January
+first to January second,
+
+25
+00:01:38,100 --> 00:01:44,220
+2027, included usage is
+580 of 1,500 AI credits on
+
+26
+00:01:44,220 --> 00:01:47,560
+Copilot Pro, and it resets on February first,
+
+27
+00:01:47,980 --> 00:01:49,040
+2027 UTC.
+
+28
+00:01:49,040 --> 00:01:52,860
+Additional usage is zero
+dollars of a zero dollar budget,
+
+29
+00:01:52,860 --> 00:01:54,580
+and it is not enabled.
+
+30
+00:01:55,340 --> 00:01:57,440
+Each AI credit is one cent.
+
+31
+00:01:57,440 --> 00:02:00,700
+The model table lists included
+credits and included usage.
+
+32
+00:02:01,460 --> 00:02:06,860
+Code Review model used 367.36 credits, $3.67.
+
+33
+00:02:07,440 --> 00:02:11,760
+Claude Sonnet 5.5 used 97 credits, 97 cents.
+
+34
+00:02:12,180 --> 00:02:18,200
+Fusion Standard GPT-6.1 Terra
+used 72.08 credits, 72 cents.
+
+35
+00:02:18,760 --> 00:02:23,240
+Claude Sonnet 5.6 used
+21.83 credits, 22 cents.
+
+36
+00:02:23,800 --> 00:02:28,520
+Fusion Standard GPT-6 Luna
+used 11.22 credits, 11 cents.
+
+37
+00:02:28,980 --> 00:02:29,700
+We change nothing.
+
+38
+00:02:30,033 --> 00:02:31,573
+There is a second place to check.
+
+39
+00:02:31,573 --> 00:02:33,633
+Open Copilot settings.
+
+40
+00:02:34,393 --> 00:02:38,493
+Under Usage, this personal
+account shows Copilot Pro active,
+
+41
+00:02:38,493 --> 00:02:43,533
+and included usage of 580 of 1,500 AI credits.
+
+42
+00:02:44,433 --> 00:02:48,233
+The allowance resets on
+February first, 2027 UTC.
+
+43
+00:02:49,213 --> 00:02:52,133
+Additional usage is zero
+dollars of a zero dollar budget,
+
+44
+00:02:52,133 --> 00:02:54,233
+and it is marked Not enabled.
+
+45
+00:02:54,233 --> 00:02:57,653
+This confirms the usage
+from the AI usage page.
+
+46
+00:02:58,167 --> 00:02:59,907
+Budgets turn usage into a plan.
+
+47
+00:03:00,967 --> 00:03:05,387
+With a monthly budget, GitHub can alert
+you by email and in the interface at
+
+48
+00:03:05,387 --> 00:03:08,907
+seventy-five, ninety, and one
+hundred percent of the amount.
+
+49
+00:03:09,807 --> 00:03:13,547
+Personal account owners can set budgets
+for their own account or a repository.
+
+50
+00:03:14,867 --> 00:03:18,047
+A soft budget only sends
+alerts, so usage continues.
+
+51
+00:03:19,067 --> 00:03:22,187
+A hard budget selects Stop usage
+when budget limit is reached,
+
+52
+00:03:22,927 --> 00:03:26,647
+which stops metered usage such as
+Copilot AI credits at the threshold.
+
+53
+00:03:27,747 --> 00:03:30,647
+An AI credits budget covers
+all AI credit products,
+
+54
+00:03:31,367 --> 00:03:34,407
+and a SKU-level budget can
+target Copilot AI credits.
+
+55
+00:03:35,267 --> 00:03:39,767
+Because one credit is one cent, a ten
+dollar budget covers one thousand credits.
+
+56
+00:03:40,547 --> 00:03:43,467
+A new budget counts usage
+only from its creation date.
+
+57
+00:03:43,900 --> 00:03:47,520
+Here is Budgets and alerts on this
+personal account, recorded live.
+
+58
+00:03:48,520 --> 00:03:53,100
+Five budgets are already
+listed: Git LFS, Codespaces,
+
+59
+00:03:54,040 --> 00:03:57,480
+All AI Credit SKUs, Packages, and Actions.
+
+60
+00:03:58,320 --> 00:04:01,740
+Each shows zero dollars of
+zero dollars, at 100 percent,
+
+61
+00:04:01,740 --> 00:04:03,080
+and Usage blocked.
+
+62
+00:04:03,920 --> 00:04:07,600
+Those existing zero dollar budgets
+are why paid overage stays off.
+
+63
+00:04:08,660 --> 00:04:09,940
+Included usage alerts are on.
+
+64
+00:04:10,700 --> 00:04:11,460
+Click New budget.
+
+65
+00:04:11,460 --> 00:04:14,700
+The budget type choices are AI credits budget,
+
+66
+00:04:15,380 --> 00:04:20,680
+Product-level budget, and SKU-level budget,
+and AI credits budget is preselected.
+
+67
+00:04:21,540 --> 00:04:24,760
+Next opens Configure budget,
+with the scope set to Account.
+
+68
+00:04:25,640 --> 00:04:30,040
+The form notes that usage before budget creation
+isn't counted in the current billing cycle.
+
+69
+00:04:30,860 --> 00:04:32,160
+The amount entered is five dollars.
+
+70
+00:04:32,900 --> 00:04:36,380
+Stop usage when budget limit is
+reached is checked by default,
+
+71
+00:04:37,020 --> 00:04:39,180
+and Receive budget
+threshold alerts is checked,
+
+72
+00:04:39,180 --> 00:04:43,270
+for emails at 75, 90, and 100 percent.
+
+73
+00:04:43,270 --> 00:04:45,120
+We cancel without creating the budget.
+
+74
+00:04:45,633 --> 00:04:47,573
+Usage shows what Copilot cost.
+
+75
+00:04:48,293 --> 00:04:49,533
+Logs show what changed.
+
+76
+00:04:50,493 --> 00:04:54,073
+On this personal account, open
+Settings, and under Archives,
+
+77
+00:04:54,073 --> 00:04:55,613
+click Security log.
+
+78
+00:04:56,413 --> 00:05:01,373
+It lists recent actions, including
+repository events and OAuth token events.
+
+79
+00:05:02,233 --> 00:05:04,253
+Filter with action:copilot.
+
+80
+00:05:05,173 --> 00:05:08,373
+The page says: We couldn't find
+any events matching your search.
+
+81
+00:05:09,153 --> 00:05:12,393
+An empty result is a real result,
+and we record it as it is.
+
+82
+00:05:12,833 --> 00:05:14,833
+Teams use the organization audit log.
+
+83
+00:05:15,273 --> 00:05:19,993
+Only owners can open it, from
+Settings, then Logs, then Audit log.
+
+84
+00:05:20,733 --> 00:05:22,113
+It keeps one hundred eighty days.
+
+85
+00:05:22,953 --> 00:05:26,333
+The search action:copilot
+shows Copilot plan events,
+
+86
+00:05:26,893 --> 00:05:31,093
+such as seats added or cancelled,
+organization Copilot settings changed,
+
+87
+00:05:32,053 --> 00:05:34,953
+content exclusion changed, and
+code review settings updated.
+
+88
+00:05:35,913 --> 00:05:38,833
+The search actor:Copilot shows agent activity,
+
+89
+00:05:39,233 --> 00:05:43,373
+with the action, the user who started
+it, and an agent session identifier.
+
+90
+00:05:44,293 --> 00:05:48,593
+This account is not in an organization, so this
+is a walkthrough of the official documentation.
+
+91
+00:05:49,300 --> 00:05:50,520
+Cost is half of a review.
+
+92
+00:05:51,320 --> 00:05:52,300
+The other half is adoption.
+
+93
+00:05:53,460 --> 00:05:57,160
+The Copilot usage metrics dashboards
+serve enterprises and organizations.
+
+94
+00:05:58,140 --> 00:06:02,440
+In an enterprise, click the
+Insights tab, then Copilot usage,
+
+95
+00:06:02,980 --> 00:06:05,160
+once the usage metrics policy is enabled.
+
+96
+00:06:06,280 --> 00:06:09,580
+The usage dashboard shows
+active users, agent adoption,
+
+97
+00:06:10,480 --> 00:06:13,600
+completions suggested and
+accepted, the acceptance rate,
+
+98
+00:06:13,600 --> 00:06:15,420
+and language and model usage.
+
+99
+00:06:15,420 --> 00:06:18,940
+GitHub advises looking for
+patterns across signals,
+
+100
+00:06:19,600 --> 00:06:21,140
+not treating one number as productivity.
+
+101
+00:06:22,240 --> 00:06:25,120
+Data for a day arrives
+within two full UTC days.
+
+102
+00:06:25,920 --> 00:06:29,080
+The REST API provides enterprise
+and organization reports,
+
+103
+00:06:29,080 --> 00:06:31,020
+by user and by repository.
+
+104
+00:06:32,000 --> 00:06:33,580
+This is a documentation walkthrough.
+
+105
+00:06:34,100 --> 00:06:36,260
+Repository insights adds review quality.
+
+106
+00:06:37,000 --> 00:06:40,920
+It is available for organization-owned
+repositories, on the Insights tab.
+
+107
+00:06:41,660 --> 00:06:44,349
+Its Copilot code review
+section appears when the usage
+
+108
+00:06:44,349 --> 00:06:46,640
+metrics and code review policies are enabled.
+
+109
+00:06:47,540 --> 00:06:50,360
+Four cards stand out:
+the overall address rate,
+
+110
+00:06:50,860 --> 00:06:55,340
+the high-severity address rate, merged
+pull requests reviewed by Copilot with no
+
+111
+00:06:55,340 --> 00:06:59,540
+later human change request, and pull
+requests merged without Copilot review.
+
+112
+00:07:00,420 --> 00:07:03,440
+A comment counts as addressed when
+a developer applies a suggestion,
+
+113
+00:07:04,160 --> 00:07:07,840
+asks Copilot to fix it,
+pushes a fix, or defers it.
+
+114
+00:07:08,460 --> 00:07:10,960
+A low address rate is a
+reason to inspect examples,
+
+115
+00:07:11,460 --> 00:07:13,600
+and these signals never replace human review.
+
+116
+00:07:14,100 --> 00:07:17,620
+Now the TeamLunch scenario,
+recorded live in VS Code.
+
+117
+00:07:18,540 --> 00:07:21,680
+The team reviews Copilot
+cost and usage once a month.
+
+118
+00:07:22,360 --> 00:07:27,380
+The lab has a monthly review checklist:
+record credits used and additional usage,
+
+119
+00:07:28,360 --> 00:07:31,600
+note the models that used the
+most, check the budget and alerts,
+
+120
+00:07:32,620 --> 00:07:35,920
+filter the security log for
+Copilot events, and for a team,
+
+121
+00:07:36,390 --> 00:07:39,960
+review the audit log, usage
+metrics, and code review insights.
+
+122
+00:07:40,960 --> 00:07:44,900
+Next to it is a sample usage file,
+clearly labeled as sample data,
+
+123
+00:07:45,480 --> 00:07:49,000
+with a date, feature, model,
+and AI credits per row.
+
+124
+00:07:49,920 --> 00:07:52,600
+A Python script summarizes it: total credits,
+
+125
+00:07:53,280 --> 00:07:57,720
+estimated cost at one cent per credit,
+and totals by feature and by model.
+
+126
+00:07:58,560 --> 00:08:01,200
+We run it in the integrated
+terminal, with the tree,
+
+127
+00:08:01,480 --> 00:08:03,340
+code, and terminal visible together.
+
+128
+00:08:03,700 --> 00:08:05,640
+Here is the monthly review in one list.
+
+129
+00:08:06,560 --> 00:08:09,640
+Check credits used against the
+allowance, and note additional usage.
+
+130
+00:08:10,600 --> 00:08:12,580
+See which models and features used the most.
+
+131
+00:08:13,580 --> 00:08:14,820
+Review the budget and its alerts.
+
+132
+00:08:15,920 --> 00:08:19,380
+Filter the security log, or the
+audit log, for Copilot events.
+
+133
+00:08:20,180 --> 00:08:23,500
+For a team, read usage metrics
+and code review insights.
+
+134
+00:08:24,440 --> 00:08:27,140
+Choose one improvement, such as
+matching the model to the task.
+
+135
+00:08:27,980 --> 00:08:29,500
+Write the result down for next month.
+
+136
+00:08:29,500 --> 00:08:33,340
+Next, the capstone begins with
+planning the TeamLunch release.
+
+137
+00:08:34,180 --> 00:08:35,280
+I'm Emmanuel Corels.
+
+138
+00:08:35,740 --> 00:08:37,960
+Monitor your usage, set
+a budget you understand,
+
+139
+00:08:37,960 --> 00:08:39,740
+and review every month.

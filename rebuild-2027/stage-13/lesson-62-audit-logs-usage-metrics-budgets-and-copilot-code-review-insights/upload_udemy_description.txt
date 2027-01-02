@@ -1,0 +1,10 @@
+In this Stage 13 lesson, you learn how to monitor Copilot usage and cost responsibly. You review AI credits, personal usage pages, budgets and alerts, and audit logs, then walk through usage metrics and Copilot code review insights from the official documentation. The practice is a monthly TeamLunch cost and usage review in VS Code, using a checklist and a sample usage file labeled as sample data.
+
+What you will learn and practice:
+1. Explaining AI credits, including that one AI credit equals one cent.
+2. Finding personal usage on Billing and licensing, AI usage, and on Copilot settings, Usage.
+3. Setting up a budget and understanding alerts at 75, 90, and 100 percent.
+4. Filtering the personal security log for Copilot events.
+5. Reading organization audit log guidance for Copilot plan events and agent activity.
+6. Understanding usage metrics dashboards, the metrics API, and Copilot code review insights.
+7. Running a monthly TeamLunch review checklist and summarizing sample usage in VS Code.

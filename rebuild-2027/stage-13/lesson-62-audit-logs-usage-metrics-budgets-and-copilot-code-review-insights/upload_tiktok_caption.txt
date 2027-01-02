@@ -1,0 +1,3 @@
+Lesson 62 of the 2027 GitHub Copilot course: AI credits, budgets, audit logs, usage metrics, and a monthly TeamLunch cost review. #GitHubCopilot #Python
+
+https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B
