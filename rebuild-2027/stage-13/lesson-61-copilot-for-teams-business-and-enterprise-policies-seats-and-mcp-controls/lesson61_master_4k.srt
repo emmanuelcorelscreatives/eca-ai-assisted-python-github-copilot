@@ -1,0 +1,630 @@
+1
+00:00:00,000 --> 00:00:04,000
+Welcome to Lesson 61,
+the first lesson of Stage 13:
+
+2
+00:00:04,000 --> 00:00:07,020
+Teams, Governance, Capstone and Next Steps.
+
+3
+00:00:07,800 --> 00:00:10,600
+So far, you have used
+Copilot as an individual.
+
+4
+00:00:11,500 --> 00:00:15,780
+In a team, someone else often decides
+which Copilot features you can use.
+
+5
+00:00:16,480 --> 00:00:20,380
+This lesson explains the organization
+policies that govern Copilot features:
+
+6
+00:00:21,100 --> 00:00:26,100
+plans, seats, feature toggles,
+MCP controls and model policies.
+
+7
+00:00:26,100 --> 00:00:29,240
+This account is a personal
+Copilot Pro account,
+
+8
+00:00:30,020 --> 00:00:33,360
+so organization and enterprise pages come
+from the official GitHub documentation,
+
+9
+00:00:34,400 --> 00:00:38,000
+and your personal Copilot settings
+are recorded live on GitHub.com.
+
+10
+00:00:38,400 --> 00:00:43,480
+GitHub offers individual plans,
+such as Copilot Pro, and plans for teams.
+
+11
+00:00:44,420 --> 00:00:47,360
+Copilot Business is made
+for organizations and enterprises.
+
+12
+00:00:48,220 --> 00:00:51,860
+It offers centralized management
+and Copilot policy control,
+
+13
+00:00:51,860 --> 00:00:58,520
+at $19 per granted seat per month,
+with 1,900 AI credits per user per month.
+
+14
+00:00:59,280 --> 00:01:03,760
+Copilot Enterprise is designed
+for enterprises using GitHub Enterprise Cloud.
+
+15
+00:01:04,340 --> 00:01:09,380
+It includes everything in Copilot Business,
+at $39 per granted seat per month,
+
+16
+00:01:09,800 --> 00:01:15,260
+with 3,900 AI credits per user per month,
+and priority access to premium models.
+
+17
+00:01:16,060 --> 00:01:18,820
+Both plans include
+organization-wide policy management,
+
+18
+00:01:19,580 --> 00:01:22,520
+content exclusion, audit logs, and MCP.
+
+19
+00:01:23,200 --> 00:01:25,440
+Policies control which Copilot features,
+
+20
+00:01:26,060 --> 00:01:29,920
+agents and models your users can access,
+and how they can use them.
+
+21
+00:01:30,740 --> 00:01:34,460
+In an enterprise, policies are set
+at the enterprise level first.
+
+22
+00:01:35,060 --> 00:01:39,660
+For most policies, enterprise administrators
+can enable or disable a policy,
+
+23
+00:01:39,660 --> 00:01:41,660
+or let organizations decide.
+
+24
+00:01:42,420 --> 00:01:45,080
+If the enterprise owner has
+selected a specific policy,
+
+25
+00:01:45,720 --> 00:01:47,720
+the organization cannot override it.
+
+26
+00:01:47,980 --> 00:01:50,620
+A user is governed by the
+policies of the enterprise
+
+27
+00:01:50,620 --> 00:01:53,580
+or organization where they
+receive their Copilot license.
+
+28
+00:01:54,480 --> 00:01:57,760
+If a user gets a license from several
+organizations in the same enterprise,
+
+29
+00:01:58,680 --> 00:02:00,800
+the least restrictive
+policy usually applies.
+
+30
+00:02:01,700 --> 00:02:05,980
+Across different enterprises, the most
+restrictive policy almost always applies.
+
+31
+00:02:06,400 --> 00:02:08,900
+Here is how an organization
+owner reaches the policies.
+
+32
+00:02:09,820 --> 00:02:13,700
+Click your profile picture, then
+Organizations, and select the organization.
+
+33
+00:02:14,580 --> 00:02:17,100
+Under the organization
+name, click Settings.
+
+34
+00:02:17,940 --> 00:02:22,700
+In the sidebar, under Code, planning,
+and automation, click Copilot.
+
+35
+00:02:23,340 --> 00:02:25,680
+Click Policies to edit
+the policies that control
+
+36
+00:02:25,680 --> 00:02:28,020
+privacy and availability of features.
+
+37
+00:02:28,840 --> 00:02:32,440
+Click Models to edit the availability
+of models beyond the basic models.
+
+38
+00:02:33,080 --> 00:02:37,420
+For each policy, click the dropdown
+menu and select an enforcement option.
+
+39
+00:02:38,280 --> 00:02:43,820
+With Copilot Business or Enterprise,
+enabling Copilot in GitHub.com also shows
+
+40
+00:02:43,820 --> 00:02:47,720
+options to opt in to user feedback
+collection and to preview features.
+
+41
+00:02:48,300 --> 00:02:53,160
+Now GitHub.com, recorded live,
+on this personal Copilot Pro account.
+
+42
+00:02:54,200 --> 00:02:58,580
+The Features page says GitHub Copilot
+Pro is active for your account.
+
+43
+00:02:59,300 --> 00:03:02,980
+Scroll down to Copilot can
+search the web. It is Disabled.
+
+44
+00:03:03,920 --> 00:03:08,640
+Further down, under Privacy,
+Suggestions matching public code is Allowed.
+
+45
+00:03:09,420 --> 00:03:12,400
+Allow GitHub to use my data
+for AI model training
+
+46
+00:03:12,400 --> 00:03:14,640
+is Enabled on this personal Pro account.
+
+47
+00:03:14,640 --> 00:03:18,600
+In the sidebar, Cloud
+opens Copilot in the cloud.
+
+48
+00:03:19,700 --> 00:03:23,180
+Under Your repositories,
+Repository access is All repositories.
+
+49
+00:03:24,400 --> 00:03:28,400
+Under Partner Agents, Allow Claude
+coding agent and Allow Codex
+
+50
+00:03:28,400 --> 00:03:31,960
+coding agent are both Off.
+Nothing on these pages is changed.
+
+51
+00:03:32,433 --> 00:03:34,433
+Next, the Organizations page.
+
+52
+00:03:35,013 --> 00:03:37,133
+It says you are not a member
+of any organizations,
+
+53
+00:03:37,753 --> 00:03:41,413
+so there is no organization
+Policies page or seat list here.
+
+54
+00:03:42,413 --> 00:03:44,413
+Then the Copilot plans page.
+
+55
+00:03:44,413 --> 00:03:48,693
+For individuals, Free is $0, Pro is $10,
+
+56
+00:03:48,693 --> 00:03:53,193
+Pro+ is $39,
+and Max is $100 per user per month.
+
+57
+00:03:54,153 --> 00:03:56,673
+For businesses, Copilot Business is $19
+
+58
+00:03:56,673 --> 00:04:00,693
+and Copilot Enterprise
+is $39 per user per month.
+
+59
+00:04:01,233 --> 00:04:03,233
+After setting up Copilot Business,
+
+60
+00:04:03,613 --> 00:04:06,373
+an organization owner grants
+Copilot access to members.
+
+61
+00:04:07,113 --> 00:04:10,693
+Seat billing starts when you grant
+access, no matter when the member
+
+62
+00:04:10,693 --> 00:04:14,693
+first uses Copilot, and a seat
+granted mid-cycle is prorated.
+
+63
+00:04:15,713 --> 00:04:18,273
+In the organization settings, open Copilot,
+
+64
+00:04:18,573 --> 00:04:20,873
+then Access, and click Start adding seats.
+
+65
+00:04:21,593 --> 00:04:25,193
+Choose Purchase for all members,
+or Purchase for selected members,
+
+66
+00:04:25,193 --> 00:04:28,873
+to pick teams or users,
+or upload a CSV file.
+
+67
+00:04:29,473 --> 00:04:33,593
+Be careful with a CSV: users who
+are not members or outside collaborators
+
+68
+00:04:33,593 --> 00:04:38,253
+are invited to join the organization,
+unless you use Enterprise Managed Users.
+
+69
+00:04:39,053 --> 00:04:43,513
+To remove a seat, select the member under
+Access management and click Cancel seat.
+
+70
+00:04:44,193 --> 00:04:46,193
+With organization-level revocation,
+
+71
+00:04:46,453 --> 00:04:48,853
+the user keeps access until
+the end of the billing cycle.
+
+72
+00:04:49,233 --> 00:04:54,753
+The Model Context Protocol, or MCP,
+connects AI models to data sources and tools.
+
+73
+00:04:55,753 --> 00:04:58,653
+The MCP servers in Copilot
+policy defines whether
+
+74
+00:04:58,653 --> 00:05:01,613
+MCP servers can run at all
+across Copilot clients.
+
+75
+00:05:02,673 --> 00:05:05,393
+GitHub recommends keeping
+this policy enabled and,
+
+76
+00:05:05,393 --> 00:05:08,513
+if necessary, restricting
+servers to an approved list.
+
+77
+00:05:09,353 --> 00:05:12,533
+The recommended allowlist is the
+enterprise managed settings file,
+
+78
+00:05:13,033 --> 00:05:16,533
+which is generally available and applies
+settings users cannot override.
+
+79
+00:05:16,533 --> 00:05:21,393
+It allows or denies servers
+by name, server URL, or command.
+
+80
+00:05:22,333 --> 00:05:24,293
+The alternative is a custom MCP registry,
+
+81
+00:05:24,293 --> 00:05:28,833
+with Restrict MCP access to registry
+servers set to Registry only.
+
+82
+00:05:29,653 --> 00:05:32,733
+That method is in public preview,
+with less secure matching,
+
+83
+00:05:32,733 --> 00:05:36,413
+because users can bypass it
+by editing configuration files.
+
+84
+00:05:36,900 --> 00:05:38,960
+Agents and models have their own policies.
+
+85
+00:05:39,920 --> 00:05:43,600
+The Copilot in the cloud policy replaced
+the separate policies for chatting
+
+86
+00:05:43,600 --> 00:05:48,780
+on GitHub.com, chatting on GitHub Mobile,
+and assigning work to Copilot.
+
+87
+00:05:49,440 --> 00:05:52,180
+Copilot in GitHub Mobile is a child policy,
+
+88
+00:05:52,180 --> 00:05:55,660
+and people can use it only
+when both policies allow it.
+
+89
+00:05:56,120 --> 00:06:00,580
+For models, an enterprise owner can
+enable or disable a model for everyone,
+
+90
+00:06:00,580 --> 00:06:02,580
+or delegate the decision.
+
+91
+00:06:03,140 --> 00:06:05,140
+In the organization model settings,
+
+92
+00:06:05,200 --> 00:06:07,780
+a lock icon means the enterprise
+enforced the setting.
+
+93
+00:06:08,560 --> 00:06:11,760
+A dropdown means the organization
+can choose Enabled or Disabled.
+
+94
+00:06:12,680 --> 00:06:15,200
+Delegate to Default Policy
+means the model follows
+
+95
+00:06:15,200 --> 00:06:17,720
+the Default availability
+for released models policy.
+
+96
+00:06:18,167 --> 00:06:21,747
+Now VS Code, recorded live,
+with the project tree,
+
+97
+00:06:22,427 --> 00:06:25,327
+the editor and the integrated
+terminal visible together.
+
+98
+00:06:26,127 --> 00:06:30,587
+Open the TeamLunch docs folder,
+and open the Copilot governance checklist.
+
+99
+00:06:31,567 --> 00:06:36,227
+It has six sections: plan and ownership,
+policies before seats,
+
+100
+00:06:37,127 --> 00:06:41,887
+seats, MCP servers, agents
+and models, and review and drift.
+
+101
+00:06:42,547 --> 00:06:45,747
+At the bottom, the decision
+log records each decision,
+
+102
+00:06:46,287 --> 00:06:48,527
+the reason, the owner and the date.
+
+103
+00:06:49,327 --> 00:06:54,047
+Next, open the .vscode folder
+and mcp.example.json,
+
+104
+00:06:54,627 --> 00:06:56,807
+which configures the GitHub MCP server.
+
+105
+00:06:57,487 --> 00:07:00,687
+It is an example for the team,
+and it does not enforce anything.
+
+106
+00:07:01,627 --> 00:07:06,147
+Then open
+the .github folder and managed-settings.mcp.example.json,
+
+107
+00:07:06,687 --> 00:07:10,427
+an enterprise allowlist
+that allows the GitHub MCP server
+
+108
+00:07:10,427 --> 00:07:13,387
+and denies a filesystem
+server pointed at the root.
+
+109
+00:07:13,387 --> 00:07:16,547
+In the terminal, list
+these governance files.
+
+110
+00:07:17,033 --> 00:07:19,973
+Imagine TeamLunch is adopted
+by a ten-person team,
+
+111
+00:07:20,633 --> 00:07:23,833
+and the team lead becomes the organization
+owner on Copilot Business.
+
+112
+00:07:24,853 --> 00:07:29,953
+Here is a recommended checklist.
+First, configure policies before granting seats,
+
+113
+00:07:29,953 --> 00:07:32,273
+and write down the reason for each choice.
+
+114
+00:07:33,393 --> 00:07:36,153
+Second, grant seats
+to selected members or a team.
+
+115
+00:07:37,173 --> 00:07:39,873
+Third, decide on suggestions
+matching public code.
+
+116
+00:07:40,593 --> 00:07:43,613
+Fourth, keep MCP servers
+in Copilot enabled,
+
+117
+00:07:44,293 --> 00:07:47,693
+but agree on an approved list of servers,
+and record it in the repository.
+
+118
+00:07:48,733 --> 00:07:52,433
+Fifth, decide whether Copilot in the cloud
+and preview features fit the team.
+
+119
+00:07:53,313 --> 00:07:55,093
+Sixth, limit who can change policies,
+
+120
+00:07:55,093 --> 00:07:57,793
+and use the audit log
+to watch for policy drift.
+
+121
+00:07:58,300 --> 00:08:04,120
+Let us recap. Copilot Business and
+Copilot Enterprise add centralized management,
+
+122
+00:08:04,600 --> 00:08:06,600
+seats and policy control.
+
+123
+00:08:06,600 --> 00:08:08,600
+Enterprise policies come first,
+
+124
+00:08:09,100 --> 00:08:12,060
+and an organization decides only
+what the enterprise delegates.
+
+125
+00:08:12,940 --> 00:08:14,940
+Seats start billing when granted,
+
+126
+00:08:15,080 --> 00:08:18,260
+and removed seats usually last
+until the end of the billing cycle.
+
+127
+00:08:19,180 --> 00:08:22,580
+MCP is controlled by the MCP
+servers in Copilot policy,
+
+128
+00:08:23,060 --> 00:08:25,860
+and best restricted with a
+managed settings allowlist.
+
+129
+00:08:25,860 --> 00:08:28,580
+Agents and models have their own policies.
+
+130
+00:08:29,520 --> 00:08:32,620
+A governance checklist keeps those
+decisions visible to the team.
+
+131
+00:08:33,420 --> 00:08:35,680
+Next, we monitor Copilot with audit logs,
+
+132
+00:08:36,160 --> 00:08:39,080
+usage metrics, budgets
+and code review insights.

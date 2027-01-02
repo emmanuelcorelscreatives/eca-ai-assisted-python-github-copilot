@@ -1,0 +1,13 @@
+In this first lesson of Stage 13, you learn the organization policies that govern Copilot features: plans, seats, feature toggles, MCP controls, and agent and model policies. Organization and enterprise pages come from the official GitHub Docs, because this account is a personal Copilot Pro account and is not a member of any organization. The personal Copilot settings are recorded live on GitHub.com. The TeamLunch governance checklist is recorded live in VS Code.
+
+What you will learn and practice:
+1. Comparing Copilot Business, at 19 USD per granted seat per month, with Copilot Enterprise, at 39 USD per granted seat per month.
+2. Reading the policy hierarchy: enterprise policies come first, and an organization decides only what the enterprise delegates.
+3. Finding organization Copilot policies under Settings, then Copilot, then Policies and Models.
+4. Reviewing the live personal settings: Copilot Pro is active, Copilot can search the web is Disabled, Suggestions matching public code is Allowed, and model training is Enabled.
+5. Opening Cloud, where Repository access is All repositories and the Claude and Codex partner agents are Off.
+6. Seeing that this account is not a member of any organizations, and reading the live plans page.
+7. Granting and removing seats, and remembering that billing starts when a seat is granted.
+8. Keeping the MCP servers in Copilot policy enabled, and preferring a managed settings allowlist.
+9. Reviewing Copilot in the cloud and model availability policies.
+10. Recording team decisions in the TeamLunch governance checklist.

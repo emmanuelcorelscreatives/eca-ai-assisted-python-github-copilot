@@ -1,0 +1,8 @@
+{
+  "allowedMcpServers": [
+    { "serverUrl": "https://api.githubcopilot.com/*" }
+  ],
+  "deniedMcpServers": [
+    { "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/"] }
+  ]
+}

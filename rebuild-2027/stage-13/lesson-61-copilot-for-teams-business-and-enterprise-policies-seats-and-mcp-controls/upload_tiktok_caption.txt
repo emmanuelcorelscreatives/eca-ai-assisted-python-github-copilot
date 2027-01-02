@@ -1,0 +1,1 @@
+Lesson 61 of the 2027 GitHub Copilot course: Copilot Business and Enterprise policies, seats and MCP controls for teams. Full course: https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B #GitHubCopilot #Python #AI

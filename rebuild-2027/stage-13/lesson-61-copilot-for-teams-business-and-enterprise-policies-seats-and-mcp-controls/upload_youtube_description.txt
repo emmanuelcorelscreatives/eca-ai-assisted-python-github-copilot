@@ -1,0 +1,29 @@
+Want to understand who decides which Copilot features your team can use? In Lesson 61 of our 2027 GitHub Copilot and AI-Assisted Python Development course (Stage 13, Lesson 1), we walk through Copilot Business and Copilot Enterprise, the policy hierarchy, organization policy settings, seats, MCP controls, and agent and model policies. Your personal Copilot settings are recorded live on GitHub.com, and the TeamLunch governance checklist is recorded live in VS Code.
+
+- Copilot Business vs Copilot Enterprise
+- How enterprise and organization policies combine
+- Organization policy settings and feature toggles, from the official GitHub Docs
+- Live personal Copilot settings: Copilot can search the web, suggestions matching public code, model training, and Cloud
+- Live Organizations page and the Copilot plans page
+- Granting and removing Copilot seats
+- The MCP servers in Copilot policy and MCP allowlists
+- Copilot in the cloud and model availability policies
+- A TeamLunch governance checklist and MCP configuration examples in VS Code
+- A recommended policy checklist for a 10-person team
+
+Chapters:
+0:00 Welcome to Stage 13: Copilot for Teams
+0:38 Copilot Business vs Copilot Enterprise
+1:23 How Policies Work and the Policy Hierarchy
+2:06 Walkthrough: Organization Policies and Feature Toggles
+2:48 Live on GitHub.com: Personal Copilot Settings and Cloud
+3:32 Live on GitHub.com: Organizations and Copilot Plans
+4:01 Seats: Granting and Removing Copilot Access
+4:49 MCP Controls: The MCP Policy, Allowlists and Registries
+5:36 Agent and Model Policies
+6:18 Live Demo: TeamLunch Governance Checklist and MCP Config in VS Code
+7:17 TeamLunch Scenario: A Policy Checklist for a 10-Person Team
+7:58 Recap and Next Lesson
+
+Take the full hands-on 2027 course on Udemy (65 lessons, real Python projects, downloadable cheat sheets):
+https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B

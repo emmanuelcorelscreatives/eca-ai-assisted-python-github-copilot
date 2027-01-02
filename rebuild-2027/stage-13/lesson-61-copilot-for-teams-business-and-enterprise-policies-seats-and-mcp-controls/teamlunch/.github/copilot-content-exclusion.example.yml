@@ -1,0 +1,13 @@
+# TeamLunch content exclusion example (repository-level list).
+# Repository-level content exclusion is only available for repositories
+# owned by an organization with Copilot enabled, not personal repositories.
+# This file is a lab reference. Saving it does not configure anything.
+
+# Ignore any file named `.env` anywhere in this repository.
+- ".env"
+# Ignore files whose names begin with `secrets` anywhere in this repository.
+- "secrets*"
+# Ignore files whose names end with `.pem` anywhere in this repository.
+- "*.pem"
+# Ignore all files in or below the `/private` directory of this repository.
+- "/private/**"

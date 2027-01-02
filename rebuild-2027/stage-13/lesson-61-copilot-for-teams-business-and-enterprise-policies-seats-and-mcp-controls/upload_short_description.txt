@@ -1,0 +1,8 @@
+Copilot Business and Copilot Enterprise give teams central policy control. Enterprise policies come first, and organizations decide only what is delegated. Grant seats to selected members, and remember billing starts when a seat is granted. Keep MCP servers enabled, and restrict them with an approved allowlist.
+
+In this short walkthrough from Lesson 61 at Emmanuel Corels Academy, the personal Copilot settings, the Organizations page, and the Copilot plans page are recorded live on GitHub.com.
+
+Take the full 2027 GitHub Copilot and AI-Assisted Python Development course on Udemy:
+https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B
+
+#GitHubCopilot #Python #AI #Shorts
