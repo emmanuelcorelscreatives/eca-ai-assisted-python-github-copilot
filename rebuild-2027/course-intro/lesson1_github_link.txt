@@ -1,0 +1,9 @@
+Course repository
+
+The course repository contains the TeamLunch starter and the solution for the hands-on lessons:
+https://github.com/emmanuelcorelscreatives/eca-ai-assisted-python-github-copilot
+
+Clone it with:
+git clone https://github.com/emmanuelcorelscreatives/eca-ai-assisted-python-github-copilot.git
+
+The rebuilt lessons are under the rebuild-2027 folder.

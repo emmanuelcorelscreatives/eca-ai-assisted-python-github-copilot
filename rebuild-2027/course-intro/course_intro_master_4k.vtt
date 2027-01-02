@@ -1,0 +1,785 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.320
+GitHub Copilot can write a
+Python function in a few seconds.
+
+2
+00:00:04.300 --> 00:00:07.040
+The harder skill is deciding
+whether that function is correct,
+
+3
+00:00:07.420 --> 00:00:09.020
+safe, and ready to keep.
+
+4
+00:00:09.960 --> 00:00:14.620
+This 2027 course, GitHub Copilot
+and AI-Assisted Python Development,
+
+5
+00:00:14.620 --> 00:00:16.740
+is built around that decision.
+
+6
+00:00:17.640 --> 00:00:21.980
+Across 13 stages and 65 lessons,
+you work on one running project,
+
+7
+00:00:22.380 --> 00:00:25.880
+TeamLunch, and you review every
+suggestion before you commit it.
+
+8
+00:00:25.880 --> 00:00:29.440
+You will see inline suggestions, Copilot Chat,
+
+9
+00:00:30.160 --> 00:00:32.860
+Agent mode in Visual Studio Code, code review,
+
+10
+00:00:33.500 --> 00:00:37.000
+Copilot in the cloud, custom
+instructions, the command line,
+
+11
+00:00:37.420 --> 00:00:40.080
+security review, and a
+final TeamLunch release.
+
+12
+00:00:41.000 --> 00:00:43.440
+The habit stays the same from
+the first lesson to the last:
+
+13
+00:00:44.240 --> 00:00:46.760
+describe the change, read
+what Copilot produces,
+
+14
+00:00:47.320 --> 00:00:49.220
+run the tests, and inspect the diff.
+
+15
+00:00:50.000 --> 00:00:54.740
+This course is for developers who want to
+use GitHub Copilot in Visual Studio Code
+
+16
+00:00:54.740 --> 00:00:57.100
+and still stay responsible for the code.
+
+17
+00:00:57.840 --> 00:01:02.340
+It is also for students and career switchers
+who can already read basic code and
+
+18
+00:01:02.340 --> 00:01:05.800
+want to practice AI-assisted
+development on one Python project.
+
+19
+00:01:06.520 --> 00:01:10.920
+Python developers who already use Copilot
+will find a more deliberate approach to
+
+20
+00:01:10.920 --> 00:01:12.940
+suggestions, prompts, and verification.
+
+21
+00:01:14.260 --> 00:01:18.180
+Team leads can follow the later walkthroughs
+on Business and Enterprise governance.
+
+22
+00:01:18.780 --> 00:01:20.460
+This is not a first course in programming.
+
+23
+00:01:21.340 --> 00:01:23.780
+You should know basic programming
+ideas in any language,
+
+24
+00:01:24.420 --> 00:01:26.240
+and you should be comfortable with basic Git,
+
+25
+00:01:26.640 --> 00:01:29.420
+such as cloning a repository, viewing changes,
+
+26
+00:01:29.980 --> 00:01:34.400
+and making commits. You will need a computer
+where you can install Visual Studio Code,
+
+27
+00:01:34.940 --> 00:01:39.580
+Python 3, and Git, plus a GitHub
+account with access to GitHub Copilot.
+
+28
+00:01:40.240 --> 00:01:42.200
+The demonstrations use Copilot Pro.
+
+29
+00:01:43.200 --> 00:01:45.080
+Features and usage limits depend on your plan,
+
+30
+00:01:45.580 --> 00:01:48.020
+and some menus may differ as Copilot changes.
+
+31
+00:01:49.000 --> 00:01:52.280
+TeamLunch is a small Python
+application for a shared office lunch.
+
+32
+00:01:53.020 --> 00:01:55.680
+Colleagues browse a daily menu, place orders,
+
+33
+00:01:56.260 --> 00:01:57.380
+and split a group bill.
+
+34
+00:01:58.240 --> 00:02:01.720
+You do not start from a blank folder
+and invent a new app in every lesson.
+
+35
+00:02:02.460 --> 00:02:06.700
+You return to TeamLunch, run its tests,
+and make the next reviewed change.
+
+36
+00:02:07.400 --> 00:02:10.400
+Early on, you run the project
+and make one small change.
+
+37
+00:02:11.120 --> 00:02:15.100
+Later stages add menu and order
+entry, explain an older module,
+
+38
+00:02:15.660 --> 00:02:19.160
+refactor pricing, write tests, debug failures,
+
+39
+00:02:19.640 --> 00:02:20.700
+and document the code.
+
+40
+00:02:21.340 --> 00:02:26.740
+Agent mode, code review, and Copilot in
+the cloud then work on larger TeamLunch
+
+41
+00:02:26.740 --> 00:02:31.780
+changes. The course ends with a
+capstone: plan the TeamLunch 1.0 release,
+
+42
+00:02:32.600 --> 00:02:35.680
+deliver part of it with a local
+agent and Copilot in the cloud,
+
+43
+00:02:36.380 --> 00:02:39.980
+then review, secure, document,
+and present that release.
+
+44
+00:02:40.900 --> 00:02:46.270
+One project keeps the examples connected, so a skill from an earlier stage is still useful later.
+
+45
+00:02:46.500 --> 00:02:49.620
+Stage 1, Lessons 1 to 5, is the foundation.
+
+46
+00:02:50.820 --> 00:02:55.440
+You compare Copilot suggesting code with
+Copilot working on a task you delegate.
+
+47
+00:02:56.280 --> 00:02:59.720
+You review Copilot plans
+and how AI credits are used,
+
+48
+00:03:00.500 --> 00:03:04.800
+then install Visual Studio Code,
+Python, and GitHub Copilot from scratch.
+
+49
+00:03:05.700 --> 00:03:09.000
+A short tour shows the
+Copilot surfaces: the editor,
+
+50
+00:03:09.780 --> 00:03:14.220
+GitHub.com, mobile, the command
+line, and the Copilot app.
+
+51
+00:03:14.220 --> 00:03:19.260
+The stage ends when you run TeamLunch
+and make one small reviewed change.
+
+52
+00:03:20.060 --> 00:03:24.020
+Stage 2, Lessons 6 to 10,
+is about inline suggestions.
+
+53
+00:03:25.020 --> 00:03:27.700
+You accept a suggestion, cycle to another one,
+
+54
+00:03:28.100 --> 00:03:30.420
+accept it word by word, or dismiss it.
+
+55
+00:03:31.100 --> 00:03:33.420
+You write comments and
+docstrings that steer generation,
+
+56
+00:03:34.160 --> 00:03:37.020
+follow Next Edit Suggestions
+through a multi-step change,
+
+57
+00:03:37.020 --> 00:03:41.280
+and generate functions, classes, and
+data models from a specification.
+
+58
+00:03:42.340 --> 00:03:45.820
+The stage finale builds the menu and
+order entry module with suggestions,
+
+59
+00:03:46.580 --> 00:03:47.580
+then reviews the result.
+
+60
+00:03:48.500 --> 00:03:54.200
+Stage 3, Lessons 11 to 15, moves from
+inline suggestions to Copilot Chat.
+
+61
+00:03:55.140 --> 00:03:57.940
+You use Ask, Explain, and Inline Chat.
+
+62
+00:03:58.880 --> 00:04:01.120
+You give Copilot the right context with files,
+
+63
+00:04:01.600 --> 00:04:03.960
+selections, the codebase, and mentions.
+
+64
+00:04:04.760 --> 00:04:07.760
+You write prompts with a
+goal, context, constraints,
+
+65
+00:04:07.760 --> 00:04:09.400
+and the expected output.
+
+66
+00:04:10.260 --> 00:04:13.880
+You explore an unfamiliar codebase
+and use Chat to get oriented.
+
+67
+00:04:14.800 --> 00:04:18.540
+The stage finale understands and
+extends a legacy module using Chat.
+
+68
+00:04:19.300 --> 00:04:22.920
+Stage 4, Lessons 16 to 20, is refactoring.
+
+69
+00:04:23.600 --> 00:04:25.800
+You separate a refactoring
+from a feature change,
+
+70
+00:04:25.800 --> 00:04:27.720
+so every diff stays focused.
+
+71
+00:04:28.520 --> 00:04:30.420
+You extract functions and remove duplication,
+
+72
+00:04:31.440 --> 00:04:34.200
+then rename, move, and
+restructure code across files.
+
+73
+00:04:35.040 --> 00:04:37.660
+You modernize code with
+type hints, dataclasses,
+
+74
+00:04:38.200 --> 00:04:39.440
+and current library APIs.
+
+75
+00:04:40.400 --> 00:04:45.450
+The stage finale refactors the pricing engine and reviews the diff before anything is committed.
+
+76
+00:04:50.500 --> 00:04:53.880
+Stage 5, Lessons 21 to 25, is testing.
+
+77
+00:04:54.920 --> 00:04:58.420
+You generate unit tests with
+Copilot and review them critically,
+
+78
+00:04:59.180 --> 00:05:03.380
+because a generated test can look complete
+and still miss the behavior that matters.
+
+79
+00:05:04.360 --> 00:05:07.260
+You cover boundary cases, parameterized tests,
+
+80
+00:05:07.880 --> 00:05:13.880
+and expected exceptions. You use fixtures,
+temporary databases, and integration tests,
+
+81
+00:05:14.300 --> 00:05:17.380
+and you use mocks and fakes to
+test external services safely.
+
+82
+00:05:17.380 --> 00:05:22.920
+The stage finale raises coverage in a
+meaningful way and reviews AI-generated tests.
+
+83
+00:05:23.680 --> 00:05:27.800
+Stage 6, Lessons 26 to 30, is
+debugging and documentation.
+
+84
+00:05:28.980 --> 00:05:31.480
+You read tracebacks and
+ask Copilot for hypotheses,
+
+85
+00:05:32.340 --> 00:05:35.640
+then debug with breakpoints,
+the debugger, and Copilot Chat.
+
+86
+00:05:36.300 --> 00:05:40.940
+You write a regression test before the fix,
+and you fix failing tests and CI errors
+
+87
+00:05:40.940 --> 00:05:45.320
+with Copilot. The stage finale
+covers documentation, docstrings,
+
+88
+00:05:46.040 --> 00:05:50.540
+the README, and API docs, so the explanation
+matches the code that actually runs.
+
+89
+00:05:52.500 --> 00:05:58.780
+Stage 7, Lessons 31 to 35, introduces
+Agent mode in Visual Studio Code.
+
+90
+00:05:59.620 --> 00:06:02.180
+You compare Ask, Plan, and Agent.
+
+91
+00:06:02.840 --> 00:06:06.260
+You design a feature with the
+Plan agent before code changes.
+
+92
+00:06:07.340 --> 00:06:11.140
+Then Agent mode edits multiple
+files, runs terminal commands,
+
+93
+00:06:11.140 --> 00:06:13.580
+and corrects itself when a check fails.
+
+94
+00:06:14.400 --> 00:06:17.120
+You stay in control with
+tool approvals, permissions,
+
+95
+00:06:17.900 --> 00:06:19.220
+checkpoints, and undo.
+
+96
+00:06:19.220 --> 00:06:24.060
+The stage finale builds a feature
+end to end with Plan and Agent mode.
+
+97
+00:06:24.900 --> 00:06:28.460
+Stage 8, Lessons 36 to 40, is code review.
+
+98
+00:06:29.120 --> 00:06:31.200
+You review local changes before you commit.
+
+99
+00:06:31.940 --> 00:06:34.760
+You request Copilot code
+review on a pull request,
+
+100
+00:06:35.440 --> 00:06:38.740
+compare review effort levels,
+and look at automatic reviews,
+
+101
+00:06:39.400 --> 00:06:41.460
+re-reviews, and pull request summaries.
+
+102
+00:06:42.200 --> 00:06:47.100
+The stage finale puts human review beside
+Copilot review and looks at what AI review
+
+103
+00:06:47.100 --> 00:06:49.860
+misses. The point is not
+to skip your own reading.
+
+104
+00:06:50.600 --> 00:06:54.080
+The point is to use the review tools and
+still decide what belongs in the change.
+
+105
+00:06:54.800 --> 00:06:59.280
+Stage 9, Lessons 41 to 45,
+is Copilot in the cloud.
+
+106
+00:07:00.160 --> 00:07:03.380
+You see how a delegated issue
+becomes a branch and a pull request.
+
+107
+00:07:04.040 --> 00:07:06.680
+You write good issues and
+assign them to Copilot,
+
+108
+00:07:07.440 --> 00:07:10.620
+then steer a cloud session and
+review the pull request it opens.
+
+109
+00:07:11.500 --> 00:07:14.160
+You continue cloud sessions
+across Visual Studio Code,
+
+110
+00:07:14.700 --> 00:07:16.220
+the Copilot app, and mobile.
+
+111
+00:07:17.120 --> 00:07:20.040
+The stage finale is about getting
+a pull request ready to merge,
+
+112
+00:07:20.040 --> 00:07:24.560
+without treating the agent's work as
+finished just because a pull request exists.
+
+113
+00:07:25.360 --> 00:07:29.940
+Stage 10, Lessons 46 to 50,
+customizes Copilot for a repository.
+
+114
+00:07:30.620 --> 00:07:34.220
+You add repository custom instructions,
+path-specific instructions,
+
+115
+00:07:35.140 --> 00:07:39.680
+and AGENTS.md. You write reusable
+prompt files for tests, reviews,
+
+116
+00:07:40.080 --> 00:07:43.400
+and docs, and you look at
+custom agents, agent skills,
+
+117
+00:07:43.860 --> 00:07:48.660
+and hooks. The stage finale covers
+MCP servers, including GitHub MCP,
+
+118
+00:07:49.480 --> 00:07:51.680
+Playwright MCP, and the MCP registry.
+
+119
+00:07:56.800 --> 00:08:02.320
+Stage 11, Lessons 51 to 55, takes
+Copilot beyond the editor chat.
+
+120
+00:08:03.120 --> 00:08:07.360
+You install GitHub Copilot CLI
+and run a first terminal session.
+
+121
+00:08:08.140 --> 00:08:10.920
+You practice allowing and
+denying tools, scripting,
+
+122
+00:08:10.920 --> 00:08:11.920
+and Git tasks.
+
+123
+00:08:12.680 --> 00:08:15.540
+You use the GitHub Copilot
+app for parallel sessions,
+
+124
+00:08:16.300 --> 00:08:18.040
+Plan, and Autopilot modes.
+
+125
+00:08:18.720 --> 00:08:21.760
+You also use Copilot on GitHub.com and mobile,
+
+126
+00:08:22.400 --> 00:08:24.340
+including Spaces and Copilot Memory.
+
+127
+00:08:24.340 --> 00:08:29.340
+The stage finale covers Copilot
+automations for recurring repository tasks.
+
+128
+00:08:30.180 --> 00:08:34.380
+Stage 12, Lessons 56 to
+60, is security review.
+
+129
+00:08:35.180 --> 00:08:38.280
+You see why AI-generated
+code needs a security review,
+
+130
+00:08:38.940 --> 00:08:40.780
+and you look at common vulnerability patterns.
+
+131
+00:08:41.620 --> 00:08:45.000
+You find and fix injection,
+secrets, and unsafe input.
+
+132
+00:08:45.760 --> 00:08:48.580
+You use on-demand security
+reviews and secret scanning,
+
+133
+00:08:49.320 --> 00:08:53.260
+then code scanning, Copilot
+Autofix, and agentic Autofix.
+
+134
+00:08:53.260 --> 00:08:57.520
+The stage finale covers public
+code matches, content exclusion,
+
+135
+00:08:57.520 --> 00:08:59.700
+and a Copilot security audit.
+
+136
+00:09:00.367 --> 00:09:05.327
+Stage 13, Lessons 61 to 65, closes the course.
+
+137
+00:09:06.447 --> 00:09:09.927
+You look at Copilot for teams:
+Business and Enterprise policies,
+
+138
+00:09:10.607 --> 00:09:11.987
+seats, and MCP controls.
+
+139
+00:09:12.947 --> 00:09:17.987
+You read audit logs, usage metrics,
+budgets, and Copilot code review insights.
+
+140
+00:09:18.947 --> 00:09:22.947
+These governance lessons are walkthroughs,
+not hands-on administration exercises.
+
+141
+00:09:24.147 --> 00:09:25.167
+Then the capstone begins.
+
+142
+00:09:25.967 --> 00:09:29.627
+You write a brief and plan the TeamLunch
+release with issues and a plan.
+
+143
+00:09:30.387 --> 00:09:34.007
+You deliver part of that release with
+Agent mode and Copilot in the cloud.
+
+144
+00:09:34.747 --> 00:09:38.787
+The last lesson reviews, secures,
+documents, and presents TeamLunch.
+
+145
+00:09:39.407 --> 00:09:43.707
+By the end, you have followed one project
+from the first reviewed suggestion to a
+
+146
+00:09:43.707 --> 00:09:46.887
+release that has been planned,
+built, checked, and explained.
+
+147
+00:09:47.600 --> 00:09:51.660
+What will you build? You will build
+and extend TeamLunch: menu listing,
+
+148
+00:09:52.380 --> 00:09:58.860
+order entry, pricing, reports, tests,
+and the TeamLunch 1.0 release work in
+
+149
+00:09:58.860 --> 00:10:02.540
+the capstone. Along the way you
+will produce reviewed diffs,
+
+150
+00:10:02.960 --> 00:10:06.800
+test suites, documentation,
+issues, and pull requests,
+
+151
+00:10:06.800 --> 00:10:11.180
+and you will practice saying no to a
+suggestion that does not match the request.
+
+152
+00:10:12.220 --> 00:10:15.460
+The hands-on lessons include
+challenge code, reference solutions,
+
+153
+00:10:16.280 --> 00:10:17.460
+and short stage cheat sheets.
+
+154
+00:10:18.140 --> 00:10:19.980
+Two downloads sit beside the videos.
+
+155
+00:10:20.740 --> 00:10:24.040
+The Commands and Explanations guide
+is a PDF that lists the commands,
+
+156
+00:10:24.880 --> 00:10:28.420
+prompt comments, and key code,
+with notes on how each step works.
+
+157
+00:10:29.300 --> 00:10:33.660
+The master course cheat sheet gathers the
+highlights of all 13 stages in one short
+
+158
+00:10:33.660 --> 00:10:37.900
+reference. Copy commands from the guide
+instead of retyping them from the video,
+
+159
+00:10:37.900 --> 00:10:41.940
+and use the cheat sheet when you want the
+stage map without opening every lesson.
+
+160
+00:10:42.600 --> 00:10:43.780
+Start with Lesson 1.
+
+161
+00:10:44.440 --> 00:10:49.400
+Set up the environment, clone the course
+repository when that lesson asks for it,
+
+162
+00:10:50.040 --> 00:10:51.960
+and follow along on TeamLunch.
+
+163
+00:10:51.960 --> 00:10:57.020
+Work in order, because each stage uses
+the project state left by the stage before
+
+164
+00:10:57.020 --> 00:11:00.880
+it. When Copilot suggests a change, read it.
+
+165
+00:11:01.600 --> 00:11:04.460
+When an agent edits several
+files, review the diff.
+
+166
+00:11:05.300 --> 00:11:09.200
+When a test passes, check that it
+tested the behavior you asked for.
+
+167
+00:11:10.240 --> 00:11:11.380
+I'm Emmanuel Corels.
+
+168
+00:11:11.380 --> 00:11:16.040
+Take the next lesson when you are ready,
+and build one reviewed change at a time.

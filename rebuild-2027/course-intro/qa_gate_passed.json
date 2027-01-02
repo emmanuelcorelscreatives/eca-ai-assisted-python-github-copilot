@@ -1,0 +1,8 @@
+{
+  "status": "PASSED",
+  "video": "/workspace/courses/github-copilot/course_intro/course_intro_master_4k.mp4",
+  "is_short": false,
+  "manifest": "/workspace/courses/github-copilot/course_intro/beats_manifest.json",
+  "engine_enforced": true,
+  "passed_utc": "2027-01-02T10:01:56.039959Z"
+}

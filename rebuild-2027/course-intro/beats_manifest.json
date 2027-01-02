@@ -1,0 +1,103 @@
+{
+  "lesson": "course_intro",
+  "title": "Course Introduction: GitHub Copilot & AI-Assisted Python Development (2027)",
+  "total_duration": 676.6,
+  "beats": [
+    {
+      "id": "scene_01",
+      "label": "A Suggestion Is Not a Finished Change",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_01_4k.mp4",
+      "start": 0.0,
+      "end": 50.0,
+      "narration": "GitHub Copilot can write a Python function in a few seconds. The harder skill is deciding whether that function is correct, safe, and ready to keep. This 2027 course, GitHub Copilot and AI-Assisted Python Development, is built around that decision. Across 13 stages and 65 lessons, you work on one running project, TeamLunch, and you review every suggestion before you commit it. You will see inline suggestions, Copilot Chat, Agent mode in Visual Studio Code, code review, Copilot in the cloud, custom instructions, the command line, security review, and a final TeamLunch release. The habit stays the same from the first lesson to the last: describe the change, read what Copilot produces, run the tests, and inspect the diff."
+    },
+    {
+      "id": "scene_02",
+      "label": "Who This Course Is For",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_02_4k.mp4",
+      "start": 50.0,
+      "end": 109.0,
+      "narration": "This course is for developers who want to use GitHub Copilot in Visual Studio Code and still stay responsible for the code. It is also for students and career switchers who can already read basic code and want to practice AI-assisted development on one Python project. Python developers who already use Copilot will find a more deliberate approach to suggestions, prompts, and verification. Team leads can follow the later walkthroughs on Business and Enterprise governance. This is not a first course in programming. You should know basic programming ideas in any language, and you should be comfortable with basic Git, such as cloning a repository, viewing changes, and making commits. You will need a computer where you can install Visual Studio Code, Python 3, and Git, plus a GitHub account with access to GitHub Copilot. The demonstrations use Copilot Pro. Features and usage limits depend on your plan, and some menus may differ as Copilot changes."
+    },
+    {
+      "id": "scene_03",
+      "label": "The TeamLunch Project",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_03_4k.mp4",
+      "start": 109.0,
+      "end": 166.5,
+      "narration": "TeamLunch is a small Python application for a shared office lunch. Colleagues browse a daily menu, place orders, and split a group bill. You do not start from a blank folder and invent a new app in every lesson. You return to TeamLunch, run its tests, and make the next reviewed change. Early on, you run the project and make one small change. Later stages add menu and order entry, explain an older module, refactor pricing, write tests, debug failures, and document the code. Agent mode, code review, and Copilot in the cloud then work on larger TeamLunch changes. The course ends with a capstone: plan the TeamLunch 1.0 release, deliver part of it with a local agent and Copilot in the cloud, then review, secure, document, and present that release. One project keeps the examples connected, so a skill from an earlier stage is still useful later."
+    },
+    {
+      "id": "scene_04",
+      "label": "Stages 1 and 2: Setup and Suggestions",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_04_4k.mp4",
+      "start": 166.5,
+      "end": 228.5,
+      "narration": "Stage 1, Lessons 1 to 5, is the foundation. You compare Copilot suggesting code with Copilot working on a task you delegate. You review Copilot plans and how AI credits are used, then install Visual Studio Code, Python, and GitHub Copilot from scratch. A short tour shows the Copilot surfaces: the editor, GitHub.com, mobile, the command line, and the Copilot app. The stage ends when you run TeamLunch and make one small reviewed change. Stage 2, Lessons 6 to 10, is about inline suggestions. You accept a suggestion, cycle to another one, accept it word by word, or dismiss it. You write comments and docstrings that steer generation, follow Next Edit Suggestions through a multi-step change, and generate functions, classes, and data models from a specification. The stage finale builds the menu and order entry module with suggestions, then reviews the result."
+    },
+    {
+      "id": "scene_05",
+      "label": "Stages 3 and 4: Chat and Refactoring",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_05_4k.mp4",
+      "start": 228.5,
+      "end": 290.5,
+      "narration": "Stage 3, Lessons 11 to 15, moves from inline suggestions to Copilot Chat. You use Ask, Explain, and Inline Chat. You give Copilot the right context with files, selections, the codebase, and mentions. You write prompts with a goal, context, constraints, and the expected output. You explore an unfamiliar codebase and use Chat to get oriented. The stage finale understands and extends a legacy module using Chat. Stage 4, Lessons 16 to 20, is refactoring. You separate a refactoring from a feature change, so every diff stays focused. You extract functions and remove duplication, then rename, move, and restructure code across files. You modernize code with type hints, dataclasses, and current library APIs. The stage finale refactors the pricing engine and reviews the diff before anything is committed."
+    },
+    {
+      "id": "scene_06",
+      "label": "Stages 5 and 6: Tests, Debugging, and Docs",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_06_4k.mp4",
+      "start": 290.5,
+      "end": 352.5,
+      "narration": "Stage 5, Lessons 21 to 25, is testing. You generate unit tests with Copilot and review them critically, because a generated test can look complete and still miss the behavior that matters. You cover boundary cases, parameterized tests, and expected exceptions. You use fixtures, temporary databases, and integration tests, and you use mocks and fakes to test external services safely. The stage finale raises coverage in a meaningful way and reviews AI-generated tests. Stage 6, Lessons 26 to 30, is debugging and documentation. You read tracebacks and ask Copilot for hypotheses, then debug with breakpoints, the debugger, and Copilot Chat. You write a regression test before the fix, and you fix failing tests and CI errors with Copilot. The stage finale covers documentation, docstrings, the README, and API docs, so the explanation matches the code that actually runs."
+    },
+    {
+      "id": "scene_07",
+      "label": "Stages 7 and 8: Agent Mode and Review",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_07_4k.mp4",
+      "start": 352.5,
+      "end": 414.8,
+      "narration": "Stage 7, Lessons 31 to 35, introduces Agent mode in Visual Studio Code. You compare Ask, Plan, and Agent. You design a feature with the Plan agent before code changes. Then Agent mode edits multiple files, runs terminal commands, and corrects itself when a check fails. You stay in control with tool approvals, permissions, checkpoints, and undo. The stage finale builds a feature end to end with Plan and Agent mode. Stage 8, Lessons 36 to 40, is code review. You review local changes before you commit. You request Copilot code review on a pull request, compare review effort levels, and look at automatic reviews, re-reviews, and pull request summaries. The stage finale puts human review beside Copilot review and looks at what AI review misses. The point is not to skip your own reading. The point is to use the review tools and still decide what belongs in the change."
+    },
+    {
+      "id": "scene_08",
+      "label": "Stages 9 and 10: Cloud Agent and Customization",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_08_4k.mp4",
+      "start": 414.8,
+      "end": 476.8,
+      "narration": "Stage 9, Lessons 41 to 45, is Copilot in the cloud. You see how a delegated issue becomes a branch and a pull request. You write good issues and assign them to Copilot, then steer a cloud session and review the pull request it opens. You continue cloud sessions across Visual Studio Code, the Copilot app, and mobile. The stage finale is about getting a pull request ready to merge, without treating the agent's work as finished just because a pull request exists. Stage 10, Lessons 46 to 50, customizes Copilot for a repository. You add repository custom instructions, path-specific instructions, and AGENTS.md. You write reusable prompt files for tests, reviews, and docs, and you look at custom agents, agent skills, and hooks. The stage finale covers MCP servers, including GitHub MCP, Playwright MCP, and the MCP registry."
+    },
+    {
+      "id": "scene_09",
+      "label": "Stages 11 and 12: CLI, App, and Security",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_09_4k.mp4",
+      "start": 476.8,
+      "end": 540.367,
+      "narration": "Stage 11, Lessons 51 to 55, takes Copilot beyond the editor chat. You install GitHub Copilot CLI and run a first terminal session. You practice allowing and denying tools, scripting, and Git tasks. You use the GitHub Copilot app for parallel sessions, Plan, and Autopilot modes. You also use Copilot on GitHub.com and mobile, including Spaces and Copilot Memory. The stage finale covers Copilot automations for recurring repository tasks. Stage 12, Lessons 56 to 60, is security review. You see why AI-generated code needs a security review, and you look at common vulnerability patterns. You find and fix injection, secrets, and unsafe input. You use on-demand security reviews and secret scanning, then code scanning, Copilot Autofix, and agentic Autofix. The stage finale covers public code matches, content exclusion, and a Copilot security audit."
+    },
+    {
+      "id": "scene_10",
+      "label": "Stage 13: Teams and the TeamLunch Capstone",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_10_4k.mp4",
+      "start": 540.367,
+      "end": 587.6,
+      "narration": "Stage 13, Lessons 61 to 65, closes the course. You look at Copilot for teams: Business and Enterprise policies, seats, and MCP controls. You read audit logs, usage metrics, budgets, and Copilot code review insights. These governance lessons are walkthroughs, not hands-on administration exercises. Then the capstone begins. You write a brief and plan the TeamLunch release with issues and a plan. You deliver part of that release with Agent mode and Copilot in the cloud. The last lesson reviews, secures, documents, and presents TeamLunch. By the end, you have followed one project from the first reviewed suggestion to a release that has been planned, built, checked, and explained."
+    },
+    {
+      "id": "scene_11",
+      "label": "What You Will Build and Download",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_11_4k.mp4",
+      "start": 587.6,
+      "end": 642.6,
+      "narration": "What will you build? You will build and extend TeamLunch: menu listing, order entry, pricing, reports, tests, and the TeamLunch 1.0 release work in the capstone. Along the way you will produce reviewed diffs, test suites, documentation, issues, and pull requests, and you will practice saying no to a suggestion that does not match the request. The hands-on lessons include challenge code, reference solutions, and short stage cheat sheets. Two downloads sit beside the videos. The Commands and Explanations guide is a PDF that lists the commands, prompt comments, and key code, with notes on how each step works. The master course cheat sheet gathers the highlights of all 13 stages in one short reference. Copy commands from the guide instead of retyping them from the video, and use the cheat sheet when you want the stage map without opening every lesson."
+    },
+    {
+      "id": "scene_12",
+      "label": "How to Start",
+      "clip_path": "/workspace/courses/github-copilot/course_intro/scenes/scene_12_4k.mp4",
+      "start": 642.6,
+      "end": 676.6,
+      "narration": "Start with Lesson 1. Set up the environment, clone the course repository when that lesson asks for it, and follow along on TeamLunch. Work in order, because each stage uses the project state left by the stage before it. When Copilot suggests a change, read it. When an agent edits several files, review the diff. When a test passes, check that it tested the behavior you asked for. I'm Emmanuel Corels. Take the next lesson when you are ready, and build one reviewed change at a time."
+    }
+  ]
+}

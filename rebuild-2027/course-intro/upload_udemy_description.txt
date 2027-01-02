@@ -1,0 +1,1 @@
+This Course Introduction presents the full 2027 GitHub Copilot and AI-Assisted Python Development course. It covers who the course is for, the TeamLunch project, all 13 stages and 65 lessons, what you will build, and the downloadable Commands and Explanations guide and master course cheat sheet.
