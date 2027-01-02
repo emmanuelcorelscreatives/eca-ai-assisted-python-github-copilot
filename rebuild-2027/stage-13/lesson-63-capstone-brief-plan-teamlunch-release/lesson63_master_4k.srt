@@ -1,0 +1,876 @@
+1
+00:00:00,000 --> 00:00:03,620
+Welcome to Lesson 63, and
+to the TeamLunch capstone.
+
+2
+00:00:04,360 --> 00:00:08,080
+Over this course, you have built
+TeamLunch a little at a time:
+
+3
+00:00:08,700 --> 00:00:12,860
+the menu, order entry,
+pricing, tests, debugging,
+
+4
+00:00:13,440 --> 00:00:15,820
+agents, code review, and security.
+
+5
+00:00:16,920 --> 00:00:20,480
+Now we need to turn those pieces into
+a release that other people could use.
+
+6
+00:00:21,280 --> 00:00:25,360
+Before writing any new feature, we will
+turn a release brief into a milestone,
+
+7
+00:00:26,260 --> 00:00:30,680
+create issues and sub-issues with Copilot,
+organize them on a Projects board,
+
+8
+00:00:30,680 --> 00:00:33,120
+and write a plan in Visual Studio Code.
+
+9
+00:00:33,840 --> 00:00:36,740
+By the end, you will know
+exactly what to build next.
+
+10
+00:00:37,100 --> 00:00:41,060
+Here is the brief. TeamLunch already
+lets a person enter an order,
+
+11
+00:00:41,580 --> 00:00:44,260
+calculates the price in cents, stores orders,
+
+12
+00:00:44,940 --> 00:00:46,040
+and exports text reports.
+
+13
+00:00:46,800 --> 00:00:49,920
+The lunch organizer still needs a
+better way to manage everyone's orders.
+
+14
+00:00:50,960 --> 00:00:54,960
+For TeamLunch version one, we will add
+an admin dashboard with the daily order
+
+15
+00:00:54,960 --> 00:00:58,080
+count, total revenue, and popular menu items.
+
+16
+00:00:58,960 --> 00:01:02,820
+We will add a CSV export so the organizer
+can open the orders in a spreadsheet.
+
+17
+00:01:03,580 --> 00:01:08,440
+And we will add order notifications, tested
+with a fake sender so the tests never
+
+18
+00:01:08,440 --> 00:01:09,460
+send a real message.
+
+19
+00:01:10,140 --> 00:01:13,760
+Two more pieces finish the release:
+a security and regression check,
+
+20
+00:01:13,760 --> 00:01:15,180
+and the release documentation.
+
+21
+00:01:16,240 --> 00:01:19,360
+New payment providers and a mobile
+app are outside this release.
+
+22
+00:01:20,000 --> 00:01:24,060
+Writing down what is out of scope is just
+as useful as listing what is in scope,
+
+23
+00:01:24,060 --> 00:01:26,920
+because it gives every later
+request a clear answer.
+
+24
+00:01:27,333 --> 00:01:31,593
+GitHub Issues track bugs, features,
+and any other work you need to discuss.
+
+25
+00:01:32,573 --> 00:01:35,693
+A good issue says what problem
+exists, what should change,
+
+26
+00:01:36,373 --> 00:01:37,633
+and how we will know it is done.
+
+27
+00:01:38,473 --> 00:01:40,913
+Put those checks in an
+acceptance criteria checklist.
+
+28
+00:01:41,593 --> 00:01:46,413
+Instead of saying, make a dashboard, say
+that an admin can see the number of orders
+
+29
+00:01:46,413 --> 00:01:49,733
+and the total in cents, and
+that an empty day shows zero.
+
+30
+00:01:50,413 --> 00:01:54,633
+Now attach that issue to a test later, and
+you have a direct connection between the
+
+31
+00:01:54,633 --> 00:01:55,813
+requirement and the result.
+
+32
+00:01:56,593 --> 00:01:58,093
+Large work needs smaller pieces.
+
+33
+00:01:58,873 --> 00:02:02,113
+A sub-issue is itself an issue,
+linked to a parent issue.
+
+34
+00:02:02,753 --> 00:02:07,433
+GitHub allows up to one hundred sub-issues
+under one parent and up to eight levels
+
+35
+00:02:07,433 --> 00:02:09,633
+of nesting. You rarely need that much.
+
+36
+00:02:10,313 --> 00:02:13,373
+One parent with two or three
+sub-issues is usually easy to review.
+
+37
+00:02:14,113 --> 00:02:18,253
+The parent shows the related work, and
+Projects can filter and group by that parent.
+
+38
+00:02:18,253 --> 00:02:20,393
+Issue types classify issues.
+
+39
+00:02:21,153 --> 00:02:23,433
+The default types are task, bug, and feature,
+
+40
+00:02:24,093 --> 00:02:25,753
+for both personal accounts and organizations.
+
+41
+00:02:26,673 --> 00:02:30,593
+Our new features get the feature type,
+and the release checks get the task type.
+
+42
+00:02:30,993 --> 00:02:32,893
+Labels are still useful for extra information,
+
+43
+00:02:33,733 --> 00:02:35,713
+but a type answers one question consistently:
+
+44
+00:02:36,613 --> 00:02:37,713
+what kind of work is this?
+
+45
+00:02:38,033 --> 00:02:40,193
+Issues describe individual pieces of work.
+
+46
+00:02:41,013 --> 00:02:44,253
+A milestone groups issues and
+pull requests into a release.
+
+47
+00:02:45,053 --> 00:02:47,973
+Open the repository's Issues
+tab, choose Milestones,
+
+48
+00:02:47,973 --> 00:02:49,833
+and create a new milestone.
+
+49
+00:02:50,713 --> 00:02:54,273
+Give it a title, a description,
+and optionally a due date.
+
+50
+00:02:54,973 --> 00:02:59,213
+The milestone page then shows its completion
+percentage and the open and closed
+
+51
+00:02:59,213 --> 00:03:00,533
+items connected to it.
+
+52
+00:03:01,053 --> 00:03:04,993
+For this capstone, the milestone
+is TeamLunch version 1.0.
+
+53
+00:03:05,593 --> 00:03:08,333
+Attach both the parent
+issues and the sub-issues,
+
+54
+00:03:08,333 --> 00:03:10,753
+so nothing disappears from the release view.
+
+55
+00:03:11,473 --> 00:03:12,833
+A GitHub Project goes further.
+
+56
+00:03:13,433 --> 00:03:18,433
+It is a table, a board, or a roadmap that
+tracks issues and pull requests for a user
+
+57
+00:03:18,433 --> 00:03:19,433
+or an organization.
+
+58
+00:03:20,153 --> 00:03:23,973
+The project refers to the same issues,
+so changing an assignee in the project
+
+59
+00:03:23,973 --> 00:03:25,693
+changes it on the issue too.
+
+60
+00:03:26,413 --> 00:03:30,733
+The board layout is a good fit here, because
+you can move cards through statuses as
+
+61
+00:03:30,733 --> 00:03:35,093
+work progresses. Use a milestone to
+answer, what belongs to this release?
+
+62
+00:03:35,893 --> 00:03:39,173
+Use a project to answer, where
+is each piece of work right now?
+
+63
+00:03:39,467 --> 00:03:43,267
+Copilot can draft issues from a
+natural-language prompt or a screenshot.
+
+64
+00:03:44,327 --> 00:03:45,707
+This feature is in public preview.
+
+65
+00:03:46,647 --> 00:03:49,987
+On GitHub, open Copilot
+Chat and describe the issue.
+
+66
+00:03:50,727 --> 00:03:54,307
+Include the owner and repository name
+so Copilot knows where to put it.
+
+67
+00:03:55,047 --> 00:04:00,527
+Copilot suggests a title, a body, and
+metadata such as labels and issue type,
+
+68
+00:04:01,087 --> 00:04:04,227
+and it uses the repository's
+issue templates when they exist.
+
+69
+00:04:05,347 --> 00:04:09,587
+If one prompt contains several tasks,
+Copilot drafts each issue separately.
+
+70
+00:04:10,687 --> 00:04:14,887
+You can also ask it to break a larger
+task into a parent issue with sub-issues.
+
+71
+00:04:15,847 --> 00:04:19,887
+Copilot drafts that tree, and you review
+it before clicking Review and create.
+
+72
+00:04:20,647 --> 00:04:21,947
+The important word is review.
+
+73
+00:04:22,827 --> 00:04:25,067
+Copilot may add a feature you never requested,
+
+74
+00:04:25,767 --> 00:04:29,967
+leave out an edge case, or write an
+acceptance criterion that nobody can test.
+
+75
+00:04:30,647 --> 00:04:32,547
+Compare each draft with the release brief.
+
+76
+00:04:33,207 --> 00:04:34,947
+Be careful with assignment, too.
+
+77
+00:04:34,947 --> 00:04:37,887
+If you assign an issue to
+Copilot while creating it,
+
+78
+00:04:38,327 --> 00:04:39,687
+Copilot starts working automatically.
+
+79
+00:04:40,707 --> 00:04:44,047
+In this lesson we are only planning,
+so leave the drafts unassigned.
+
+80
+00:04:44,400 --> 00:04:46,600
+Now let's create the release plan on GitHub.
+
+81
+00:04:47,700 --> 00:04:51,660
+We use a separate public capstone
+repository dedicated to TeamLunch,
+
+82
+00:04:52,180 --> 00:04:55,020
+which keeps these planning issues
+apart from the course materials.
+
+83
+00:04:56,440 --> 00:05:02,360
+First, open Issues, then Milestones, and
+create the TeamLunch version 1.0 milestone.
+
+84
+00:05:03,580 --> 00:05:05,460
+Its description states
+the goal of the release.
+
+85
+00:05:06,480 --> 00:05:11,720
+Next, open Copilot Chat and ask it to create
+two issues in this capstone repository:
+
+86
+00:05:11,720 --> 00:05:14,980
+the admin dashboard and the CSV export.
+
+87
+00:05:15,900 --> 00:05:20,380
+We include acceptance criteria and say
+not to assign either issue to Copilot.
+
+88
+00:05:20,960 --> 00:05:24,320
+In this recording, Copilot
+creates both issues directly,
+
+89
+00:05:24,320 --> 00:05:26,300
+without showing a draft first.
+
+90
+00:05:27,080 --> 00:05:31,480
+We open each issue afterwards, review
+it, and edit the description to match our
+
+91
+00:05:31,480 --> 00:05:35,050
+specification. Then we attach
+both issues to the milestone.
+
+92
+00:05:35,730 --> 00:05:38,350
+You can also create an issue
+manually from the Issues tab.
+
+93
+00:05:38,880 --> 00:05:42,310
+Choose New issue, and enter the
+title and description yourself.
+
+94
+00:05:42,633 --> 00:05:44,453
+Here is the full list of release issues.
+
+95
+00:05:45,233 --> 00:05:47,213
+We created the remaining main issues manually,
+
+96
+00:05:47,993 --> 00:05:51,433
+using the same New issue
+form: a title, a description,
+
+97
+00:05:52,093 --> 00:05:54,073
+a type, and the TeamLunch milestone.
+
+98
+00:05:54,873 --> 00:05:57,913
+In total, there are five main
+issues and six sub-issues.
+
+99
+00:05:58,853 --> 00:06:01,093
+Issue three covers order
+confirmation notifications.
+
+100
+00:06:02,173 --> 00:06:04,993
+Its description explains the
+problem, the proposed change,
+
+101
+00:06:05,493 --> 00:06:11,393
+and the acceptance criteria. Its type is
+Feature, its milestone is TeamLunch version 1.0,
+
+102
+00:06:11,393 --> 00:06:13,013
+and it has no assignee.
+
+103
+00:06:13,653 --> 00:06:17,973
+Two sub-issues handle sending one confirmation
+and handling notification failures.
+
+104
+00:06:18,833 --> 00:06:21,353
+Issue four, for security
+and regression checks,
+
+105
+00:06:21,353 --> 00:06:25,913
+and issue five, for release documentation,
+are both Tasks in the same milestone.
+
+106
+00:06:26,913 --> 00:06:31,133
+The admin dashboard issue splits its work
+into calculating the daily summary and
+
+107
+00:06:31,133 --> 00:06:32,433
+restricting access to administrators.
+
+108
+00:06:33,513 --> 00:06:37,033
+To add a sub-issue, open the
+parent and choose Create sub-issue.
+
+109
+00:06:37,713 --> 00:06:40,713
+Enter a title and description,
+then set the type and milestone.
+
+110
+00:06:41,653 --> 00:06:45,233
+We cancel this form, because both
+dashboard sub-issues already exist.
+
+111
+00:06:46,053 --> 00:06:51,173
+The CSV export issue has two sub-issues:
+writing the CSV file and making the export
+
+112
+00:06:51,173 --> 00:06:52,253
+safe for spreadsheets.
+
+113
+00:06:52,773 --> 00:06:56,873
+To show how to link an existing issue, we
+remove the link to the spreadsheet safety
+
+114
+00:06:56,873 --> 00:06:59,253
+issue. The issue itself stays open.
+
+115
+00:07:00,093 --> 00:07:02,973
+Choose Add existing issue,
+search for it, and select it.
+
+116
+00:07:03,413 --> 00:07:05,753
+It is now linked under the CSV export again.
+
+117
+00:07:06,313 --> 00:07:07,893
+Finally, return to the milestone.
+
+118
+00:07:08,933 --> 00:07:12,473
+TeamLunch version 1.0 shows eleven
+open issues and zero closed.
+
+119
+00:07:12,867 --> 00:07:15,587
+Next, open your profile
+picture and choose Profile,
+
+120
+00:07:16,167 --> 00:07:20,987
+then Projects. Create a new project
+named TeamLunch 1.0 Capstone.
+
+121
+00:07:21,707 --> 00:07:25,947
+Select all eleven issues in the
+repository and add them to this Project.
+
+122
+00:07:26,907 --> 00:07:28,947
+Now switch the project's
+view to the board layout.
+
+123
+00:07:29,847 --> 00:07:34,147
+All eleven cards are in Todo, and you
+can move a card when its status changes.
+
+124
+00:07:35,027 --> 00:07:39,427
+Open the CSV writer sub-issue and look
+at Assignees in the right sidebar.
+
+125
+00:07:39,987 --> 00:07:43,347
+Choosing Copilot assigns the
+issue to Copilot cloud agent,
+
+126
+00:07:43,847 --> 00:07:46,027
+formerly called the Copilot coding agent.
+
+127
+00:07:46,607 --> 00:07:51,167
+Assigning an issue creates a pull request,
+and Copilot requests your review when it
+
+128
+00:07:51,167 --> 00:07:56,087
+finishes. You can add an optional prompt with
+the files to change and the tests to run.
+
+129
+00:07:56,747 --> 00:07:59,207
+Copilot receives the issue title, description,
+
+130
+00:07:59,207 --> 00:08:01,947
+and existing comments at
+the moment of assignment.
+
+131
+00:08:02,707 --> 00:08:05,487
+If you add information later,
+put it on the pull request.
+
+132
+00:08:05,967 --> 00:08:10,967
+We will delegate work in the next lesson, so
+close this menu and leave the issue unassigned.
+
+133
+00:08:11,400 --> 00:08:12,840
+Issues tell us what to deliver.
+
+134
+00:08:13,820 --> 00:08:16,400
+A plan explains how to
+deliver it in this codebase.
+
+135
+00:08:17,360 --> 00:08:21,860
+In Visual Studio Code, open Copilot
+Chat and use the Plan agent,
+
+136
+00:08:21,860 --> 00:08:25,740
+or enter slash plan followed
+by the outcome you want.
+
+137
+00:08:26,480 --> 00:08:29,060
+Include constraints and
+a way to verify success.
+
+138
+00:08:29,960 --> 00:08:33,660
+The planning agent researches the
+project, asks clarifying questions,
+
+139
+00:08:33,660 --> 00:08:37,420
+and proposes implementation
+steps, relevant files,
+
+140
+00:08:37,420 --> 00:08:39,140
+and verification steps.
+
+141
+00:08:39,140 --> 00:08:41,780
+Read the whole plan before approving it.
+
+142
+00:08:42,420 --> 00:08:45,060
+Check four things: does it stay within scope,
+
+143
+00:08:45,760 --> 00:08:48,000
+does it reuse the patterns
+already in the project,
+
+144
+00:08:48,600 --> 00:08:53,260
+does it name assumptions and dependencies,
+and does every step have a way to verify
+
+145
+00:08:53,260 --> 00:08:56,420
+it? If something is missing, send feedback.
+
+146
+00:08:57,360 --> 00:08:59,480
+Approving the plan does not
+have to start implementation.
+
+147
+00:09:00,720 --> 00:09:03,440
+When the option is available,
+approve the plan only.
+
+148
+00:09:04,180 --> 00:09:09,680
+Save a copy as PLAN.md in the project,
+because the plan that Copilot creates during
+
+149
+00:09:09,680 --> 00:09:12,440
+a session is not necessarily a project file.
+
+150
+00:09:12,833 --> 00:09:16,673
+Let's do this in Visual Studio Code with
+the TeamLunch starter for the capstone.
+
+151
+00:09:17,653 --> 00:09:20,673
+The project tree is on the left,
+the editor is in the middle,
+
+152
+00:09:21,293 --> 00:09:22,933
+and the integrated terminal is below.
+
+153
+00:09:23,813 --> 00:09:25,433
+Start by opening the release brief.
+
+154
+00:09:26,333 --> 00:09:29,853
+It lists the five parts of the release
+and the boundaries we agreed on.
+
+155
+00:09:30,673 --> 00:09:33,033
+Next, look at the existing export code.
+
+156
+00:09:33,713 --> 00:09:35,933
+It writes a text report and returns a receipt,
+
+157
+00:09:36,533 --> 00:09:40,713
+and the new CSV export should extend this
+work without breaking the text export.
+
+158
+00:09:41,613 --> 00:09:45,293
+Run the existing tests in the integrated
+terminal to establish a baseline.
+
+159
+00:09:46,273 --> 00:09:50,953
+Now open Copilot Chat and ask the Plan
+agent to plan the release from the brief.
+
+160
+00:09:51,773 --> 00:09:55,113
+Ask it to name the files,
+the order of work, the risks,
+
+161
+00:09:55,113 --> 00:09:58,353
+and the tests, and to leave
+the application code unchanged.
+
+162
+00:09:59,413 --> 00:10:03,393
+When the plan comes back, review
+it and save it as PLAN.md.
+
+163
+00:10:04,113 --> 00:10:07,513
+Finally, check the Git status
+to confirm which files changed.
+
+164
+00:10:07,867 --> 00:10:09,227
+The order of the work matters.
+
+165
+00:10:10,027 --> 00:10:14,487
+Begin with the admin dashboard summary,
+because it defines how daily orders and
+
+166
+00:10:14,487 --> 00:10:19,627
+revenue are counted. The CSV export
+can follow, using the same report data.
+
+167
+00:10:20,467 --> 00:10:23,207
+Build notifications separately
+behind a fake sender.
+
+168
+00:10:24,067 --> 00:10:27,427
+Then run the security and regression
+checks across all three features,
+
+169
+00:10:27,877 --> 00:10:31,207
+and finish the documentation against
+the behavior that actually shipped.
+
+170
+00:10:31,987 --> 00:10:37,587
+In Lesson 64, build one feature locally
+with agent mode and delegate another to
+
+171
+00:10:37,587 --> 00:10:38,587
+Copilot in the cloud.
+
+172
+00:10:39,347 --> 00:10:41,567
+Keep each pull request linked to its issue.
+
+173
+00:10:42,247 --> 00:10:44,927
+In the final lesson, review
+and secure the release,
+
+174
+00:10:45,467 --> 00:10:48,047
+update the documentation,
+and present TeamLunch.
+
+175
+00:10:48,827 --> 00:10:52,667
+If implementation reveals a problem,
+update the issue and the plan together.
+
+176
+00:10:53,427 --> 00:10:57,047
+A plan is a shared record of decisions,
+so it should stay honest when those
+
+177
+00:10:57,047 --> 00:10:58,047
+decisions change.
+
+178
+00:10:58,400 --> 00:11:00,520
+Your practice is to plan
+this release yourself.
+
+179
+00:11:01,280 --> 00:11:03,760
+Create the TeamLunch version 1.0 milestone.
+
+180
+00:11:04,820 --> 00:11:08,760
+Write four to six issues, and split at
+least the larger ones into sub-issues.
+
+181
+00:11:09,680 --> 00:11:15,080
+Use Copilot to draft them, then edit every
+draft and add acceptance criteria you can
+
+182
+00:11:15,080 --> 00:11:17,980
+test. Add the issues to a Projects board.
+
+183
+00:11:18,740 --> 00:11:22,540
+In Visual Studio Code, use the
+Plan agent, review its proposal,
+
+184
+00:11:22,540 --> 00:11:24,640
+and save PLAN.md.
+
+185
+00:11:25,140 --> 00:11:26,920
+Do not implement the features yet.
+
+186
+00:11:26,920 --> 00:11:32,880
+Next, in Lesson 64, we build the release
+with agent mode and Copilot in the cloud.
+
+187
+00:11:33,760 --> 00:11:34,820
+I'm Emmanuel Corels.
+
+188
+00:11:35,480 --> 00:11:38,680
+Plan the release first, then build
+one reviewed change at a time.

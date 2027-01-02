@@ -1,0 +1,76 @@
+[
+  {
+    "key": "dashboard",
+    "title": "Add an admin dashboard for daily TeamLunch orders",
+    "type": "Feature",
+    "body": "## Problem\nThe lunch organizer cannot see the daily order count, revenue, and popular menu items in one place.\n\n## Proposed change\nAdd an admin-only dashboard summary built from the existing reporting data in teamlunch/reporting_core.py and teamlunch/weekly_reports.py.\n\n## Acceptance criteria\n- The dashboard shows the order count, total revenue in integer cents, and the number of times each menu item was ordered for a selected day.\n- An empty day shows zero orders, zero revenue, and no menu items.\n- Only an administrator can access the dashboard.\n- Tests cover a normal day, an empty day, and a non-admin user.",
+    "subs": [
+      {
+        "key": "dashboard-summary",
+        "title": "Calculate the daily admin dashboard summary",
+        "type": "Feature",
+        "body": "## Task\nCalculate the daily order count, revenue in integer cents, and menu item counts from existing TeamLunch report data.\n\n## Acceptance criteria\n- Reuse teamlunch/reporting_core.py where applicable.\n- Return zero values for an empty day.\n- Add unit tests for normal and empty input."
+      },
+      {
+        "key": "dashboard-access",
+        "title": "Restrict the TeamLunch dashboard to administrators",
+        "type": "Feature",
+        "body": "## Task\nDeny access to dashboard summaries unless the current user is an administrator.\n\n## Acceptance criteria\n- An administrator can read the summary.\n- A non-admin user receives an access-denied error and no order data.\n- Tests cover both allowed and denied access."
+      }
+    ]
+  },
+  {
+    "key": "csv",
+    "title": "Export TeamLunch orders as CSV",
+    "type": "Feature",
+    "body": "## Problem\nThe lunch organizer needs to open TeamLunch orders in a spreadsheet. teamlunch/report_export.py currently writes text reports only.\n\n## Proposed change\nAdd a CSV export while keeping the existing text export functions working.\n\n## Acceptance criteria\n- The CSV is UTF-8 and has the columns day, person, and total_cents, mapped from the existing ReportRow fields.\n- An empty report produces a file containing only the header.\n- Values containing commas, quotes, or line breaks are encoded with Python's csv module.\n- Text values that begin with =, +, -, or @ are prefixed with a single quote to reduce spreadsheet formula injection risk.\n- Existing text export tests continue to pass.",
+    "subs": [
+      {
+        "key": "csv-write",
+        "title": "Write daily order summaries to a CSV file",
+        "type": "Feature",
+        "body": "## Task\nImplement a CSV writer for TeamLunch report rows using Python's csv module.\n\n## Acceptance criteria\n- Write a header followed by one row per report entry.\n- Preserve existing text export behavior.\n- Add tests for populated and empty exports."
+      },
+      {
+        "key": "csv-safe",
+        "title": "Make CSV export safe for spreadsheet users",
+        "type": "Feature",
+        "body": "## Task\nPrevent spreadsheet applications from interpreting exported text as formulas.\n\n## Acceptance criteria\n- Prefix text cells beginning with =, +, -, or @ with a single quote.\n- Keep numeric totals as numbers.\n- Add parameterized tests for each unsafe prefix, commas, quotes, and line breaks."
+      }
+    ]
+  },
+  {
+    "key": "notifications",
+    "title": "Notify customers when a TeamLunch order is confirmed",
+    "type": "Feature",
+    "body": "## Problem\nCustomers do not receive a confirmation message when TeamLunch accepts an order.\n\n## Proposed change\nAdd order confirmation notifications that reuse the notifier protocol in teamlunch/payment_notifier.py.\n\n## Acceptance criteria\n- A confirmed order sends one notification with the order ID, amount in cents, and person.\n- An invalid order sends no notification.\n- A notification failure is reported without saving a duplicate order.\n- Tests use a fake notifier and make no network calls.",
+    "subs": [
+      {
+        "key": "notification-confirm",
+        "title": "Send one confirmation for each accepted order",
+        "type": "Feature",
+        "body": "## Task\nSend an order confirmation through the existing PaymentNotifier protocol after an order is accepted.\n\n## Acceptance criteria\n- Each accepted order produces exactly one notification.\n- Invalid orders produce no notification."
+      },
+      {
+        "key": "notification-failures",
+        "title": "Handle order notification failures safely",
+        "type": "Task",
+        "body": "## Task\nDefine and test what happens when the notifier raises PaymentNotificationError.\n\n## Acceptance criteria\n- The result records that the order was saved and the notification failed.\n- Retrying the notification does not save another order.\n- Tests use fake notifiers only."
+      }
+    ]
+  },
+  {
+    "key": "security",
+    "title": "Run security and regression checks for TeamLunch 1.0",
+    "type": "Task",
+    "body": "## Goal\nVerify that the capstone features preserve existing TeamLunch behavior and do not expose order data.\n\n## Acceptance criteria\n- Run the full test suite with TZ=UTC python3 -m pytest -q.\n- Review administrator access, CSV formula handling, and notification failures.\n- Run secret scanning and code scanning and record the results.\n- No unresolved high-severity finding remains.",
+    "subs": []
+  },
+  {
+    "key": "docs",
+    "title": "Write TeamLunch 1.0 documentation and release notes",
+    "type": "Task",
+    "body": "## Goal\nDocument the delivered release so a lunch organizer and a developer can use TeamLunch 1.0.\n\n## Acceptance criteria\n- README explains setup, testing, the admin dashboard, CSV export, and notifications.\n- Release notes list each delivered feature and link to its pull request.\n- Examples use only sample data.\n- Documentation matches the behavior merged into the release.",
+    "subs": []
+  }
+]

@@ -1,0 +1,6 @@
+Start a release with a milestone, split the work into issues and sub-issues, add testable acceptance criteria, and save a plan with Copilot before building.
+
+Take the full 2027 GitHub Copilot and AI-Assisted Python Development course on Udemy:
+https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B
+
+#GitHubCopilot #Python #Shorts

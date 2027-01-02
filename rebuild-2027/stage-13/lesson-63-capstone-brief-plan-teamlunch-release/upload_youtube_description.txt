@@ -1,0 +1,26 @@
+Plan the TeamLunch 1.0 capstone release before writing new feature code. In Lesson 63 of our 2027 GitHub Copilot and AI-Assisted Python Development course (Stage 13, Lesson 3), we create a milestone, issues and sub-issues with Copilot's help, organize the work on a Projects board, and save a release plan created with Copilot Plan mode in VS Code.
+
+- Define the scope of TeamLunch 1.0: admin dashboard, CSV export, notifications, security checks and documentation
+- Write issues with testable acceptance criteria
+- Use sub-issues and issue types
+- Create a milestone and issues on GitHub
+- Organize all eleven issues on a Projects board
+- Understand when assigning an issue to Copilot starts work
+- Create, review and save PLAN.md in VS Code
+
+Chapters:
+0:00 Welcome: The TeamLunch Capstone Brief
+0:37 The TeamLunch 1.0 Release Scope
+1:27 Issues, Sub-issues and Issue Types
+2:38 Milestones and GitHub Projects
+3:39 Drafting Issues with GitHub Copilot
+4:44 Live on GitHub: Milestone and First Issues
+5:42 Live on GitHub: Sub-issues and the Full Release
+7:12 Live on GitHub: Projects Board and Delegation
+8:11 Planning the Release with Copilot in VS Code
+9:12 Live Demo: Plan the TeamLunch Release in VS Code
+10:07 Ordering the Work for Lessons 64 and 65
+10:58 Your Practice and Next Steps
+
+Take the full hands-on 2027 course on Udemy (65 lessons, real Python projects, downloadable cheat sheets):
+https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B

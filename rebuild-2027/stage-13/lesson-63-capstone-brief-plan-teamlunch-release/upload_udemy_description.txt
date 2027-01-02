@@ -1,0 +1,10 @@
+In this Stage 13 lesson, you plan the TeamLunch 1.0 capstone release. You define the release scope, create a milestone and issues with acceptance criteria, split larger features into sub-issues, and organize the work on a Projects board. In VS Code, you use Copilot Plan mode to create and review a plan and save it as PLAN.md.
+
+What you will learn and practice:
+1. Defining what is in scope and out of scope for a release.
+2. Creating a milestone and writing testable issues.
+3. Using Copilot to help write issues and reviewing the result.
+4. Creating and linking sub-issues and setting issue types.
+5. Organizing issues on a GitHub Projects board.
+6. Understanding how assigning an issue to Copilot starts work.
+7. Creating, reviewing and saving an implementation plan in VS Code.
