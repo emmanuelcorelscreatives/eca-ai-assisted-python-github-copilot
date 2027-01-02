@@ -122,6 +122,7 @@ Coming soon.
 
 - [Lesson 56 — Why AI-Generated Code Needs Security Review: Common Vulnerability Patterns](rebuild-2027/stage-12/lesson-56-why-ai-generated-code-needs-security-review-common-vulnerability-patterns/README.md)
 - [Lesson 57 — Finding and Fixing Vulnerabilities: Injection, Secrets and Unsafe Input](rebuild-2027/stage-12/lesson-57-finding-and-fixing-vulnerabilities-injection-secrets-and-unsafe-input/README.md)
+- [Lesson 58 — On-Demand Security Reviews and Secret Scanning in Copilot](rebuild-2027/stage-12/lesson-58-on-demand-security-reviews-and-secret-scanning-in-copilot/README.md)
 
 ### Stage 13 — Teams, Governance, Capstone and Next Steps
 

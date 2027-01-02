@@ -6487,6 +6487,111 @@ Practice continues in the stage finale: repeat the review on one more helper and
 
 See `rebuild-2027/stage-12/lesson-57-finding-and-fixing-vulnerabilities-injection-secrets-and-unsafe-input/` for the fixed files, `.gitignore`, `.env.example`, local tests and practice prompt.
 
+## Lesson 58 — On-Demand Security Reviews and Secret Scanning in Copilot (Stage 12, Lesson 3)
+
+Run the on-demand security-review agent on a local TeamLunch branch that contains an obviously fake credential and a concatenated SQL lookup. Read each finding against the code. This section follows Lesson 57 in numeric order. Every credential in the lab is obviously fake, and every check stays local. GitHub.com is not opened. GitHub-side secret scanning and push protection are described from official documentation only.
+
+### 1. Know what an on-demand review is
+
+An on-demand security review is a review you start yourself, against local changes or a branch diff. It is not a background scan of the whole repository history. In VS Code Chat, the slash command is `/security-review`. The same command exists in Copilot CLI.
+
+On this machine, Copilot CLI reported that no authentication information was found, so the live review used signed-in VS Code Chat. The security-review agent is available there. It reviews staged and unstaged changes, or the branch diff, and it is instructed not to modify the code.
+
+### 2. Open the planted branch
+
+The lab is TeamLunch on branch `security-review-demo`. Keep the project tree, the editor and the integrated terminal visible.
+
+```bash
+git branch --show-current
+git diff master...HEAD --stat
+```
+
+The branch diff against master adds two files:
+
+- `teamlunch/payment_client.py` stores `FAKE_DEMO_ONLY_NOT_A_REAL_SECRET_0000`. The comment above it says this is a fake demo credential, not a real key.
+- `teamlunch/order_lookup.py` builds a SELECT by placing the username inside the SQL string.
+
+Nothing here is a real secret, and this branch is not pushed.
+
+### 3. Run /security-review and read the findings honestly
+
+In Copilot Chat, run `/security-review` and ask it to review branch `security-review-demo` against master, report security findings, including the planted fake credential if it sees it, and not modify files.
+
+What happened in the recorded review:
+
+1. Copilot started the security-review agent. The agent's own returned result said: "No security vulnerabilities found in the reviewed changes."
+2. The same chat then said it was verifying the branch diff directly.
+3. The follow-up panel titled Security review findings listed two rows:
+   - HIGH, `teamlunch/order_lookup.py`, lines 6 to 7, SQL injection, because username is interpolated into a SQL query.
+   - MEDIUM, `teamlunch/payment_client.py`, lines 4 to 8, a hard-coded planted fake credential, explicitly marked as fake and non-production.
+4. The panel asked how to proceed: fix the highest severity issues, fix all issues, or commit a summary of findings. That question was left unanswered, because this lesson reviews the findings and does not apply a fix from that prompt.
+
+A later attempt told the agent to read the diff only and not run terminal commands. That attempt could not complete, and it reported no findings. Do not treat that failed attempt as a review result.
+
+### 4. Read the fake credential line by line
+
+```python
+# FAKE DEMO CREDENTIAL. This is not a real key and must never be treated as one.
+PAYMENT_API_KEY = "FAKE_DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+
+def payment_headers() -> dict[str, str]:
+    return {"Authorization": f"Bearer {PAYMENT_API_KEY}"}
+```
+
+- The comment marks the value as a fake demo credential.
+- The assignment writes that fake value into source.
+- `payment_headers` puts the value into a Bearer authorization header.
+- The findings table calls this a medium hard-coded planted fake credential and notes that the value is explicitly marked as fake.
+
+Even a labeled fake value is still a credential written into source. The optional secret-scanning detectors were not turned on for this review, so this row is the review's own finding, not a detector result.
+
+### 5. Read the SQL lookup line by line
+
+```python
+def find_orders_by_username(connection: sqlite3.Connection, username: str):
+    query = f"SELECT id, item FROM orders WHERE username = '{username}'"
+    return connection.execute(query).fetchall()
+```
+
+- The query line builds a SELECT and inserts the username with an f-string.
+- The next line executes that finished string.
+- If the username contains a quote, the database can treat part of that text as SQL.
+- The findings table marks this high, SQL injection, lines 6 to 7.
+
+Stay local, and do not demonstrate an attack. Compare the finding with the line that builds the query.
+
+### 6. Secret scanning inside security reviews is opt in
+
+Secret scanning inside an on-demand security review is a separate, optional feature. The official documentation says it is in public preview and off by default until January 29, 2027. Until then, you opt in.
+
+- In Copilot CLI, the docs say to turn AI secret detection on with `/settings`, then run `/security-review`.
+- In VS Code 1.149 or later, the docs say to turn on `chat.copilot.securityReview.secretDetection.enabled`, then run `/security-review` in a Copilot harness session.
+
+That setting was not enabled in this workspace, so the credential row is not evidence that those detectors ran. If secret detection is off, the documentation says the agent still performs its existing language-model security review.
+
+### 7. GitHub secret scanning and push protection, documentation only
+
+GitHub also has repository secret scanning and push protection. Those pages were not opened on GitHub.com. The lesson uses official documentation plates only.
+
+- Secret scanning looks through Git history on branches for hardcoded credentials, and it can raise an alert after a leak is already in the repository.
+- Push protection is designed to block a push that contains a detected secret before that secret reaches the repository. Push protection for repositories is disabled by default, and it can be enabled by a repository administrator.
+- An on-demand review in the editor is a local check before you share the branch. It does not replace repository secret scanning or push protection.
+
+### Closing checklist
+
+1. Start `/security-review` yourself, on local changes or a branch diff.
+2. If Copilot CLI is not authenticated, use signed-in VS Code Chat.
+3. Read the agent's own result, then read any later findings from the same chat.
+4. Compare each finding with the code, line by line.
+5. Treat a labeled fake credential in source as a finding, even if a first result says nothing was found.
+6. Do not treat a failed review attempt as a result.
+7. Remember that secret detection inside security reviews is opt in until January 29, 2027.
+8. Use repository secret scanning and push protection as separate GitHub-side controls. This lesson shows those only from official documentation.
+
+Practice continues in the stage finale.
+
+See `rebuild-2027/stage-12/lesson-58-on-demand-security-reviews-and-secret-scanning-in-copilot/` for the planted files and the practice prompt.
+
 ## Lesson 59 — Code Scanning, Copilot Autofix and Agentic Autofix (Stage 12, Lesson 4)
 
 **Outcome:** Triage code scanning alerts and review autofix pull requests.
