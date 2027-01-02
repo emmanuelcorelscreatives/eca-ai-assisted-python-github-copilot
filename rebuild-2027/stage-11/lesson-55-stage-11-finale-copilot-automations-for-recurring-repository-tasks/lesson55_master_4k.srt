@@ -1,0 +1,587 @@
+1
+00:00:00,000 --> 00:00:01,520
+Welcome to Lesson 55.
+
+2
+00:00:02,380 --> 00:00:04,120
+This is the Stage 11 finale.
+
+3
+00:00:05,060 --> 00:00:07,800
+Copilot automations for recurring repository tasks.
+
+4
+00:00:08,820 --> 00:00:12,500
+Stage 11 was about Copilot CLI, the Copilot app,
+
+5
+00:00:12,960 --> 00:00:14,820
+and Copilot on GitHub.com.
+
+6
+00:00:15,560 --> 00:00:18,680
+This finale uses that work to set up a recurring task.
+
+7
+00:00:19,400 --> 00:00:21,060
+The practice is a weekly automation
+
+8
+00:00:21,060 --> 00:00:23,080
+that checks TeamLunch for missing tests
+
+9
+00:00:23,080 --> 00:00:24,560
+and proposes additions.
+
+10
+00:00:25,440 --> 00:00:27,540
+The GitHub.com steps are recorded live
+
+11
+00:00:27,540 --> 00:00:29,360
+on a private practice repository
+
+12
+00:00:29,360 --> 00:00:31,280
+that holds the TeamLunch lab
+
+13
+00:00:31,280 --> 00:00:34,140
+because automations are available only in private
+
+14
+00:00:34,140 --> 00:00:35,400
+and internal repositories.
+
+15
+00:00:36,260 --> 00:00:37,800
+The automation stays low impact.
+
+16
+00:00:38,067 --> 00:00:39,747
+Start with the Stage 11 recap.
+
+17
+00:00:40,627 --> 00:00:43,247
+Lesson 51 installed GitHub Copilot CLI
+
+18
+00:00:43,947 --> 00:00:45,567
+and opened a first terminal session.
+
+19
+00:00:46,267 --> 00:00:48,447
+You asked the CLI to explain the repository
+
+20
+00:00:48,447 --> 00:00:49,967
+and to make a small change.
+
+21
+00:00:50,807 --> 00:00:53,207
+Lesson 52 controlled what the CLI may run.
+
+22
+00:00:53,807 --> 00:00:55,327
+You allowed and denied tools,
+
+23
+00:00:55,787 --> 00:00:57,047
+drafted a commit message,
+
+24
+00:00:57,287 --> 00:00:59,067
+and wrote a small maintenance script.
+
+25
+00:00:59,707 --> 00:01:02,167
+Those lessons kept the work local and reviewable.
+
+26
+00:01:02,707 --> 00:01:03,887
+An automation is different
+
+27
+00:01:03,887 --> 00:01:05,987
+because nobody starts each run by hand.
+
+28
+00:01:05,987 --> 00:01:09,267
+The review habit from the CLI lessons still applies.
+
+29
+00:01:09,733 --> 00:01:16,073
+Lesson 53 used the GitHub Copilot app for parallel sessions with interactive and plan modes.
+
+30
+00:01:16,913 --> 00:01:23,373
+Lesson 54 used Copilot on GitHub.com and mobile, built a TeamLunch Space with specs and issues,
+
+31
+00:01:23,653 --> 00:01:30,593
+and looked at Copilot Memory. Those surfaces start work when you ask. Automations save the task once,
+
+32
+00:01:30,913 --> 00:01:37,753
+then start Copilot Cloud Agent when a schedule, a repository event, or the API fires. The finale
+
+33
+00:01:37,753 --> 00:01:42,493
+connects the Stage. The prompt, the tools, and the review all come from the same habits.
+
+34
+00:01:43,000 --> 00:01:45,360
+GitHub documents Copilot automations
+
+35
+00:01:45,360 --> 00:01:48,340
+as a way to run Copilot Cloud Agent automatically.
+
+36
+00:01:49,000 --> 00:01:53,160
+You define a name, a type, a prompt, one or more triggers,
+
+37
+00:01:53,580 --> 00:01:55,380
+and the tools Copilot may use.
+
+38
+00:01:55,980 --> 00:01:58,640
+A personal automation is visible only to you,
+
+39
+00:01:58,940 --> 00:02:02,180
+bills AI credits to you, and acts with your identity.
+
+40
+00:02:02,980 --> 00:02:04,860
+A shared automation is visible to people
+
+41
+00:02:04,860 --> 00:02:08,140
+with access to the repository, bills the repository owner,
+
+42
+00:02:08,520 --> 00:02:09,620
+and acts as Copilot.
+
+43
+00:02:10,340 --> 00:02:12,640
+You cannot change the type after you create it.
+
+44
+00:02:13,160 --> 00:02:14,520
+Automations are stored separately
+
+45
+00:02:14,520 --> 00:02:15,920
+from the repository contents.
+
+46
+00:02:16,520 --> 00:02:17,700
+They are not committed to Git.
+
+47
+00:02:18,200 --> 00:02:21,300
+A schedule trigger runs hourly, daily, or weekly.
+
+48
+00:02:22,140 --> 00:02:24,320
+A cron trigger is the more specific schedule.
+
+49
+00:02:24,880 --> 00:02:26,840
+It names a time with cron syntax.
+
+50
+00:02:27,760 --> 00:02:30,120
+GitHub's December 2026 changelog
+
+51
+00:02:30,120 --> 00:02:32,440
+describes the cron trigger for automations
+
+52
+00:02:32,440 --> 00:02:34,000
+in Copilot for JetBrains,
+
+53
+00:02:34,280 --> 00:02:36,860
+where you can schedule a task at specific times.
+
+54
+00:02:37,680 --> 00:02:39,940
+GitHub Actions also uses cron syntax
+
+55
+00:02:39,940 --> 00:02:41,140
+for a workflow schedule.
+
+56
+00:02:41,620 --> 00:02:43,080
+That is a different mechanism.
+
+57
+00:02:43,620 --> 00:02:46,260
+An automation starts a Copilot Cloud agent session.
+
+58
+00:02:46,820 --> 00:02:48,680
+Each run uses GitHub AI credits
+
+59
+00:02:48,680 --> 00:02:50,260
+and GitHub Actions minutes.
+
+60
+00:02:51,080 --> 00:02:53,960
+Copilot CLI can also run from an Actions workflow
+
+61
+00:02:53,960 --> 00:02:55,780
+or from cron on the machine,
+
+62
+00:02:56,120 --> 00:02:58,660
+but that is not the same as a repository automation.
+
+63
+00:02:59,400 --> 00:03:00,900
+Automations are available in private
+
+64
+00:03:00,900 --> 00:03:02,640
+and internal repositories only.
+
+65
+00:03:03,200 --> 00:03:04,580
+The course repository is public,
+
+66
+00:03:04,980 --> 00:03:07,800
+so the live practice uses a private practice repository
+
+67
+00:03:07,800 --> 00:03:08,980
+created for this lesson.
+
+68
+00:03:09,400 --> 00:03:11,140
+It holds the same TeamLunch lab.
+
+69
+00:03:11,680 --> 00:03:13,300
+The course repository stays public.
+
+70
+00:03:13,533 --> 00:03:18,133
+Before creating an automation, look at the local TeamLunch copy in VS Code.
+
+71
+00:03:18,713 --> 00:03:22,953
+The project tree, the code, and the integrated terminal stay visible.
+
+72
+00:03:23,973 --> 00:03:28,293
+List the Python modules under teamlunch and list the test files under tests.
+
+73
+00:03:29,093 --> 00:03:31,133
+Most modules have a matching test file.
+
+74
+00:03:32,273 --> 00:03:33,953
+weekly_reports.py is different.
+
+75
+00:03:34,553 --> 00:03:38,313
+No test file imports it, and there is no test_weekly_reports file.
+
+76
+00:03:39,313 --> 00:03:42,953
+Open weekly_reports.py and read the weekly summary function.
+
+77
+00:03:43,613 --> 00:03:51,333
+It summarizes orders by day, skips incomplete rows, and returns the order count, the total in cents, and the busiest day.
+
+78
+00:03:52,013 --> 00:03:56,113
+That missing test is the recurring check we want the automation to notice and propose.
+
+79
+00:03:56,400 --> 00:04:00,580
+On GitHub.com, the live recording opens the private practice repository.
+
+80
+00:04:01,260 --> 00:04:04,240
+The private label is visible beside the repository name.
+
+81
+00:04:05,080 --> 00:04:10,160
+Under the repository name, click agents, then click automations in the sidebar.
+
+82
+00:04:11,080 --> 00:04:15,220
+The automations page is available here because this practice repository is private.
+
+83
+00:04:15,980 --> 00:04:17,820
+Read the page before creating anything.
+
+84
+00:04:18,540 --> 00:04:20,840
+The suggestions include adding test coverage.
+
+85
+00:04:20,840 --> 00:04:23,480
+Continue to create one weekly automation.
+
+86
+00:04:23,900 --> 00:04:26,680
+Click Create Automation and create it manually.
+
+87
+00:04:27,480 --> 00:04:29,520
+Name it Weekly missing tests check.
+
+88
+00:04:30,080 --> 00:04:33,020
+Choose Personal so only you can see the automation
+
+89
+00:04:33,020 --> 00:04:34,900
+and the actions use your identity.
+
+90
+00:04:35,800 --> 00:04:37,900
+Add the schedule trigger and choose weekly.
+
+91
+00:04:38,720 --> 00:04:42,360
+The form sets the schedule to weekly, Monday at 9:00 AM.
+
+92
+00:04:42,780 --> 00:04:45,000
+No cron trigger is offered on this form.
+
+93
+00:04:45,640 --> 00:04:47,620
+The prompt asks Copilot to check
+
+94
+00:04:47,620 --> 00:04:50,160
+the TeamLunch Python modules for missing tests,
+
+95
+00:04:50,160 --> 00:04:53,600
+compare files under teamlunch with files under tests,
+
+96
+00:04:54,160 --> 00:04:56,400
+name any source module that has no test,
+
+97
+00:04:56,860 --> 00:04:58,840
+especially weekly_reports.py,
+
+98
+00:04:59,340 --> 00:05:01,680
+and propose test additions in a pull request.
+
+99
+00:05:02,300 --> 00:05:05,180
+Do not merge and do not change unrelated files.
+
+100
+00:05:05,780 --> 00:05:08,840
+The selected tools are get file, create pull request,
+
+101
+00:05:09,300 --> 00:05:10,720
+and commit and push changes.
+
+102
+00:05:11,340 --> 00:05:13,400
+The per-run limit is 30 AI credits.
+
+103
+00:05:13,960 --> 00:05:15,140
+Click Create Automation.
+
+104
+00:05:15,400 --> 00:05:17,480
+Open the new automation and click Run.
+
+105
+00:05:18,420 --> 00:05:21,140
+Choose the schedule trigger, then click Run now.
+
+106
+00:05:22,060 --> 00:05:23,100
+GitHub queues the run.
+
+107
+00:05:23,980 --> 00:05:27,120
+Open the Copilot Cloud Agent session and follow the progress.
+
+108
+00:05:27,880 --> 00:05:30,740
+The session compares the source modules with the test files,
+
+109
+00:05:31,160 --> 00:05:35,760
+creates tests for weekly_reports.py and format_hook_demo.py
+
+110
+00:05:35,760 --> 00:05:37,100
+and runs the tests.
+
+111
+00:05:37,900 --> 00:05:41,240
+When it finishes, it opens draft pull request number 1,
+
+112
+00:05:41,720 --> 00:05:44,080
+Add tests for uncovered TeamLunch modules.
+
+113
+00:05:44,680 --> 00:05:45,820
+Open files changed.
+
+114
+00:05:46,340 --> 00:05:49,700
+The pull request adds tests/test_weekly_reports.py
+
+115
+00:05:50,240 --> 00:05:52,840
+and tests/test_format_hook_demo.py.
+
+116
+00:05:53,480 --> 00:05:55,880
+The session reports that 11 focused tests
+
+117
+00:05:55,880 --> 00:06:01,220
+and all 287 suite tests passed, and it used 1.3 AI credits.
+
+118
+00:06:01,880 --> 00:06:02,700
+Do not merge it.
+
+119
+00:06:03,060 --> 00:06:05,720
+A proposal is not finished work until you review it.
+
+120
+00:06:05,933 --> 00:06:08,233
+Review the automation itself after the run.
+
+121
+00:06:08,933 --> 00:06:12,553
+Check the prompt, the weekly trigger, and the selected tools.
+
+122
+00:06:13,393 --> 00:06:15,313
+Grant only the tools the task needs.
+
+123
+00:06:15,993 --> 00:06:17,613
+Do not put secrets in the prompt
+
+124
+00:06:17,613 --> 00:06:19,993
+because sessions started by an automation
+
+125
+00:06:19,993 --> 00:06:22,853
+are visible to people with read access to the repository.
+
+126
+00:06:23,793 --> 00:06:26,313
+By default, GitHub Actions workflows
+
+127
+00:06:26,313 --> 00:06:29,133
+do not run on a pull request opened by Copilot
+
+128
+00:06:29,133 --> 00:06:32,033
+until a user with write access approves them.
+
+129
+00:06:32,773 --> 00:06:35,193
+After the recording, disable the automation.
+
+130
+00:06:36,033 --> 00:06:38,113
+The confirmation says it will no longer run,
+
+131
+00:06:38,573 --> 00:06:40,273
+and the status changes to disabled.
+
+132
+00:06:40,913 --> 00:06:43,013
+The draft pull request stays unmerged.
+
+133
+00:06:43,367 --> 00:06:46,767
+The Stage 11 challenge asks you to create a weekly automation
+
+134
+00:06:46,767 --> 00:06:49,687
+that checks for missing tests and proposes additions,
+
+135
+00:06:50,347 --> 00:06:51,807
+then compare it with the solution
+
+136
+00:06:51,807 --> 00:06:53,727
+and keep the one-page cheat sheet.
+
+137
+00:06:54,447 --> 00:06:58,527
+Use this checklist. Recap the CLI, the Copilot app
+
+138
+00:06:58,527 --> 00:07:00,847
+and GitHub.com before you automate.
+
+139
+00:07:01,627 --> 00:07:03,587
+Use a private or internal repository
+
+140
+00:07:04,167 --> 00:07:06,527
+and do not change a public repository's visibility
+
+141
+00:07:06,527 --> 00:07:07,847
+just to force the demo.
+
+142
+00:07:08,627 --> 00:07:11,447
+Write a narrow prompt. Choose a weekly schedule.
+
+143
+00:07:11,447 --> 00:07:14,527
+Limit the tools. Run it once by hand.
+
+144
+00:07:14,907 --> 00:07:17,067
+Review any proposed tests before merge.
+
+145
+00:07:17,567 --> 00:07:19,867
+disable the automation when the practice is done.
+
+146
+00:07:20,727 --> 00:07:22,847
+Next, Stage 12 reviews security
+
+147
+00:07:22,847 --> 00:07:24,607
+and code quality with Copilot.
