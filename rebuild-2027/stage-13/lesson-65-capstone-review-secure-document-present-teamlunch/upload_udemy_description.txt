@@ -1,0 +1,10 @@
+In this final Stage 13 lesson, you finish the TeamLunch 1.0 release. You review the pull request branches locally, run the tests, ask Copilot Chat for a security review, fix CSV formula injection, and write the documentation and release notes. On GitHub, the Copilot review of pull request 12 is a Comment review titled Approval recommended, with no High, Medium, or Low comments. You approve the workflow on pull request 13, merge pull request 13 and pull request 12, merge the safety and docs pull request, close the TeamLunch 1.0 milestone, and publish release v1.0.0. The milestone stays at 45 percent, with 6 open and 5 closed issues. The board has Todo 3 for the notification issues and Done 8. Issue 4's card is in Done, but issue 4 itself is still open. Notifications were not delivered.
+
+What you will learn and practice:
+1. Reviewing a change before merging it.
+2. Fixing CSV formula injection and keeping numeric totals as numbers.
+3. Documenting what shipped, including work that was not delivered.
+4. Reading a Copilot code review that is a comment, not an approval.
+5. Approving a waiting workflow after inspecting the diff.
+6. Closing a milestone and publishing a release without overstating the board.
+7. Presenting the capstone accurately, including open issues.

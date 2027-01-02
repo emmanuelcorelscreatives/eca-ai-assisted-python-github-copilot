@@ -1,0 +1,501 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.500
+Welcome to Lesson 65, the
+final lesson of the course.
+
+2
+00:00:04.340 --> 00:00:08.580
+In Lesson 64, we built the admin
+dashboard locally with Agent mode,
+
+3
+00:00:08.580 --> 00:00:13.540
+and Copilot in the cloud opened a
+draft pull request for the CSV export.
+
+4
+00:00:14.380 --> 00:00:16.020
+Now we finish the TeamLunch release.
+
+5
+00:00:16.860 --> 00:00:20.280
+We review the changes, fix
+the CSV formula safety issue,
+
+6
+00:00:20.940 --> 00:00:24.480
+write the documentation and release
+notes, and prepare the release for GitHub.
+
+7
+00:00:25.240 --> 00:00:28.000
+By the end, you will have
+a repeatable way to review,
+
+8
+00:00:28.000 --> 00:00:30.920
+secure, document, and present a release.
+
+9
+00:00:31.333 --> 00:00:33.393
+A release is not finished
+when the code exists.
+
+10
+00:00:34.273 --> 00:00:36.093
+It is finished when the
+change has been reviewed,
+
+11
+00:00:36.893 --> 00:00:40.273
+the risks have been checked, and the
+documentation matches what was delivered.
+
+12
+00:00:41.173 --> 00:00:45.273
+On GitHub, you can request a Copilot
+code review from the Reviewers sidebar,
+
+13
+00:00:45.273 --> 00:00:48.293
+next to Copilot, by clicking Request.
+
+14
+00:00:49.153 --> 00:00:51.273
+The review usually takes less than 30 seconds.
+
+15
+00:00:52.153 --> 00:00:55.333
+Copilot labels each comment
+High, Medium, or Low.
+
+16
+00:00:56.073 --> 00:00:59.993
+By default, Copilot leaves a Comment
+review, not an Approve review,
+
+17
+00:01:00.393 --> 00:01:03.093
+so that review does not count
+as a required human approval.
+
+18
+00:01:03.993 --> 00:01:08.953
+In Visual Studio Code, select Agent
+in Copilot Chat and type slash review.
+
+19
+00:01:09.693 --> 00:01:11.733
+Read the findings, then decide what to fix.
+
+20
+00:01:12.267 --> 00:01:17.047
+Let's do that locally. The project
+tree, the code, the integrated terminal,
+
+21
+00:01:17.847 --> 00:01:19.647
+and Copilot Chat are visible together.
+
+22
+00:01:20.687 --> 00:01:24.767
+We fetch the remote branches and check out
+the dashboard branch for pull request 12.
+
+23
+00:01:25.587 --> 00:01:28.647
+The full suite passes, 268 tests.
+
+24
+00:01:29.527 --> 00:01:32.387
+Then we check out the CSV
+branch for pull request 13,
+
+25
+00:01:33.167 --> 00:01:35.947
+and the suite passes, 267 tests.
+
+26
+00:01:36.827 --> 00:01:41.287
+With Agent selected, we ask slash review
+to compare the changes with main for
+
+27
+00:01:41.287 --> 00:01:43.747
+security issue 4, and not to change files.
+
+28
+00:01:44.607 --> 00:01:49.387
+Copilot reports one medium finding: CSV
+text is written without neutralizing
+
+29
+00:01:49.387 --> 00:01:52.307
+formula-like values that
+begin with equals, plus,
+
+30
+00:01:52.307 --> 00:01:53.627
+minus, or at.
+
+31
+00:01:54.307 --> 00:01:58.247
+We create the branch feature
+slash l65 CSV safety and docs,
+
+32
+00:01:58.247 --> 00:02:01.967
+and merge the dashboard branch so
+the docs can describe both features.
+
+33
+00:02:02.567 --> 00:02:05.687
+Copilot adds a single quote
+before those unsafe text cells,
+
+34
+00:02:06.007 --> 00:02:10.447
+keeps the numeric totals as numbers, and
+adds parameterized tests for each unsafe
+
+35
+00:02:10.447 --> 00:02:12.727
+prefix, commas, quotes, and line breaks.
+
+36
+00:02:13.567 --> 00:02:16.727
+The full suite then passes, 277 tests.
+
+37
+00:02:17.287 --> 00:02:19.967
+Copilot updates the README
+and writes the release notes.
+
+38
+00:02:20.567 --> 00:02:23.047
+The notes list the dashboard, the CSV export,
+
+39
+00:02:23.047 --> 00:02:27.187
+and the formula safety fix, and they say
+that notifications are not delivered.
+
+40
+00:02:27.907 --> 00:02:29.047
+We commit and push the branch.
+
+41
+00:02:29.727 --> 00:02:31.347
+We do not open the pull request here.
+
+42
+00:02:31.600 --> 00:02:33.660
+Issue 9 is about spreadsheet safety.
+
+43
+00:02:34.600 --> 00:02:37.360
+Prefix text cells that
+begin with equals, plus,
+
+44
+00:02:37.360 --> 00:02:40.020
+minus, or at with a single quote.
+
+45
+00:02:40.680 --> 00:02:42.300
+Keep numeric totals as numbers.
+
+46
+00:02:43.100 --> 00:02:46.500
+Test each unsafe prefix,
+and also commas, quotes,
+
+47
+00:02:46.500 --> 00:02:47.620
+and line breaks.
+
+48
+00:02:48.680 --> 00:02:51.200
+Issue 5 asks the documentation
+to match the release.
+
+49
+00:02:52.160 --> 00:02:55.700
+The README explains setup,
+testing, the admin dashboard,
+
+50
+00:02:55.700 --> 00:02:57.320
+and CSV export.
+
+51
+00:02:57.320 --> 00:03:01.520
+The release notes list each delivered
+feature and link its pull request.
+
+52
+00:03:02.280 --> 00:03:03.460
+Use sample data only.
+
+53
+00:03:04.100 --> 00:03:07.460
+Order confirmation
+notifications, issues 3, 10,
+
+54
+00:03:07.460 --> 00:03:10.820
+and 11, were not delivered,
+so the notes say that clearly.
+
+55
+00:03:11.880 --> 00:03:14.580
+Issue 4 also asks for secret
+scanning and code scanning.
+
+56
+00:03:15.420 --> 00:03:17.640
+Record those results only
+if you actually run them.
+
+57
+00:03:18.000 --> 00:03:23.840
+On GitHub, we open pull request 12, Add
+admin dashboard summary and admin-only
+
+58
+00:03:23.840 --> 00:03:30.120
+access. In the Reviewers sidebar, next to
+Copilot, we request a review and leave the default
+
+59
+00:03:30.120 --> 00:03:33.760
+Balanced effort. The review
+takes longer than half a minute.
+
+60
+00:03:34.380 --> 00:03:38.280
+When it appears, it is a Comment
+review titled Approval recommended.
+
+61
+00:03:39.200 --> 00:03:43.380
+It says no active review issues were reported
+for the daily dashboard summaries and
+
+62
+00:03:43.380 --> 00:03:45.100
+administrator-only access changes.
+
+63
+00:03:45.100 --> 00:03:48.000
+There are no High, Medium, or Low comments.
+
+64
+00:03:48.780 --> 00:03:53.500
+A Comment review is not a human approval,
+and pull request 12 stays open for now.
+
+65
+00:03:53.833 --> 00:03:58.413
+Next, open draft pull request
+13, Add CSV report export.
+
+66
+00:03:59.253 --> 00:04:05.013
+Files changed shows only two files:
+teamlunch report export dot py and its tests.
+
+67
+00:04:05.693 --> 00:04:07.053
+No workflow file changed.
+
+68
+00:04:07.853 --> 00:04:10.273
+The merge box shows one
+workflow awaiting approval,
+
+69
+00:04:10.273 --> 00:04:12.853
+and we click Approve workflows to run.
+
+70
+00:04:13.533 --> 00:04:15.993
+TeamLunch CI succeeds in 15 seconds.
+
+71
+00:04:16.813 --> 00:04:21.613
+We mark the draft Ready for review, then
+merge pull request 13 with a merge commit.
+
+72
+00:04:21.613 --> 00:04:25.593
+Pull request 12 has no
+conflicts, and we merge it too.
+
+73
+00:04:26.473 --> 00:04:28.133
+Issues 6, 7, and 8 are closed.
+
+74
+00:04:28.700 --> 00:04:32.360
+The first safety branch compares
+against main with extra dashboard files,
+
+75
+00:04:32.360 --> 00:04:38.640
+because of a criss-cross merge, so that
+branch is rebuilt as feature slash l65 CSV
+
+76
+00:04:38.640 --> 00:04:39.760
+safety docs release.
+
+77
+00:04:40.880 --> 00:04:43.460
+The new comparison has
+one commit and four files:
+
+78
+00:04:44.280 --> 00:04:46.840
+the README, the release notes, the CSV export,
+
+79
+00:04:46.840 --> 00:04:51.840
+and its tests. Pull request 14 is opened
+with the prepared title and description.
+
+80
+00:04:52.820 --> 00:04:57.080
+Its checks pass, and it is merged,
+which closes issues 9 and 5.
+
+81
+00:04:57.080 --> 00:05:01.440
+The TeamLunch 1.0 milestone is
+closed from the milestones list.
+
+82
+00:05:02.160 --> 00:05:05.860
+It stays at 45 percent, with
+6 open and 5 closed issues.
+
+83
+00:05:06.500 --> 00:05:10.120
+Release v1.0.0 is published from
+main with the release notes,
+
+84
+00:05:10.640 --> 00:05:12.420
+which say notifications were not delivered.
+
+85
+00:05:13.420 --> 00:05:17.040
+On the board, Todo has 3 cards, issues 3, 10,
+
+86
+00:05:17.040 --> 00:05:21.860
+and 11, and Done has 8 cards,
+issues 1, 2, and 4 through 9.
+
+87
+00:05:22.820 --> 00:05:26.280
+Issue 4's card is in Done, but
+issue 4 itself is still open.
+
+88
+00:05:27.120 --> 00:05:28.260
+Notifications were not delivered.
+
+89
+00:05:28.833 --> 00:05:31.053
+Your capstone challenge
+is to repeat this finish.
+
+90
+00:05:32.053 --> 00:05:34.753
+Check out both pull request
+branches and run the full suite.
+
+91
+00:05:35.533 --> 00:05:37.473
+Ask Copilot for a security review.
+
+92
+00:05:38.473 --> 00:05:41.133
+Fix the CSV formula prefixes, with tests.
+
+93
+00:05:42.213 --> 00:05:45.493
+Generate the README and release
+notes, and say what was not delivered.
+
+94
+00:05:46.433 --> 00:05:49.473
+Push the branch, then review, merge, document,
+
+95
+00:05:49.933 --> 00:05:51.353
+and present the release on GitHub.
+
+96
+00:05:52.333 --> 00:05:54.613
+The challenge and the solution
+are in the lesson resources,
+
+97
+00:05:55.113 --> 00:05:56.553
+with the master course cheat sheet.
+
+98
+00:05:56.967 --> 00:05:59.527
+Congratulations. You have
+completed the course.
+
+99
+00:06:00.147 --> 00:06:03.407
+You started with suggestions
+and review, then used Chat,
+
+100
+00:06:03.907 --> 00:06:08.827
+tests, debugging, Agent mode,
+code review, cloud agents,
+
+101
+00:06:09.347 --> 00:06:12.667
+instructions, the command
+line, and security checks.
+
+102
+00:06:13.507 --> 00:06:16.607
+The capstone brought those
+habits together: plan the work,
+
+103
+00:06:17.067 --> 00:06:20.927
+deliver it, review it, secure it, document it,
+
+104
+00:06:21.127 --> 00:06:25.607
+and present it. If you want to see the
+path again, return to the Course Intro,
+
+105
+00:06:25.607 --> 00:06:29.147
+where the course begins and the
+TeamLunch project is introduced.
+
+106
+00:06:30.107 --> 00:06:31.227
+I'm Emmanuel Corels.
+
+107
+00:06:31.727 --> 00:06:32.787
+Thank you for learning with me.
+
+108
+00:06:33.287 --> 00:06:36.407
+Keep reviewing the work, whether
+you wrote it or an agent did.

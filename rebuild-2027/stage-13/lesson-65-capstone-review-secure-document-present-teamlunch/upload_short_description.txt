@@ -1,0 +1,6 @@
+Review the TeamLunch changes, fix CSV formula safety, and document the release. Copilot's review of pull request 12 is a comment titled Approval recommended. The board leaves the notification issues in Todo, and issue 4 itself stays open.
+
+Take the full 2027 GitHub Copilot and AI-Assisted Python Development course on Udemy:
+https://www.udemy.com/course/ai-assisted-python-build-and-test-apps-with-github-copilot/?referralCode=FA1763C46F77A329120B
+
+#GitHubCopilot #Python #Shorts
