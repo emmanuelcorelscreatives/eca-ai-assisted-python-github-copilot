@@ -1,0 +1,681 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:07.180
+Welcome to Lesson 60, the Stage 12 finale, Public Code Matches, Content Exclusion, and a Copilot
+
+2
+00:00:07.180 --> 00:00:13.460
+Security Audit. This finale adds two controls around the code. What happens when a Copilot
+
+3
+00:00:13.460 --> 00:00:19.560
+suggestion matches public code and which files Copilot should ignore? Then we combine every
+
+4
+00:00:19.560 --> 00:00:25.540
+Stage 12 check in one security audit of TeamLunch. Local work is recorded live in VS Code,
+
+5
+00:00:25.540 --> 00:00:29.500
+and the GitHub.com settings are recorded live on GitHub.com.
+
+6
+00:00:29.733 --> 00:00:32.793
+Copilot can generate code that matches public code on GitHub.
+
+7
+00:00:33.673 --> 00:00:35.813
+Your personal Copilot settings have an option
+
+8
+00:00:35.813 --> 00:00:39.613
+called Suggestions matching public code with two choices,
+
+9
+00:00:40.413 --> 00:00:41.073
+Allow and Block.
+
+10
+00:00:41.793 --> 00:00:44.293
+If you choose Block in most Copilot products,
+
+11
+00:00:44.753 --> 00:00:47.993
+Copilot checks a suggestion with about 150 characters
+
+12
+00:00:47.993 --> 00:00:50.733
+of surrounding code against public code on GitHub.
+
+13
+00:00:51.353 --> 00:00:53.833
+A match or a near match is not shown.
+
+14
+00:00:54.533 --> 00:00:56.613
+If you choose Allow, matching suggestions
+
+15
+00:00:56.613 --> 00:00:58.813
+can appear with details of the matches.
+
+16
+00:00:59.493 --> 00:01:01.453
+If your Copilot seat comes from an organization
+
+17
+00:01:01.453 --> 00:01:02.993
+on GitHub Enterprise Cloud,
+
+18
+00:01:03.453 --> 00:01:06.333
+this setting is inherited from the organization or enterprise.
+
+19
+00:01:06.893 --> 00:01:09.533
+The public code index excludes private repositories
+
+20
+00:01:10.053 --> 00:01:11.313
+and it is refreshed periodically.
+
+21
+00:01:11.633 --> 00:01:13.473
+When matching suggestions are allowed,
+
+22
+00:01:14.113 --> 00:01:16.473
+Copilot can show where similar code was found.
+
+23
+00:01:17.253 --> 00:01:18.433
+These are code references.
+
+24
+00:01:19.373 --> 00:01:22.033
+For inline suggestions, only accepted,
+
+25
+00:01:22.473 --> 00:01:23.853
+unchanged suggestions are checked.
+
+26
+00:01:24.653 --> 00:01:28.113
+In VS Code, open the Output window from the View menu.
+
+27
+00:01:28.913 --> 00:01:31.953
+On this VS Code build, the code referencing line
+
+28
+00:01:31.953 --> 00:01:34.773
+appears in the GitHub Copilot Chat output channel.
+
+29
+00:01:35.513 --> 00:01:39.033
+The channel named GitHub Copilot Log, Code References,
+
+30
+00:01:39.593 --> 00:01:40.373
+stayed empty.
+
+31
+00:01:41.133 --> 00:01:44.013
+A match adds the time, the file, the location,
+
+32
+00:01:44.513 --> 00:01:47.173
+the license type if found, otherwise unknown,
+
+33
+00:01:47.653 --> 00:01:48.573
+and the matching file.
+
+34
+00:01:49.213 --> 00:01:51.533
+In Copilot Chat, a matching response
+
+35
+00:01:51.533 --> 00:01:53.853
+shows public code references beneath the code.
+
+36
+00:01:54.673 --> 00:01:57.833
+Matches typically occur in less than 1% of inline suggestions.
+
+37
+00:01:58.453 --> 00:02:01.453
+A reference helps you decide whether to use, attribute,
+
+38
+00:02:01.953 --> 00:02:02.753
+or remove the code.
+
+39
+00:02:03.133 --> 00:02:08.413
+Open a fresh TeamLunch copy in signed-in VS Code, with the project tree, the editor,
+
+40
+00:02:08.893 --> 00:02:10.613
+and the integrated terminal visible.
+
+41
+00:02:11.493 --> 00:02:17.133
+From the View menu, open Output, and in the channel dropdown choose GitHub Copilot Chat.
+
+42
+00:02:17.853 --> 00:02:24.833
+Open examples slash fizz underscore buzz underscore demo dot js, because the official docs use
+
+43
+00:02:24.833 --> 00:02:26.933
+fizz buzz to verify code referencing.
+
+44
+00:02:27.813 --> 00:02:31.173
+Type function fizzBuzz with parentheses and a space.
+
+45
+00:02:32.173 --> 00:02:38.333
+Read any inline suggestion, press tab to accept it, then check the GitHub Copilot Chat output.
+
+46
+00:02:39.093 --> 00:02:44.153
+Here, the code referencing line is already in that channel, time-stamped from an earlier
+
+47
+00:02:44.153 --> 00:02:45.753
+acceptance of the same suggestion.
+
+48
+00:02:46.453 --> 00:02:52.833
+Read the licenses, GPL 3.0, MIT, and unknown, and the matching file.
+
+49
+00:02:53.593 --> 00:02:56.153
+This later acceptance did not add a second line.
+
+50
+00:02:56.853 --> 00:02:58.673
+Either way, decide for yourself.
+
+51
+00:02:59.133 --> 00:03:05.853
+Now GitHub.com recorded live. The Copilot settings page is open for this personal account.
+
+52
+00:03:06.573 --> 00:03:12.733
+Scroll to privacy and find Suggestions matching public code. The dropdown beside it is open
+
+53
+00:03:12.733 --> 00:03:18.653
+and the choices are Allowed and Blocked. The current value is Allowed and it stays Allowed.
+
+54
+00:03:19.253 --> 00:03:24.773
+The menu is closed without changing it. If the control is locked, an organization or enterprise
+
+55
+00:03:24.773 --> 00:03:29.113
+policy may set it for you. Do not change any other setting on this page.
+
+56
+00:03:29.533 --> 00:03:32.813
+Content exclusion tells Copilot to ignore certain files.
+
+57
+00:03:33.553 --> 00:03:34.653
+In an excluded file,
+
+58
+00:03:35.193 --> 00:03:36.973
+inline suggestions are not available.
+
+59
+00:03:37.673 --> 00:03:40.453
+Its content does not inform suggestions in other files
+
+60
+00:03:40.453 --> 00:03:42.133
+or Copilot's responses,
+
+61
+00:03:42.933 --> 00:03:45.793
+and excluded files are skipped by Copilot code review.
+
+62
+00:03:46.873 --> 00:03:49.633
+Repository administrators, organization owners,
+
+63
+00:03:50.153 --> 00:03:52.273
+and enterprise owners can configure it.
+
+64
+00:03:53.073 --> 00:03:55.873
+Repository-level exclusion works only for repositories
+
+65
+00:03:55.873 --> 00:03:58.793
+owned by an organization with Copilot enabled,
+
+66
+00:03:58.793 --> 00:04:00.593
+not personal repositories.
+
+67
+00:04:01.533 --> 00:04:04.093
+Organization rules can also exclude files anywhere,
+
+68
+00:04:04.553 --> 00:04:06.433
+such as every .env file.
+
+69
+00:04:07.313 --> 00:04:09.473
+Enterprise rules apply to all Copilot users
+
+70
+00:04:09.473 --> 00:04:10.353
+in the enterprise.
+
+71
+00:04:10.800 --> 00:04:12.840
+Exclusion paths are a YAML list.
+
+72
+00:04:13.520 --> 00:04:15.920
+Each line starts with a dash and a quoted path.
+
+73
+00:04:16.980 --> 00:04:18.100
+Patterns are not case sensitive.
+
+74
+00:04:18.840 --> 00:04:22.540
+For TeamLunch, the list can exclude any file named .env,
+
+75
+00:04:23.480 --> 00:04:26.920
+names beginning with secrets, files ending in .pem,
+
+76
+00:04:27.580 --> 00:04:29.540
+and everything below the private folder.
+
+77
+00:04:30.340 --> 00:04:30.960
+Read the limits.
+
+78
+00:04:31.840 --> 00:04:34.920
+Content exclusion is a guardrail for tools GitHub controls,
+
+79
+00:04:35.340 --> 00:04:37.280
+not a file system security boundary.
+
+80
+00:04:38.040 --> 00:04:41.300
+Third-party MCP servers are not guaranteed to respect it,
+
+81
+00:04:41.700 --> 00:04:44.200
+and Copilot may use indirect editor information,
+
+82
+00:04:44.660 --> 00:04:45.980
+such as hover definitions.
+
+83
+00:04:46.920 --> 00:04:48.680
+Agents are blocked through Copilot tools,
+
+84
+00:04:49.140 --> 00:04:51.240
+but indirect access might not be detected.
+
+85
+00:04:51.880 --> 00:04:53.720
+It does not apply to symbolic links.
+
+86
+00:04:54.500 --> 00:04:56.820
+Changes can take up to 30 minutes to reach an IDE.
+
+87
+00:04:57.540 --> 00:05:01.440
+In VS Code, Developer: Reload Window reloads them sooner.
+
+88
+00:05:01.667 --> 00:05:04.347
+Back on GitHub.com, recorded live,
+
+89
+00:05:05.107 --> 00:05:06.407
+open the course repository,
+
+90
+00:05:06.867 --> 00:05:09.227
+which is public and belongs to a personal account,
+
+91
+00:05:09.687 --> 00:05:10.667
+then open Settings.
+
+92
+00:05:11.467 --> 00:05:13.687
+Under code, planning, and automation,
+
+93
+00:05:14.307 --> 00:05:16.487
+the Copilot entry expands to code review,
+
+94
+00:05:17.147 --> 00:05:18.647
+cloud, internet access,
+
+95
+00:05:19.167 --> 00:05:21.687
+MCP servers, memory, and dreaming.
+
+96
+00:05:22.427 --> 00:05:24.287
+There is no Content exclusion entry.
+
+97
+00:05:25.167 --> 00:05:27.387
+Repository-level content exclusion is available
+
+98
+00:05:27.387 --> 00:05:29.907
+only for a repository owned by an organization
+
+99
+00:05:30.447 --> 00:05:33.007
+with Copilot Business or Copilot Enterprise,
+
+100
+00:05:33.367 --> 00:05:34.807
+not for a personal repository.
+
+101
+00:05:35.527 --> 00:05:37.687
+The Organizations page confirms this account
+
+102
+00:05:37.687 --> 00:05:39.547
+is not a member of any organizations.
+
+103
+00:05:40.387 --> 00:05:43.487
+The lab file, Copilot content exclusion example,
+
+104
+00:05:43.827 --> 00:05:46.107
+still shows the paths you would enter there,
+
+105
+00:05:46.587 --> 00:05:49.707
+dot env, secrets star, star dot pem,
+
+106
+00:05:50.147 --> 00:05:51.927
+and slash private slash star star.
+
+107
+00:05:52.387 --> 00:05:55.267
+Do not save a rule that changes Copilot for other people.
+
+108
+00:05:55.733 --> 00:05:58.633
+Now the security audit, live in VS Code.
+
+109
+00:05:59.293 --> 00:06:01.473
+Start with the files exclusion would protect.
+
+110
+00:06:02.593 --> 00:06:04.213
+Open .env.example.
+
+111
+00:06:04.873 --> 00:06:07.513
+It holds a fake placeholder key, not a real key.
+
+112
+00:06:08.153 --> 00:06:11.373
+The real .env file is listed in .gitignore,
+
+113
+00:06:11.853 --> 00:06:13.113
+so it stays out of Git.
+
+114
+00:06:14.033 --> 00:06:16.433
+List the tracked files and search them for words
+
+115
+00:06:16.433 --> 00:06:19.753
+such as key, secret, token, and password.
+
+116
+00:06:20.413 --> 00:06:21.253
+Read each hit.
+
+117
+00:06:21.933 --> 00:06:24.633
+Open TeamLunch slash notify_config.py.
+
+118
+00:06:25.313 --> 00:06:28.253
+The function payment API key returns the value
+
+119
+00:06:28.253 --> 00:06:31.133
+from the environment, and the key is not stored in source.
+
+120
+00:06:31.773 --> 00:06:34.173
+Then confirm no .env file is tracked.
+
+121
+00:06:34.433 --> 00:06:36.273
+Continue with the tools from this stage.
+
+122
+00:06:36.893 --> 00:06:40.213
+In Copilot Chat, run /security-review
+
+123
+00:06:40.833 --> 00:06:43.593
+and ask it to report findings without modifying files.
+
+124
+00:06:44.393 --> 00:06:45.973
+Read its answer against the code.
+
+125
+00:06:46.513 --> 00:06:48.493
+Next, scan with CodeQL.
+
+126
+00:06:49.073 --> 00:06:50.453
+Create a Python database,
+
+127
+00:06:51.133 --> 00:06:53.273
+analyze it with the security extended suite
+
+128
+00:06:53.793 --> 00:06:56.593
+and print the CSV results with each file and line.
+
+129
+00:06:57.433 --> 00:06:59.973
+Check the dependencies in requirements.txt,
+
+130
+00:06:59.973 --> 00:07:03.693
+which Dependabot compares with the GitHub advisory database.
+
+131
+00:07:04.573 --> 00:07:06.513
+Finally, run the full test suite
+
+132
+00:07:06.513 --> 00:07:09.053
+and confirm the earlier fixes still hold,
+
+133
+00:07:09.713 --> 00:07:10.973
+bound parameters in the queries
+
+134
+00:07:10.973 --> 00:07:13.133
+and a role check in the admin export.
+
+135
+00:07:13.467 --> 00:07:15.247
+For the GitHub side of the audit,
+
+136
+00:07:15.887 --> 00:07:19.227
+the Security and quality tab is open, recorded live.
+
+137
+00:07:20.167 --> 00:07:21.547
+Code scanning is not enabled,
+
+138
+00:07:22.067 --> 00:07:24.547
+and the page offers a link to enable code scanning.
+
+139
+00:07:25.747 --> 00:07:27.767
+Secret scanning is enabled with zero open
+
+140
+00:07:27.767 --> 00:07:28.907
+and zero closed alerts,
+
+141
+00:07:29.447 --> 00:07:31.407
+and the page says no secrets found.
+
+142
+00:07:32.427 --> 00:07:33.707
+Dependabot alerts are off.
+
+143
+00:07:34.327 --> 00:07:37.887
+In Settings, Advanced Security shows secret scanning on,
+
+144
+00:07:38.387 --> 00:07:41.547
+push protection on, and Copilot Autofix on.
+
+145
+00:07:42.147 --> 00:07:45.067
+The AI scan options and agentic autofix are off.
+
+146
+00:07:45.667 --> 00:07:48.107
+Dependabot alerts, security updates,
+
+147
+00:07:48.487 --> 00:07:50.187
+and grouped security updates are off.
+
+148
+00:07:50.867 --> 00:07:52.207
+Push protection blocks a push
+
+149
+00:07:52.207 --> 00:07:53.887
+that contains a detected secret.
+
+150
+00:07:54.547 --> 00:07:56.287
+Nothing is changed during this recording.
+
+151
+00:07:56.667 --> 00:07:58.567
+Here is the Stage 12 audit checklist.
+
+152
+00:07:59.467 --> 00:08:02.227
+Decide the public code policy, Block or Allow.
+
+153
+00:08:03.107 --> 00:08:04.147
+When matches are allowed,
+
+154
+00:08:04.447 --> 00:08:06.167
+check code references and licenses.
+
+155
+00:08:06.967 --> 00:08:09.707
+Write content exclusion paths for sensitive files,
+
+156
+00:08:10.187 --> 00:08:11.787
+knowing exclusion is a guardrail.
+
+157
+00:08:12.547 --> 00:08:14.027
+Keep real secrets out of Git.
+
+158
+00:08:14.667 --> 00:08:16.247
+Run /security-review
+
+159
+00:08:16.247 --> 00:08:18.167
+and read its findings against the code.
+
+160
+00:08:18.967 --> 00:08:21.027
+Run code scanning and rescan after fixes.
+
+161
+00:08:21.707 --> 00:08:23.967
+Check secret scanning, push protection
+
+162
+00:08:23.967 --> 00:08:25.587
+and Dependabot on GitHub.
+
+163
+00:08:26.387 --> 00:08:27.087
+Run the tests.
+
+164
+00:08:27.827 --> 00:08:30.147
+The Stage 12 challenge asks you to run this audit
+
+165
+00:08:30.147 --> 00:08:31.567
+on your own TeamLunch copy
+
+166
+00:08:31.567 --> 00:08:33.547
+and compare your notes with the solution
+
+167
+00:08:33.547 --> 00:08:34.667
+and the cheat sheet.
+
+168
+00:08:35.107 --> 00:08:36.527
+I'm Emmanuel Corels.
+
+169
+00:08:36.987 --> 00:08:39.727
+Review every suggestion, protect every sensitive file
+
+170
+00:08:39.727 --> 00:08:40.867
+and keep auditing.
