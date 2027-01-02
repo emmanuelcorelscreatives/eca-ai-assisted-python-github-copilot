@@ -1,0 +1,667 @@
+1
+00:00:00,000 --> 00:00:01,360
+Welcome to Lesson 64.
+
+2
+00:00:02,260 --> 00:00:06,780
+In the last lesson, we planned the TeamLunch
+version 1.0 release with a milestone,
+
+3
+00:00:07,540 --> 00:00:12,600
+issues, sub-issues, a Projects board,
+and a plan in Visual Studio Code.
+
+4
+00:00:13,560 --> 00:00:14,980
+Now we deliver part of that plan.
+
+5
+00:00:15,780 --> 00:00:20,220
+We will build the admin dashboard summary
+and the administrator-only access locally
+
+6
+00:00:20,220 --> 00:00:23,100
+with Agent mode, on a branch, with tests.
+
+7
+00:00:23,920 --> 00:00:26,080
+Then we will open that work as a pull request,
+
+8
+00:00:26,080 --> 00:00:29,400
+and delegate the CSV writer
+to Copilot in the cloud.
+
+9
+00:00:30,000 --> 00:00:34,480
+By the end, you will know how to split
+delivery between a local agent and a cloud
+
+10
+00:00:34,480 --> 00:00:36,420
+agent, and how to review both.
+
+11
+00:00:36,800 --> 00:00:40,120
+Agent mode in Visual Studio
+Code runs in the Chat view,
+
+12
+00:00:40,120 --> 00:00:44,400
+beside the project tree, the
+editor, and the integrated terminal.
+
+13
+00:00:45,340 --> 00:00:48,540
+An agent uses a model and
+tools to find relevant code,
+
+14
+00:00:49,060 --> 00:00:50,620
+make changes, and run checks.
+
+15
+00:00:51,640 --> 00:00:54,620
+You set the goal, guide the
+work, and review the result.
+
+16
+00:00:55,460 --> 00:00:58,740
+Give it the issue, the acceptance
+criteria, and the constraints.
+
+17
+00:00:59,680 --> 00:01:04,160
+For this lesson, the constraints are
+simple: keep money in integer cents,
+
+18
+00:01:04,880 --> 00:01:07,520
+reuse the existing reporting code, add tests,
+
+19
+00:01:07,520 --> 00:01:10,460
+and do not commit or push
+from the agent itself.
+
+20
+00:01:11,160 --> 00:01:14,340
+Permissions matter. Manual
+permissions is the default.
+
+21
+00:01:15,040 --> 00:01:17,520
+It means you review actions
+that are not already approved.
+
+22
+00:01:18,220 --> 00:01:20,600
+It does not mean every
+command asks for confirmation.
+
+23
+00:01:21,520 --> 00:01:24,680
+When a prompt appears, check
+the tool name, its inputs,
+
+24
+00:01:24,680 --> 00:01:28,620
+and the command. Choose Allow
+Once if that one call should run,
+
+25
+00:01:28,620 --> 00:01:30,260
+or Skip if it should not.
+
+26
+00:01:30,260 --> 00:01:35,380
+After the agent finishes, review the diff
+and run the tests yourself before you commit.
+
+27
+00:01:36,000 --> 00:01:37,380
+Let's build the dashboard locally.
+
+28
+00:01:38,020 --> 00:01:40,660
+The project tree is on the left,
+the editor is in the middle,
+
+29
+00:01:41,240 --> 00:01:44,940
+the integrated terminal is below,
+and Copilot Chat is on the right.
+
+30
+00:01:45,860 --> 00:01:46,880
+We open the two sub-issues.
+
+31
+00:01:47,960 --> 00:01:50,340
+Issue six calculates the
+daily admin dashboard summary:
+
+32
+00:01:51,100 --> 00:01:55,040
+the order count, revenue in integer
+cents, and menu item counts.
+
+33
+00:01:55,860 --> 00:01:57,980
+Issue seven restricts that
+summary to administrators.
+
+34
+00:01:59,020 --> 00:02:02,820
+We create the branch feature
+slash l64 dashboard summary admin,
+
+35
+00:02:03,520 --> 00:02:05,820
+then ask Agent mode to implement both issues,
+
+36
+00:02:05,820 --> 00:02:08,240
+with tests, without committing or pushing.
+
+37
+00:02:09,020 --> 00:02:14,480
+The agent reads the reporting code, adds
+dashboard dot py and test dashboard dot py,
+
+38
+00:02:14,480 --> 00:02:16,660
+and asks before running the test suite.
+
+39
+00:02:17,320 --> 00:02:19,080
+We review the command and allow it once.
+
+40
+00:02:19,840 --> 00:02:20,840
+Then we open the new files.
+
+41
+00:02:21,580 --> 00:02:23,400
+The summary reuses the reporting core.
+
+42
+00:02:23,940 --> 00:02:27,480
+A non-admin gets an access denied
+error before any order rows are read.
+
+43
+00:02:27,480 --> 00:02:31,460
+The tests cover a normal day,
+an empty day, and denied access.
+
+44
+00:02:32,220 --> 00:02:35,040
+We run the full suite in
+the terminal: 268 passed.
+
+45
+00:02:35,660 --> 00:02:37,020
+Then we commit and push the branch.
+
+46
+00:02:37,660 --> 00:02:39,260
+We do not open the pull request here.
+
+47
+00:02:39,720 --> 00:02:40,940
+That happens live on GitHub.
+
+48
+00:02:41,600 --> 00:02:46,120
+A local agent can write useful code, but
+the pull request is where the team reviews
+
+49
+00:02:46,120 --> 00:02:50,040
+it. Before opening that pull
+request, check three things.
+
+50
+00:02:50,860 --> 00:02:52,660
+Does the change match the acceptance criteria?
+
+51
+00:02:53,680 --> 00:02:56,680
+Do the tests cover the
+normal case, the empty case,
+
+52
+00:02:57,300 --> 00:03:01,440
+and the denied case? Did the agent stay
+inside the files and constraints you named?
+
+53
+00:03:02,420 --> 00:03:04,540
+Then link the pull request
+to the issues it finishes.
+
+54
+00:03:05,640 --> 00:03:09,600
+Put a closing keyword in the description,
+and repeat the keyword for each issue.
+
+55
+00:03:10,060 --> 00:03:14,600
+Closes number 6, Closes number 7,
+links both dashboard sub-issues.
+
+56
+00:03:15,480 --> 00:03:19,000
+Those keywords are interpreted when the
+pull request targets the default branch.
+
+57
+00:03:19,820 --> 00:03:22,060
+Merging into that branch
+closes the linked issues.
+
+58
+00:03:22,900 --> 00:03:26,020
+In this lesson we open the
+pull request and review it.
+
+59
+00:03:26,460 --> 00:03:27,580
+We do not merge it yet.
+
+60
+00:03:28,000 --> 00:03:31,760
+Copilot cloud agent, formerly
+called the Copilot coding agent,
+
+61
+00:03:32,180 --> 00:03:33,780
+works on GitHub in the cloud.
+
+62
+00:03:34,640 --> 00:03:36,360
+You can start it by assigning an issue.
+
+63
+00:03:36,960 --> 00:03:40,220
+On the issue, open Assignees
+and choose Copilot.
+
+64
+00:03:40,840 --> 00:03:43,000
+You can add an optional
+prompt with coding patterns,
+
+65
+00:03:43,660 --> 00:03:45,740
+files to change, or tests to run.
+
+66
+00:03:46,580 --> 00:03:48,900
+Assigning an issue always
+creates a pull request,
+
+67
+00:03:48,900 --> 00:03:51,720
+and Copilot requests your
+review when it finishes.
+
+68
+00:03:52,380 --> 00:03:55,240
+At assignment time, Copilot
+receives the issue title,
+
+69
+00:03:55,780 --> 00:03:58,200
+the description, and the
+comments that already exist.
+
+70
+00:03:58,880 --> 00:04:02,960
+It does not see comments added later, so
+put later instructions on the pull request.
+
+71
+00:04:03,640 --> 00:04:07,480
+While it works, the session log shows
+its reasoning and the tools it used.
+
+72
+00:04:08,040 --> 00:04:10,580
+It can run tests in its own
+environment before pushing.
+
+73
+00:04:11,340 --> 00:04:14,660
+Its commits are authored by
+Copilot, with you as co-author,
+
+74
+00:04:15,200 --> 00:04:16,520
+and they are signed and marked Verified.
+
+75
+00:04:17,480 --> 00:04:19,880
+Each commit message can link
+back to the session log.
+
+76
+00:04:20,580 --> 00:04:23,220
+A steering message during the
+session consumes AI credits,
+
+77
+00:04:23,660 --> 00:04:26,320
+so we watch the log and save
+our follow-up for the review.
+
+78
+00:04:26,867 --> 00:04:28,567
+Now open the local branch on GitHub.
+
+79
+00:04:29,587 --> 00:04:35,287
+In the TeamLunch capstone repository, find
+the branch feature slash l64 dashboard
+
+80
+00:04:35,287 --> 00:04:37,687
+summary admin, and open
+Compare and pull request.
+
+81
+00:04:38,507 --> 00:04:43,167
+The comparison is against main, and the
+changed files are the dashboard module and
+
+82
+00:04:43,167 --> 00:04:49,207
+its tests. Create the pull request with the
+title Add admin dashboard summary and admin-only
+
+83
+00:04:49,207 --> 00:04:54,187
+access. The description includes
+Closes number 6, Closes number 7,
+
+84
+00:04:54,187 --> 00:04:56,087
+so both sub-issues are linked.
+
+85
+00:04:56,927 --> 00:04:59,727
+The new pull request is
+number 12, and it stays open.
+
+86
+00:05:00,407 --> 00:05:04,227
+Some checks have not completed yet,
+and TeamLunch CI is still in progress.
+
+87
+00:05:05,067 --> 00:05:06,067
+We do not merge it.
+
+88
+00:05:06,200 --> 00:05:08,200
+Next, delegate the CSV writer.
+
+89
+00:05:09,120 --> 00:05:13,260
+Open issue eight, Write daily
+order summaries to a CSV file.
+
+90
+00:05:14,220 --> 00:05:18,960
+The Assignees menu includes Copilot,
+but selecting it there does not show the
+
+91
+00:05:18,960 --> 00:05:22,960
+optional prompt, so we clear that
+selection and use Assign to Agent.
+
+92
+00:05:23,680 --> 00:05:28,160
+In the optional prompt, we ask Copilot
+to implement only this CSV writer,
+
+93
+00:05:28,840 --> 00:05:32,400
+use Python's csv module,
+keep the text export working,
+
+94
+00:05:32,400 --> 00:05:37,540
+add tests for populated and empty exports,
+and leave formula injection handling for
+
+95
+00:05:37,540 --> 00:05:40,200
+issue nine. We confirm the assignment once.
+
+96
+00:05:41,020 --> 00:05:43,300
+This is the only cloud
+agent task in this lesson.
+
+97
+00:05:44,300 --> 00:05:48,840
+GitHub also assigns emmanuelcorelscreatives,
+and the issue status becomes In
+
+98
+00:05:48,840 --> 00:05:52,680
+Progress. Copilot opens
+draft pull request number 13.
+
+99
+00:05:53,400 --> 00:05:56,200
+We open the session log and
+watch Copilot work on the task.
+
+100
+00:05:56,733 --> 00:06:00,813
+Open draft pull request number
+13, Add CSV report export.
+
+101
+00:06:01,793 --> 00:06:03,273
+Copilot has finished the task.
+
+102
+00:06:04,053 --> 00:06:07,513
+The commits view shows two
+verified commits: Initial plan,
+
+103
+00:06:08,013 --> 00:06:12,073
+authored by emmanuelcorelscreatives,
+and Add CSV report export,
+
+104
+00:06:12,713 --> 00:06:15,893
+authored by emmanuelcorelscreatives
+and Copilot.
+
+105
+00:06:16,513 --> 00:06:17,613
+Review the files changed.
+
+106
+00:06:18,533 --> 00:06:20,713
+The CSV writer already includes a docstring.
+
+107
+00:06:21,333 --> 00:06:25,573
+On the conversation, we mention at
+Copilot and ask for a short docstring,
+
+108
+00:06:25,573 --> 00:06:28,453
+and we say not to add
+formula injection handling,
+
+109
+00:06:28,953 --> 00:06:30,613
+because that belongs to issue nine.
+
+110
+00:06:31,393 --> 00:06:32,913
+The button says Start new session.
+
+111
+00:06:33,753 --> 00:06:36,593
+After the comment is submitted,
+it gets an eyes reaction.
+
+112
+00:06:37,453 --> 00:06:40,613
+One workflow is awaiting approval,
+and we leave it unapproved.
+
+113
+00:06:41,233 --> 00:06:43,833
+Finally, open the TeamLunch project board.
+
+114
+00:06:44,453 --> 00:06:47,213
+It shows eight cards in
+Todo, three in In Progress,
+
+115
+00:06:47,733 --> 00:06:52,233
+and none in Done. There is no In Review column,
+and no cards are moved in this recording.
+
+116
+00:06:52,233 --> 00:06:55,433
+Issues six, seven, and eight
+are already in In Progress,
+
+117
+00:06:56,193 --> 00:06:58,613
+and issue nine stays in Todo. Do not merge.
+
+118
+00:06:59,133 --> 00:07:01,753
+The two agents fit different
+parts of the same release.
+
+119
+00:07:02,653 --> 00:07:05,673
+Use the local agent when you
+want to stay beside the code,
+
+120
+00:07:06,153 --> 00:07:08,493
+approve commands, and
+commit the branch yourself.
+
+121
+00:07:09,393 --> 00:07:12,353
+Use the cloud agent when the
+issue is clear enough to delegate,
+
+122
+00:07:13,113 --> 00:07:15,133
+and you are ready to review
+a pull request it opens.
+
+123
+00:07:16,073 --> 00:07:19,793
+In both cases, the issue and its
+acceptance criteria are the brief.
+
+124
+00:07:20,413 --> 00:07:22,453
+In both cases, you review the result.
+
+125
+00:07:23,253 --> 00:07:26,573
+A Copilot pull request deserves the
+same review as any other contribution.
+
+126
+00:07:27,653 --> 00:07:31,253
+If you request changes, mention
+at Copilot on that pull request,
+
+127
+00:07:31,253 --> 00:07:33,073
+or push commits to its branch.
+
+128
+00:07:33,953 --> 00:07:38,593
+By default, GitHub Actions workflows do
+not run automatically when Copilot pushes,
+
+129
+00:07:39,333 --> 00:07:42,153
+so inspect the diff before
+allowing those workflows to run.
+
+130
+00:07:42,633 --> 00:07:46,253
+Your practice is to deliver one
+feature locally and delegate another.
+
+131
+00:07:47,033 --> 00:07:51,873
+On a branch, use Agent mode to
+implement the dashboard summary and the
+
+132
+00:07:51,873 --> 00:07:54,373
+administrator-only access, with tests.
+
+133
+00:07:55,333 --> 00:07:59,493
+Review the diff, run the suite,
+commit, and push the branch.
+
+134
+00:08:00,313 --> 00:08:04,313
+Open the pull request with
+Closes number 6, Closes number 7.
+
+135
+00:08:05,013 --> 00:08:08,333
+Assign only the CSV writer
+issue to Copilot cloud agent,
+
+136
+00:08:08,333 --> 00:08:10,193
+with a short extra prompt.
+
+137
+00:08:10,193 --> 00:08:13,333
+Watch the session log,
+review the pull request,
+
+138
+00:08:14,053 --> 00:08:17,293
+and request one change. Move
+the matching cards on the board.
+
+139
+00:08:17,893 --> 00:08:23,213
+Do not merge yet. Next, in Lesson
+65, we review and secure the release,
+
+140
+00:08:23,673 --> 00:08:26,463
+update the documentation,
+and present TeamLunch.
+
+141
+00:08:26,463 --> 00:08:28,293
+I'm Emmanuel Corels.
+
+142
+00:08:28,833 --> 00:08:33,053
+Build one reviewed change at a time, whether
+the agent runs locally or in the cloud.

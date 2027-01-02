@@ -1,0 +1,10 @@
+In this Stage 13 lesson, you deliver part of the TeamLunch 1.0 release. You build the admin dashboard summary and administrator-only access locally with Agent mode in VS Code, review the change, and open a pull request that links both sub-issues. You then assign the CSV writer issue to Copilot cloud agent, watch the session log, review the draft pull request, and request a change. The project board shows the work in progress. The pull requests are not merged.
+
+What you will learn and practice:
+1. Using Agent mode in VS Code to implement issues with tests.
+2. Reviewing an agent change before committing and pushing a branch.
+3. Linking a pull request to issues with repeated closing keywords.
+4. Assigning an issue to Copilot cloud agent with an optional prompt.
+5. Reading a cloud agent session log.
+6. Reviewing a draft pull request and requesting a change by mentioning Copilot.
+7. Reading the project board without merging the pull requests.
