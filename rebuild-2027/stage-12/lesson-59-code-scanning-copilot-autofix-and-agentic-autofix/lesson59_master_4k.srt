@@ -1,727 +1,789 @@
 1
-00:00:00,000 --> 00:00:07,600
-Welcome to Lesson 59. This is Stage 12, Lesson 4. Code scanning, Copilot Autofix,
+00:00:00,000 --> 00:00:01,300
+Welcome to Lesson 59.
 
 2
-00:00:08,180 --> 00:00:14,440
-and agentic autofix. We triage a code scanning finding and review how autofix proposes a change.
+00:00:02,260 --> 00:00:08,680
+This is Stage 12, lesson 4: Code Scanning,
+Copilot Autofix and Agentic Autofix.
 
 3
-00:00:15,240 --> 00:00:19,840
-The live work stays in signed-in VS Code on a fresh local copy of TeamLunch.
+00:00:08,680 --> 00:00:13,940
+We triage a code scanning finding, review
+the fix that Copilot Autofix suggests,
 
 4
-00:00:20,820 --> 00:00:26,520
-GitHub.com alert pages and autofix pull requests are shown only from official documentation plates.
+00:00:13,940 --> 00:00:16,680
+and follow that fix into a draft pull request.
 
 5
-00:00:26,520 --> 00:00:29,360
-Every example stays local and defensive.
+00:00:17,575 --> 00:00:22,855
+The local work happens in signed-in
+VS Code, on a fresh copy of TeamLunch.
 
 6
-00:00:29,733 --> 00:00:32,313
-Code scanning analyzes the code in a repository
+00:00:22,855 --> 00:00:27,775
+The GitHub.com alert, the Autofix suggestion,
+and the pull request are recorded live,
 
 7
-00:00:32,313 --> 00:00:35,073
-to find security vulnerabilities and coding errors.
+00:00:27,775 --> 00:00:29,755
+on a separate public practice repository.
 
 8
-00:00:36,013 --> 00:00:39,373
-GitHub can schedule a scan or run it when code is pushed.
+00:00:31,055 --> 00:00:32,155
+Every example stays defensive.
 
 9
-00:00:40,253 --> 00:00:42,353
-When the analysis finds a potential problem,
+00:00:32,967 --> 00:00:38,287
+Code scanning analyzes the code in a repository to
+find security vulnerabilities and coding errors.
 
 10
-00:00:43,053 --> 00:00:44,973
-GitHub shows an alert on the repository.
+00:00:39,267 --> 00:00:42,427
+GitHub can schedule a scan, or run it when code is pushed.
 
 11
-00:00:45,833 --> 00:00:47,993
-After the code that triggered the alert is fixed,
+00:00:43,167 --> 00:00:47,807
+When the analysis finds a potential problem,
+GitHub shows an alert on the repository.
 
 12
-00:00:48,593 --> 00:00:49,773
-GitHub closes the alert.
+00:00:48,547 --> 00:00:52,367
+After the code that triggered the alert
+is fixed, GitHub closes the alert.
 
 13
-00:00:50,493 --> 00:00:52,253
+00:00:53,047 --> 00:00:54,867
 Code scanning can use CodeQL,
 
 14
-00:00:52,813 --> 00:00:55,093
-and it can also accept results from other tools
+00:00:55,427 --> 00:01:00,207
+and it can also accept results from other
+tools that write SARIF, an open results format.
 
 15
-00:00:55,093 --> 00:00:57,773
-that write SARIF, an open results format.
+00:01:00,207 --> 00:01:03,827
+In this lesson we run CodeQL locally in VS Code,
 
 16
-00:00:58,573 --> 00:01:00,653
-In this lesson, we run CodeQL locally,
+00:01:03,827 --> 00:01:07,487
+and later we open the real GitHub
+alert on the practice repository.
 
 17
-00:01:00,933 --> 00:01:02,293
-so we can read the finding
-
-18
-00:01:02,293 --> 00:01:04,193
-without opening the GitHub alert page.
-
-19
-00:01:04,600 --> 00:01:06,560
+00:01:07,833 --> 00:01:09,793
 CodeQL treats code as data.
 
+18
+00:01:10,533 --> 00:01:15,793
+It builds a database from the source, then runs
+queries that look for known unsafe patterns.
+
+19
+00:01:16,533 --> 00:01:21,053
+The CodeQL command line tool can create that
+database and analyze it on your machine.
+
 20
-00:01:07,300 --> 00:01:09,080
-It builds a database from the source,
-
-21
-00:01:09,540 --> 00:01:12,560
-then runs queries that look for known unsafe patterns.
-
-22
-00:01:13,300 --> 00:01:16,240
-The CodeQL command line tool can create that database
-
-23
-00:01:16,240 --> 00:01:17,820
-and analyze it on your machine.
-
-24
-00:01:18,640 --> 00:01:21,480
+00:01:21,873 --> 00:01:28,473
 For Python, the security suite includes a query
-
-25
-00:01:21,480 --> 00:01:25,240
 named SQL query built from user-controlled sources.
 
-26
-00:01:25,920 --> 00:01:28,860
-That query follows a value from a user-controlled source
+21
+00:01:29,153 --> 00:01:32,673
+That query follows a value from a
+user-controlled source to the place
 
-27
-00:01:28,860 --> 00:01:31,260
-to the place where a SQL statement is built.
+22
+00:01:32,673 --> 00:01:34,493
+where a SQL statement is built.
 
-28
-00:01:32,160 --> 00:01:34,260
-If the value is joined into the query text,
+23
+00:01:35,233 --> 00:01:39,273
+If the value is joined into the
+query text, CodeQL reports it.
 
-29
-00:01:34,860 --> 00:01:36,040
-CodeQL reports it.
-
-30
-00:01:36,580 --> 00:01:38,620
+24
+00:01:39,813 --> 00:01:41,853
 A local result is a finding to review.
 
-31
-00:01:39,200 --> 00:01:41,340
+25
+00:01:42,433 --> 00:01:44,573
 It is not permission to skip reading the code.
 
-32
-00:01:41,700 --> 00:01:44,140
-GitHub documents two autofix experiences
+26
+00:01:44,933 --> 00:01:48,833
+GitHub documents two autofix
+experiences for code scanning alerts.
 
-33
-00:01:44,140 --> 00:01:45,600
-for code scanning alerts.
+27
+00:01:49,793 --> 00:01:54,033
+Copilot Autofix generates one suggested
+code change for one supported alert.
 
-34
-00:01:46,560 --> 00:01:49,460
-Copilot autofix generates one suggested code change
-
-35
-00:01:49,460 --> 00:01:50,800
-for one supported alert.
-
-36
-00:01:51,440 --> 00:01:54,720
+28
+00:01:54,673 --> 00:01:57,953
 You review that suggestion and decide whether to apply it.
 
-37
-00:01:55,300 --> 00:01:56,720
+29
+00:01:57,953 --> 00:01:59,953
 Agentic autofix is different.
 
-38
-00:01:57,300 --> 00:01:59,560
+30
+00:02:00,533 --> 00:02:02,793
 You assign one or more alerts to Copilot.
 
-39
-00:01:59,960 --> 00:02:02,460
-It explores the codebase, generates a fix,
+31
+00:02:03,193 --> 00:02:07,253
+It explores the codebase, generates
+a fix, and validates the changes.
 
-40
-00:02:02,940 --> 00:02:04,020
-and validates the changes.
-
-41
-00:02:04,540 --> 00:02:07,100
+32
+00:02:07,773 --> 00:02:10,333
 Then it opens a pull request with the proposed fix.
 
-42
-00:02:07,720 --> 00:02:10,040
+33
+00:02:10,953 --> 00:02:14,953
 Both use language models, the codebase,
-
-43
-00:02:10,040 --> 00:02:11,720
 and the code scanning analysis.
 
-44
-00:02:12,420 --> 00:02:13,800
+34
+00:02:15,653 --> 00:02:17,033
 Neither one replaces your review.
 
-45
-00:02:14,440 --> 00:02:16,300
+35
+00:02:17,673 --> 00:02:19,533
 A suggested fix can be incomplete,
 
-46
-00:02:16,720 --> 00:02:18,660
+36
+00:02:19,953 --> 00:02:23,713
 and a validation result is not a guarantee
-
-47
-00:02:18,660 --> 00:02:20,480
 that the change is safe to merge.
 
+37
+00:02:23,967 --> 00:02:28,447
+For the GitHub.com part, we use a
+separate public practice repository,
+
+38
+00:02:28,447 --> 00:02:30,727
+called TeamLunch Security Lab.
+
+39
+00:02:31,867 --> 00:02:33,887
+Code scanning is free on public repositories,
+
+40
+00:02:34,487 --> 00:02:39,047
+so a public practice copy lets us see the real
+alerts without changing the course repository.
+
+41
+00:02:39,927 --> 00:02:43,727
+The repository is marked Public, and
+it holds the same TeamLunch code.
+
+42
+00:02:44,667 --> 00:02:49,247
+Open the teamlunch folder, then order_filter.py.
+
+43
+00:02:49,247 --> 00:02:55,347
+Line 16 builds the SQL query with an f-string,
+which places the person name inside the query text.
+
+44
+00:02:56,287 --> 00:02:58,407
+Line 17 executes that finished string.
+
+45
+00:02:59,027 --> 00:03:04,107
+Next, open Settings, then Advanced
+Security, and scroll down to Code Security.
+
+46
+00:03:04,967 --> 00:03:08,467
+Under Tools, CodeQL analysis shows Default setup.
+
+47
+00:03:09,267 --> 00:03:11,787
+Below that, Copilot Autofix is On.
+
 48
-00:02:20,733 --> 00:02:24,973
-The official GitHub Docs recommend starting with default setup for code scanning.
+00:03:11,787 --> 00:03:14,747
+Agentic autofix is Off on this repository.
 
 49
-00:02:25,793 --> 00:02:32,393
-A repository owner, organization owner, security manager, or admin can configure it.
+00:03:15,527 --> 00:03:16,967
+Now open the Actions tab.
 
 50
-00:02:33,113 --> 00:02:39,713
-Default setup needs GitHub Actions enabled, and the repository must be public or have GitHub Code Security enabled.
+00:03:17,587 --> 00:03:22,547
+The CodeQL Setup workflow run finished
+successfully, in one minute and thirteen seconds.
 
 51
-00:02:40,573 --> 00:02:44,393
-After setup, scans can run on a schedule or when code changes.
+00:03:23,227 --> 00:03:25,647
+That scan is what created the alert we open later.
 
 52
-00:02:45,013 --> 00:02:47,493
-We do not change repository settings in this lesson.
-
-53
-00:02:48,133 --> 00:02:51,653
-This plate is the official description of enabling CodeQL on GitHub.
-
-54
-00:02:52,433 --> 00:02:56,193
-The live scan you will see next is the local CodeQL command line tool.
-
-55
-00:02:56,567 --> 00:02:59,447
+00:03:26,033 --> 00:03:28,913
 Open the fresh TeamLunch copy in signed-in VS Code.
 
+53
+00:03:29,793 --> 00:03:33,813
+The project tree, the code, and the
+integrated terminal stay visible.
+
+54
+00:03:34,893 --> 00:03:38,153
+Open teamlunch/order_filter.py.
+
+55
+00:03:38,153 --> 00:03:44,553
+The file imports sqlite3, and it imports Flask
+request so a person name can arrive from a request.
+
 56
-00:03:00,327 --> 00:03:01,867
-The project tree, the code,
-
-57
-00:03:02,287 --> 00:03:04,347
-and the integrated terminal stay visible.
-
-58
-00:03:05,427 --> 00:03:07,887
-Open TeamLunch slash order filter dot py.
-
-59
-00:03:08,687 --> 00:03:12,527
-The file imports sqlite3 and it imports Flask request
-
-60
-00:03:12,527 --> 00:03:15,087
-so a person name can arrive from a request.
-
-61
-00:03:15,967 --> 00:03:18,047
+00:03:45,433 --> 00:03:47,513
 Find the function find orders for person.
 
-62
-00:03:18,607 --> 00:03:21,427
+57
+00:03:48,073 --> 00:03:50,893
 It receives a database connection and a person name.
 
-63
-00:03:22,167 --> 00:03:24,887
-The docstring says the person name comes from a caller
+58
+00:03:51,633 --> 00:03:56,613
+The docstring says the person name comes from
+a caller and is joined into the SQL string.
 
-64
-00:03:25,407 --> 00:03:27,147
-and is joined into the SQL string.
-
-65
-00:03:27,867 --> 00:03:28,827
+59
+00:03:57,333 --> 00:03:58,333
 Read the query line.
 
-66
-00:03:29,307 --> 00:03:30,247
-It starts a SELECT,
+60
+00:03:58,773 --> 00:04:03,273
+It starts a SELECT, then places the
+person name inside quotes in the SQL text.
 
-67
-00:03:30,647 --> 00:03:32,707
-then places the person name inside quotes
-
-68
-00:03:32,707 --> 00:03:33,807
-in the SQL text.
-
-69
-00:03:34,467 --> 00:03:36,547
+61
+00:04:03,933 --> 00:04:06,013
 The next line executes that finished string.
 
-70
-00:03:37,367 --> 00:03:40,447
-Below that, the route reads person from request arguments
+62
+00:04:06,833 --> 00:04:11,813
+Below that, the route reads person from request
+arguments and passes it into the function.
 
-71
-00:03:40,447 --> 00:03:42,347
-and passes it into the function.
+63
+00:04:12,433 --> 00:04:16,093
+That request value is the
+user-controlled source CodeQL can follow.
 
-72
-00:03:42,967 --> 00:03:45,647
-That request value is the user-controlled source
-
-73
-00:03:45,647 --> 00:03:46,627
-CodeQL can follow.
-
-74
-00:03:47,347 --> 00:03:50,387
+64
+00:04:16,813 --> 00:04:19,853
 Joining it into SQL is the pattern code scanning flags.
 
-75
-00:03:51,027 --> 00:03:51,887
+65
+00:04:20,493 --> 00:04:21,493
 We read the lines.
 
-76
-00:03:52,327 --> 00:03:53,407
+66
+00:04:21,793 --> 00:04:22,873
 We do not run an attack.
 
-77
-00:03:53,833 --> 00:03:57,033
-In the integrated terminal, create a CodeQL database
+67
+00:04:23,300 --> 00:04:28,140
+In the integrated terminal, create a CodeQL
+database for Python from this project.
 
-78
-00:03:57,033 --> 00:03:58,673
-for Python from this project.
+68
+00:04:28,720 --> 00:04:31,120
+The command is codeql database create,
 
-79
-00:03:59,253 --> 00:04:01,653
-The command is CodeQL database create,
+69
+00:04:31,680 --> 00:04:35,660
+with the language set to Python and the
+source root set to the current folder.
 
-80
-00:04:02,213 --> 00:04:03,713
-with the language set to Python
-
-81
-00:04:03,713 --> 00:04:06,193
-and the source root set to the current folder.
-
-82
-00:04:06,913 --> 00:04:08,233
+70
+00:04:36,380 --> 00:04:37,700
 When the database is ready,
 
-83
-00:04:08,833 --> 00:04:11,333
-analyze it with the Python security extended suite
+71
+00:04:38,300 --> 00:04:42,620
+analyze it with the Python security
+extended suite and write CSV results.
 
-84
-00:04:11,333 --> 00:04:15,073
-and write CSV results, then print the results file.
+72
+00:04:43,140 --> 00:04:44,540
+Then print the results file.
 
-85
-00:04:15,733 --> 00:04:19,713
-CodeQL reports SQL query built from user-controlled sources
+73
+00:04:45,200 --> 00:04:49,180
+CodeQL reports SQL query built
+from user-controlled sources,
 
-86
-00:04:20,233 --> 00:04:24,013
-in teamlunch slash order filter dot py at the query line.
+74
+00:04:49,510 --> 00:04:53,480
+in teamlunch/order_filter.py, at the query line.
 
-87
-00:04:24,573 --> 00:04:26,993
-The message says this SQL query depends
+75
+00:04:54,040 --> 00:04:57,980
+The message says this SQL query
+depends on a user-provided value.
 
-88
-00:04:26,993 --> 00:04:28,513
-on a user provided value.
-
-89
-00:04:28,853 --> 00:04:31,233
+76
+00:04:58,320 --> 00:05:00,700
 That matches the concatenation we just read.
 
-90
-00:04:31,753 --> 00:04:34,033
-Keep the finding and compare it with the code
+77
+00:05:01,220 --> 00:05:04,680
+Keep the finding, and compare it with
+the code before asking for a fix.
 
-91
-00:04:34,033 --> 00:04:35,213
-before asking for a fix.
+78
+00:05:05,200 --> 00:05:12,100
+Ask Copilot Chat to review order filter, mention
+that CodeQL flagged SQL built from user input,
 
-92
-00:04:35,733 --> 00:04:38,353
-Ask Copilot Chat to review order filter.
+79
+00:05:12,520 --> 00:05:15,840
+and ask for a bound-parameter fix without editing yet.
 
-93
-00:04:38,953 --> 00:04:42,633
-Mention that CodeQL flagged SQL built from user input
+80
+00:05:16,920 --> 00:05:21,820
+Copilot reads the file and says the person
+value is concatenated directly into SQL.
 
-94
-00:04:43,253 --> 00:04:46,373
-and ask for a bound parameter fix without editing yet.
+81
+00:05:22,540 --> 00:05:26,160
+It proposes a question-mark
+placeholder and a parameter tuple,
 
-95
-00:04:47,453 --> 00:04:50,013
-Copilot reads the file and says the person value
-
-96
-00:04:50,013 --> 00:04:52,353
-is concatenated directly into SQL.
-
-97
-00:04:53,073 --> 00:04:55,273
-It proposes a question mark placeholder
-
-98
-00:04:55,273 --> 00:04:56,693
-and a parameter tuple,
-
-99
-00:04:57,293 --> 00:05:00,193
+82
+00:05:26,760 --> 00:05:29,660
 and it says SQL safe binds the person as data.
 
-100
-00:05:01,053 --> 00:05:03,053
+83
+00:05:30,520 --> 00:05:32,520
 It also says no files were edited.
 
-101
-00:05:03,873 --> 00:05:05,253
-That proposal is useful
+84
+00:05:33,340 --> 00:05:36,180
+That proposal is useful, and we still review it.
 
-102
-00:05:05,253 --> 00:05:06,713
-and we still review it.
+85
+00:05:36,720 --> 00:05:40,480
+The placeholder keeps the SELECT, and
+the person name is passed separately,
 
-103
-00:05:07,253 --> 00:05:08,793
-The placeholder keeps the SELECT
+86
+00:05:40,940 --> 00:05:42,780
+so the database treats it as a value.
 
-104
-00:05:08,793 --> 00:05:11,013
-and the person name is passed separately.
+87
+00:05:43,267 --> 00:05:49,107
+After reviewing the proposal, ask Copilot to apply
+the bound-parameter fix in order filter only,
 
-105
-00:05:11,473 --> 00:05:13,313
-So the database treats it as a value.
-
-106
-00:05:13,800 --> 00:05:16,600
-After reviewing the proposal, ask Copilot
-
-107
-00:05:16,600 --> 00:05:19,640
-to apply the bound parameter fix in order filter only
-
-108
-00:05:20,320 --> 00:05:22,140
+88
+00:05:49,667 --> 00:05:51,607
 and to keep the Flask route unchanged.
 
-109
-00:05:22,880 --> 00:05:24,320
+89
+00:05:52,347 --> 00:05:53,787
 Copilot updates the file.
 
-110
-00:05:25,080 --> 00:05:27,060
-The editor shows the old concatenation
+90
+00:05:54,547 --> 00:05:57,607
+The editor shows the old
+concatenation beside the new lines.
 
-111
-00:05:27,060 --> 00:05:28,140
-beside the new lines.
+91
+00:05:58,347 --> 00:06:01,567
+The kept query uses WHERE person equals question mark,
 
-112
-00:05:28,880 --> 00:05:32,100
-The kept query uses where person equals question mark
-
-113
-00:05:32,640 --> 00:05:35,160
+92
+00:06:02,007 --> 00:06:04,627
 and execute receives the person name as a tuple.
 
-114
-00:05:35,940 --> 00:05:38,440
+93
+00:06:05,407 --> 00:06:07,907
 Copilot reports that the Flask route is unchanged.
 
-115
-00:05:39,160 --> 00:05:42,860
-It runs the focused order filter tests and reports two passed.
+94
+00:06:08,627 --> 00:06:12,867
+It runs the focused order filter
+tests, and reports two passed.
 
-116
-00:05:43,580 --> 00:05:46,980
+95
+00:06:12,867 --> 00:06:17,127
 It then runs the full suite and reports 281 passed.
 
-117
-00:05:47,660 --> 00:05:50,800
-The focused tests check that Ada still returns Ada's order
+96
+00:06:17,127 --> 00:06:22,607
+The focused tests check that Ada still returns Ada's
+order, and that a quote in the name stays data.
 
-118
-00:05:51,340 --> 00:05:53,140
-and that a quote in the name stays data.
-
-119
-00:05:53,800 --> 00:05:55,800
+97
+00:06:23,267 --> 00:06:25,267
 We keep the change only after those checks.
 
-120
-00:05:56,033 --> 00:05:58,233
+98
+00:06:25,500 --> 00:06:27,700
 A passing test is not the only check.
 
-121
-00:05:58,913 --> 00:06:01,753
-Rebuild the CodeQL database from the fixed project
+99
+00:06:28,380 --> 00:06:31,220
+Rebuild the CodeQL database from the fixed project,
 
-122
-00:06:02,313 --> 00:06:05,113
+100
+00:06:31,560 --> 00:06:34,580
 and run the same Python security extended suite again.
 
-123
-00:06:06,013 --> 00:06:08,273
+101
+00:06:35,480 --> 00:06:37,740
 Write the results to a new CSV file.
 
-124
-00:06:09,033 --> 00:06:11,753
+102
+00:06:38,500 --> 00:06:44,020
 The results file is empty, zero bytes,
-
-125
-00:06:12,213 --> 00:06:14,553
 so the SQL injection finding is gone.
 
-126
-00:06:15,453 --> 00:06:17,833
+103
+00:06:44,920 --> 00:06:47,300
 The query line now uses a bound parameter.
 
-127
-00:06:18,753 --> 00:06:21,153
-Code scanning is useful here because the same query
+104
+00:06:48,220 --> 00:06:51,140
+Code scanning is useful here
+because the same query that flagged
 
-128
-00:06:21,153 --> 00:06:23,913
-that flagged the concatenation no longer reports it.
+105
+00:06:51,140 --> 00:06:53,380
+the concatenation no longer reports it.
 
-129
-00:06:23,913 --> 00:06:25,753
+106
+00:06:53,380 --> 00:06:55,220
 Still read the diff yourself.
 
-130
-00:06:26,393 --> 00:06:29,313
+107
+00:06:55,860 --> 00:06:58,780
 A clean scan does not prove every other risk is gone.
 
+108
+00:06:59,100 --> 00:07:02,100
+Open Security and quality, then Code scanning.
+
+109
+00:07:03,240 --> 00:07:04,320
+There is one open alert.
+
+110
+00:07:05,240 --> 00:07:10,500
+Open alert number 1, titled SQL query
+built from user-controlled sources.
+
+111
+00:07:11,275 --> 00:07:16,155
+It is rated High, and it points
+to order_filter.py, at line 17.
+
+112
+00:07:17,435 --> 00:07:22,795
+The alert shows the f-string query on
+line 16, and the execute call on line 17.
+
+113
+00:07:23,655 --> 00:07:24,755
+Select Show paths.
+
+114
+00:07:25,675 --> 00:07:27,495
+The path has ten steps in order filter.
+
+115
+00:07:28,250 --> 00:07:31,150
+It starts at the source, the import of Flask request,
+
+116
+00:07:31,770 --> 00:07:34,710
+and it follows the person value through the route.
+
+117
+00:07:34,710 --> 00:07:39,190
+Step 10 is the sink, where the SQL
+query depends on a user-provided value.
+
+118
+00:07:39,970 --> 00:07:41,570
+Close the path and read the recommendation.
+
+119
+00:07:42,525 --> 00:07:47,685
+It says most database connector libraries offer
+a way of safely embedding untrusted data into
+
+120
+00:07:47,685 --> 00:07:51,185
+a query, by means of query
+parameters or prepared statements.
+
+121
+00:07:52,105 --> 00:07:54,345
+That matches the bound-parameter fix we made locally.
+
+122
+00:07:55,385 --> 00:07:56,425
+Now select Generate fix.
+
+123
+00:07:57,100 --> 00:07:59,980
+Copilot Autofix says it is generating a fix suggestion.
+
+124
+00:08:00,940 --> 00:08:05,440
+The page kept showing that message, so after
+a reload, the finished suggestion appears.
+
+125
+00:08:06,320 --> 00:08:10,100
+Copilot Autofix says to use a
+parameterized query instead of constructing
+
+126
+00:08:10,100 --> 00:08:12,060
+SQL with string interpolation.
+
+127
+00:08:12,800 --> 00:08:15,560
+Read the best fix notes, and the before and after lines.
+
+128
+00:08:16,400 --> 00:08:17,400
+Then look at the diff.
+
+129
+00:08:17,475 --> 00:08:22,255
+On the left, the old lines join the person
+name into the query with an f-string.
+
+130
+00:08:22,255 --> 00:08:26,495
+On the right, line 16 becomes a SELECT
+with WHERE person equals question mark,
+
 131
-00:06:29,633 --> 00:06:32,113
-On GitHub.com, a code scanning alert
+00:08:26,495 --> 00:08:30,675
+and line 17 calls execute with the
+query and a tuple containing person.
 
 132
-00:06:32,113 --> 00:06:34,533
-shows the rule, the file, and the location.
+00:08:31,050 --> 00:08:35,130
+The suggestion also says no new
+imports or helper methods are required.
 
 133
-00:06:35,613 --> 00:06:38,273
-Copilot Autofix can attach one suggested change
+00:08:36,190 --> 00:08:37,630
+Review that change before you commit it.
 
 134
-00:06:38,273 --> 00:06:39,393
-to a supported alert.
+00:08:38,150 --> 00:08:39,370
+Select Commit to new branch.
 
 135
-00:06:40,133 --> 00:06:42,353
-You review that suggestion before you use it
+00:08:40,130 --> 00:08:45,070
+The branch name is alert-autofix-1,
+and Open a pull request is selected.
 
 136
-00:06:42,353 --> 00:06:43,513
-to create a pull request.
+00:08:45,870 --> 00:08:50,910
+The result is pull request number 1, titled
+Potential fix for code scanning alert number 1.
 
 137
-00:06:44,513 --> 00:06:46,553
-Copilot Autofix is enabled by default
+00:08:51,125 --> 00:08:53,265
+It is a draft, and it is not merged.
 
 138
-00:06:46,553 --> 00:06:48,533
-for repositories that use CodeQL,
+00:08:54,065 --> 00:08:55,905
+The description repeats the Autofix explanation,
 
 139
-00:06:49,113 --> 00:06:51,113
-unless an administrator disables it.
+00:08:56,765 --> 00:08:59,465
+and it says the fix was suggested by Copilot Autofix.
 
 140
-00:06:51,653 --> 00:06:54,193
-This plate uses the official documentation only.
+00:09:00,005 --> 00:09:01,005
+Open Files changed.
 
 141
-00:06:54,733 --> 00:06:57,673
-We do not open the GitHub alert interface in this recording.
+00:09:01,645 --> 00:09:05,825
+The old f-string lines are removed, and the
+parameterized query and the tuple are added.
 
 142
-00:06:58,393 --> 00:07:01,613
-The local Copilot Chat proposal is the review habit to practice.
+00:09:06,605 --> 00:09:09,225
+Back on the conversation, the commit shows a green check.
 
 143
-00:07:02,273 --> 00:07:04,833
-Read the suggestion, compare it with the finding,
+00:09:09,700 --> 00:09:10,700
+Scroll down.
 
 144
-00:07:05,313 --> 00:07:07,513
-and keep it only after tests and a rescan.
+00:09:10,760 --> 00:09:13,300
+All checks have passed, including the CodeQL analysis.
 
 145
-00:07:08,033 --> 00:07:10,833
-Agentic autofix starts when you assign a code scanning
+00:09:14,240 --> 00:09:16,300
+The pull request is still a draft.
 
 146
-00:07:10,833 --> 00:07:11,993
-alert to Copilot.
+00:09:16,300 --> 00:09:17,720
+Copilot is listed under Reviewers,
 
 147
-00:07:12,673 --> 00:07:15,773
-Copilot investigates the code and opens a pull request
+00:09:18,320 --> 00:09:22,600
+and the page offers Copilot can watch this
+pull request, with a Watch and fix button.
 
 148
-00:07:15,773 --> 00:07:16,893
-with a proposed fix.
+00:09:23,320 --> 00:09:24,380
+We only hover over it.
 
 149
-00:07:17,673 --> 00:07:20,133
-The pull request description summarizes the fix
+00:09:24,380 --> 00:09:28,180
+Assign to Copilot was not offered
+on this alert or this pull request.
 
 150
-00:07:20,133 --> 00:07:21,693
-and the validation steps.
+00:09:28,833 --> 00:09:34,293
+Agentic autofix is the second autofix experience,
+and we could not practice it on this account.
 
 151
-00:07:22,393 --> 00:07:25,633
-To validate its fix, Copilot runs CodeQL
+00:09:35,333 --> 00:09:39,133
+On the practice repository
+settings, Agentic autofix was Off.
 
 152
-00:07:25,633 --> 00:07:28,873
-against the pull request with the code scanning query suite.
+00:09:39,733 --> 00:09:43,753
+And neither the alert nor the pull
+request offered Assign to Copilot.
 
 153
-00:07:29,513 --> 00:07:32,573
-A successful validation suggests the fix addresses the alert,
+00:09:44,053 --> 00:09:46,593
+So this part is not a recorded practice step.
 
 154
-00:07:32,973 --> 00:07:35,613
-but it does not guarantee that the vulnerability is fully
+00:09:47,208 --> 00:09:52,768
+It explains what agentic autofix looks like where
+it is available, using the official documentation.
 
 155
-00:07:35,613 --> 00:07:38,273
-resolved or that the changes are safe to merge.
+00:09:53,868 --> 00:09:58,088
+Where it is enabled, you assign one or
+more code scanning alerts to Copilot.
 
 156
-00:07:39,033 --> 00:07:39,973
-Validation has limits.
+00:09:58,888 --> 00:10:04,708
+Copilot investigates the codebase, generates a fix,
+and opens a pull request with the proposed fix.
 
 157
-00:07:40,453 --> 00:07:42,833
-It cannot confirm fixes for custom queries,
+00:10:05,383 --> 00:10:08,923
+The pull request description summarizes
+the fix and the validation steps.
 
 158
-00:07:43,273 --> 00:07:46,213
-the security extended suite, or third-party tools.
+00:10:09,743 --> 00:10:13,823
+To validate its fix, Copilot runs
+CodeQL against the pull request
 
 159
-00:07:46,773 --> 00:07:49,513
-Review the validation results, review the changes,
+00:10:13,823 --> 00:10:15,863
+with the code scanning query suite.
 
 160
-00:07:49,593 --> 00:07:52,453
-and then decide whether to finalize the pull request.
+00:10:16,603 --> 00:10:19,483
+A successful validation suggests
+the fix addresses the alert,
 
 161
-00:07:53,133 --> 00:07:55,333
-Access is narrower than Copilot autofix,
+00:10:20,083 --> 00:10:23,003
+but it does not guarantee that the
+vulnerability is fully resolved,
 
 162
-00:07:55,733 --> 00:07:57,753
-and an organization may need to enable it.
+00:10:23,003 --> 00:10:25,183
+or that the changes are safe to merge.
 
 163
-00:07:58,313 --> 00:08:00,273
-This assignment flow is shown from the docs,
+00:10:25,858 --> 00:10:26,878
+Validation has limits.
 
 164
-00:08:00,693 --> 00:08:02,633
-not from a live GitHub.com session.
+00:10:27,638 --> 00:10:33,138
+It cannot confirm fixes for custom queries, the
+security extended suite, or third-party tools.
 
 165
-00:08:03,067 --> 00:08:06,307
-Use this checklist when you triage a code scanning finding.
+00:10:34,098 --> 00:10:36,378
+Review the validation results, review the changes,
 
 166
-00:08:06,987 --> 00:08:08,607
-Read the flagged lines yourself.
+00:10:37,078 --> 00:10:39,268
+and then decide whether to finalize the pull request.
 
 167
-00:08:09,227 --> 00:08:11,627
-Run CodeQL or read the alert
+00:10:39,867 --> 00:10:43,107
+Use this checklist when you
+triage a code scanning finding.
 
 168
-00:08:12,227 --> 00:08:13,667
-and match the rule to the code.
+00:10:43,787 --> 00:10:45,407
+Read the flagged lines yourself.
 
 169
-00:08:14,467 --> 00:08:16,527
-Ask Copilot for a proposed fix
+00:10:46,027 --> 00:10:50,467
+Run CodeQL, or read the alert,
+and match the rule to the code.
 
 170
-00:08:16,527 --> 00:08:18,747
-and compare that proposal with the finding.
+00:10:51,267 --> 00:10:55,547
+Ask Copilot for a proposed fix, and
+compare that proposal with the finding.
 
 171
-00:08:19,467 --> 00:08:21,827
+00:10:56,267 --> 00:11:00,647
 Keep a bound parameter when user input
-
-172
-00:08:21,827 --> 00:08:23,847
 would otherwise be joined into SQL.
 
-173
-00:08:24,707 --> 00:08:26,947
+172
+00:11:01,507 --> 00:11:03,747
 Run the focused tests and the full suite.
 
-174
-00:08:27,787 --> 00:08:29,567
+173
+00:11:04,587 --> 00:11:06,367
 Rescan and confirm the finding is gone.
 
+174
+00:11:07,027 --> 00:11:12,367
+For Copilot Autofix, review the single
+suggested change before you open a pull request.
+
 175
-00:08:30,227 --> 00:08:31,507
-For Copilot Autofix,
+00:11:12,967 --> 00:11:18,907
+For agentic autofix, review the pull request,
+the validation notes, and the diff before merge.
 
 176
-00:08:32,027 --> 00:08:33,787
-review the single suggested change
+00:11:19,907 --> 00:11:24,287
+Practice continues in the stage finale:
+public code matches, content exclusion,
 
 177
-00:08:33,787 --> 00:08:35,567
-before you open a pull request.
-
-178
-00:08:36,167 --> 00:08:38,967
-For Agentic Autofix, review the pull request,
-
-179
-00:08:39,347 --> 00:08:42,107
-the validation notes and the diff before merge.
-
-180
-00:08:43,107 --> 00:08:44,567
-Practice continues in the stage finale.
-
-181
-00:08:45,247 --> 00:08:47,487
-Public code matches, content exclusion
-
-182
-00:08:48,027 --> 00:08:49,867
+00:11:24,617 --> 00:11:26,557
 and a security audit of TeamLunch.

@@ -6758,15 +6758,26 @@ See `rebuild-2027/stage-12/lesson-58-on-demand-security-reviews-and-secret-scann
 
 **Outcome:** Triage code scanning alerts and review autofix pull requests.
 
-**Practice:** Enable CodeQL, inspect alerts, apply Copilot Autofix, and assign an alert to agentic autofix. Practice continues in the stage finale.
+**Practice:** Run CodeQL locally, inspect the live GitHub alert, review the Copilot Autofix suggestion and its draft pull request, and learn what agentic autofix looks like where it is available. Practice continues in the stage finale.
 
-This lesson stays local and defensive. The live work is in signed-in VS Code on a fresh TeamLunch copy: the project tree, the code, and the integrated terminal stay visible together. GitHub.com alert pages, Copilot Autofix suggestions on an alert, and agentic autofix pull requests are shown only from official documentation plates. No attack is run.
+This lesson stays defensive. The local work is in signed-in VS Code on a fresh TeamLunch copy: the project tree, the code, and the integrated terminal stay visible together. The GitHub.com part is recorded live on a separate public practice repository, TeamLunch Security Lab. Code scanning is free on public repositories, so that public copy shows the real alert, the Copilot Autofix suggestion, and the draft pull request without changing the course repository. Agentic autofix was Off on that repository, and Assign to Copilot was not offered, so it is explained from the official documentation as what it looks like where it is available. No attack is run.
 
 ### What code scanning does
 
 Code scanning analyzes repository code to find security vulnerabilities and coding errors. GitHub can schedule a scan, or run it when code is pushed. A potential problem becomes a repository alert. After the code that triggered the alert is fixed, GitHub closes the alert. Code scanning can use CodeQL, and it can accept results from other tools that write SARIF.
 
-The official docs recommend starting with default setup. A repository owner, organization owner, security manager, or admin can configure it. Default setup needs GitHub Actions enabled, and the repository must be public or have GitHub Code Security enabled. This lesson does not change repository settings. The live scan is the local CodeQL command line tool.
+The official docs recommend starting with default setup. A repository owner, organization owner, security manager, or admin can configure it. Default setup needs GitHub Actions enabled, and the repository must be public or have GitHub Code Security enabled.
+
+### Live on GitHub: the public practice repository
+
+Open the public practice repository TeamLunch Security Lab (`teamlunch-security-lab`). It is marked Public and holds the same TeamLunch code. Open `teamlunch/order_filter.py`. Before the fix, line 16 built the SQL query with an f-string, which placed the person name inside the query text, and line 17 executed that finished string.
+
+```python
+query = f"SELECT order_id, person FROM orders WHERE person = '{person}'"
+return list(conn.execute(query).fetchall())
+```
+
+In Settings, open Advanced Security and scroll to Code Security. CodeQL analysis shows Default setup. Copilot Autofix is On. Agentic autofix is Off on this repository. On the Actions tab, the CodeQL Setup workflow run finished successfully in 1 minute 13 seconds. That scan created the alert.
 
 ### CodeQL locally
 
@@ -6819,6 +6830,31 @@ wc -c codeql_after.csv
 TZ=UTC .venv/bin/pytest -q tests/test_order_filter_l59.py
 TZ=UTC .venv/bin/pytest -q
 ```
+
+### Live on GitHub: the alert, Copilot Autofix, and the draft pull request
+
+Open Security and quality, then Code scanning. There is one open alert. Alert number 1 is titled **SQL query built from user-controlled sources**. It is rated High and points to `order_filter.py` at line 17.
+
+Select **Show paths**. The path has 10 steps. It starts at the source, the import of Flask `request`, and follows the person value from the request arguments. Step 10 is the sink, where the SQL query depends on a user-provided value.
+
+The recommendation says most database connector libraries offer a way of safely embedding untrusted data into a query, by means of query parameters or prepared statements. That matches the bound-parameter fix made locally.
+
+Select **Generate fix**. Copilot Autofix shows that it is generating a fix suggestion. The page kept showing that message until a reload, and then the finished suggestion appeared. Copilot Autofix says to use a parameterized query instead of constructing SQL with string interpolation, and that no new imports or helper methods are required.
+
+The diff replaces the f-string and the plain execute call:
+
+```python
+query = "SELECT order_id, person FROM orders WHERE person = ?"
+return list(conn.execute(query, (person,)).fetchall())
+```
+
+Review that change before you commit it. **Commit to new branch** uses the branch `alert-autofix-1`, with Open a pull request selected. The result is draft pull request number 1, titled Potential fix for code scanning alert no. 1. It is not merged. The description says the fix was suggested by Copilot Autofix.
+
+On Files changed, the old f-string lines are removed and the parameterized query and the tuple are added. Back on the conversation, the commit shows a green check, and all checks have passed, including the CodeQL analysis. Copilot is listed under Reviewers, and the page offers **Copilot can watch this pull request** with a **Watch and fix** button. Assign to Copilot was not offered on this alert or this pull request.
+
+### Agentic autofix, where it is available
+
+Agentic autofix could not be practiced on this account. It was Off in the practice repository settings, and neither the alert nor the pull request offered Assign to Copilot. The explanation below is from the official documentation. It is not a recorded practice step.
 
 ### Two autofix experiences
 

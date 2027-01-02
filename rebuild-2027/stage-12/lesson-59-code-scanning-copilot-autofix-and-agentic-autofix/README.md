@@ -18,4 +18,4 @@ TZ=UTC .venv/bin/pytest -q
 
 Recorded result after the fix: focused tests 2 passed, full suite 281 passed. The CodeQL rescan wrote an empty `codeql_after.csv`.
 
-GitHub.com alert pages and autofix pull requests are explained from official documentation. This folder is the local lab only.
+The GitHub.com alert, the Copilot Autofix suggestion, and draft pull request number 1 are recorded live on the separate public practice repository TeamLunch Security Lab. Code scanning is free on public repositories, so that copy shows the real alert without changing the course repository. Agentic autofix was Off there, and Assign to Copilot was not offered, so it is explained as what it looks like where it is available. This folder is the local lab.
